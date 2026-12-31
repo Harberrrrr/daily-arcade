@@ -1,24 +1,1102 @@
 <!doctype html>
-<html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>003 · 星港调度局</title>
-<meta name="description" content="调度三条航道，护送五批货船穿过碎星潮。每次改道都会改变燃料、信誉与下一波风险。">
-<meta property="og:title" content="星港调度局 · 003"><meta property="og:description" content="不是躲开所有危险，而是在燃料见底前决定谁先通过。">
-<style>
-.screen .panel{max-height:100%;overflow:auto}.screen{min-height:0;grid-template-rows:minmax(0,1fr)}
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070e24">
+<meta name="description" content="五批货船，三条航道。调度货轮避开风暴，借港补给，在信誉耗尽前把整支船队送回家。">
+<meta property="og:title" content="星港调度局 · 每日游乐场 003">
+<meta property="og:description" content="你能把 15 艘货轮全部送进星港吗？">
+<title>星港调度局 · 每日游乐场 003</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--text:#ecf6ff;--ice:#6ee6fa;--amber:#ffce78;--ink:#071325;--muted:#9fb3cb;--bad:#ff9394;--line:#324762;--h:100vh;--safeT:max(10px,env(safe-area-inset-top));--safeB:max(12px,env(safe-area-inset-bottom))}
+@supports(height:100dvh){:root{--h:100dvh}}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#061024;color:var(--text);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-user-select:none;user-select:none;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+button,textarea{color:inherit;font:inherit}
+button{cursor:pointer;touch-action:manipulation;padding:0;border:0;background:none;font-weight:700;line-height:1.23;min-height:44px;transition:filter .12s,transform .12s}
+button:active{transform:translateY(2px);filter:brightness(.87)}
+button:focus-visible{outline:2px solid #fff5b4;outline-offset:2px}
+button:disabled{cursor:default}
+button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle}
+@media (hover:hover){button:enabled:hover{filter:brightness(1.17)}}
+#sky{position:fixed;inset:0;width:100%;height:var(--h);image-rendering:pixelated}
+#app{height:var(--h);width:min(100%,540px);position:relative;margin:auto;isolation:isolate}
+#home,#play,#overlay{position:absolute;inset:0}
+#home{--pad:clamp(14px,5.2vw,32px)}
+.topbar{position:absolute;top:var(--safeT);left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.series,.actions,.cube,.homeRow button,.mainbtn,.heading,.manifest,.meters,.trust,.batch,.future,.engage,.chip,.bal{display:flex;align-items:center}
+.series{gap:8px;letter-spacing:.08em;color:#bed1eb;font-size:13px;font-weight:700}
+.series i{width:26px;height:16px;transform:skewX(-28deg);background:repeating-linear-gradient(90deg,#75e7ff 0 5px,transparent 5px 9px)}
+.series b{font:700 14px/1.2 ui-monospace,monospace;color:#7cddec}
+.actions{gap:8px}
+.cube{background:linear-gradient(#172d4d,#0a1833);border:1px solid #3f5f80;border-radius:6px;min-width:44px;width:44px;height:44px;justify-content:center;color:#b6e6f1;box-shadow:0 2px 0 #030916}
+.logo{text-align:center;position:absolute;top:max(calc(var(--safeT) + 55px),calc(var(--h)*.135));width:100%;pointer-events:none}
+.logo h1{font-size:clamp(38px,min(14vw,7.1vh),74px);letter-spacing:.042em;margin:0;line-height:1.15;font-weight:1000;color:#ffedbc;transform:skewX(-7deg);text-shadow:0 .045em #ffc35d,0 .09em #ff8744,0 .13em #9c3a3e,0 .18em #12122e,0 .2em .25em #000e;-webkit-text-stroke:.018em #fff2bf}
+.latin{display:flex;justify-content:center;gap:11px;align-items:center;letter-spacing:.23em;color:#d8f4ff;font:700 clamp(10px,1.6vh,14px) ui-monospace,monospace;letter-spacing:.26em;text-indent:.25em;margin-top:clamp(11px,2vh,21px);text-shadow:0 2px 4px #06091f}
+.latin:before,.latin:after{content:'';height:1px;width:9%;background:#b1eaffaa}
+.console{position:absolute;bottom:calc(var(--safeB) + clamp(2px,1.4vh,22px));left:var(--pad);right:var(--pad);margin:auto;max-width:428px;border:1px solid #416789;background:linear-gradient(#112745f8,#0a142afc);border-radius:8px;padding:clamp(11px,2.1vh,20px);box-shadow:0 -3px 40px #030b2077,0 5px 0 #04091b,inset 0 0 0 3px #0a182f}
+.console:before,#dialog:before{content:'';position:absolute;top:-1px;left:calc(50% - 29px);height:3px;width:58px;background:var(--ice);box-shadow:0 0 12px #88f2ff77}
+.selectMode{display:grid;grid-template-columns:1fr 1fr;background:#081329;border:1px solid #2c415e;border-radius:6px;padding:3px}
+.selectMode button{min-height:38px;color:#8da4c0;font-size:15px}
+.selectMode button[aria-pressed=true]{color:#a5efff;background:#153d57;border-radius:4px;box-shadow:inset 0 0 0 1px #337690}
+.selectMode button[aria-pressed=true]:before{display:inline-block;content:'';width:6px;height:6px;background:#70ebfe;margin:0 9px 2px 0;box-shadow:0 0 7px #77f6ff}
+.brief{display:flex;align-items:center;justify-content:space-between;gap:5px;color:#afc5dd;font-size:14px;padding:clamp(8px,1.4vh,15px) 2px}
+#best{color:#ffdb93;font-weight:700}
+.mainbtn{justify-content:center;gap:12px;height:clamp(50px,7vh,64px);width:100%;border-radius:6px;border:1px solid #fff6bb;color:#3b2017;background:linear-gradient(#ffde8b,#ffad4b);font-size:clamp(18px,2.7vh,23px);font-weight:900;letter-spacing:.07em;box-shadow:inset 0 2px 0 #fff6c8,0 4px #ab4c31,0 7px #040a1d;text-shadow:0 1px #ffe7a2;margin-bottom:6px}
+.mainbtn:before{content:'';display:inline-block;width:15px;height:17px;background:#512e1e;clip-path:polygon(0 0,100% 50%,0 100%)}
+.homeRow{display:flex;gap:10px;justify-content:space-between;margin:8px 0 -5px}
+.homeRow button,.secondary{justify-content:center;gap:6px;flex:1;color:#c0dbef;font-size:14px;background:#102341;border:1px solid #334d6b;border-radius:5px}
+.homeRow svg{width:17px;height:17px;stroke:var(--ice)}
+.linkbtn{color:#cadcee;display:block;width:100%;font-size:14px;margin-bottom:-5px}
+#play{padding-top:var(--safeT);padding-bottom:var(--safeB);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(#061329f5,#051630be 42%,#06142df0 78%,#081327);box-shadow:0 0 90px #03112caa;--g:clamp(10px,3.4vw,20px)}
+.readout{padding:0 var(--g)}
+.heading{gap:14px;height:46px}
+.batch{font-weight:700;gap:5px;white-space:nowrap}
+.batch small{font-size:13px;color:#a4b8d4}
+.batch b{font-size:23px;line-height:1;color:#fff3c9}
+.batch span{color:#adc3de;font-size:14px}
+#pips{display:flex;gap:3px;margin-left:5px}
+#pips i{width:9px;height:11px;transform:skewX(-15deg);background:#263754}
+#pips .done{background:#488398}
+#pips .here{background:var(--ice);box-shadow:0 0 7px #5fcadc77}
+#score{font:800 22px ui-monospace,monospace;letter-spacing:1px;color:#ffda86;margin-left:auto}
+#score:before{content:'得分';font:500 12px system-ui;color:#d2b389;margin-right:6px;letter-spacing:0}
+.meters{justify-content:space-between;gap:10%;padding:12px 0}
+.meters span{font-size:13px;color:#b8cce4;font-weight:650}
+.meters b{font-size:17px;line-height:1.3;margin-left:6px}
+#gauge{display:flex;align-items:center;flex:1;gap:9px}
+.fuelbar{background:#273855;flex:1;height:10px;position:relative}
+.fuelbar i{display:block;width:75%;height:100%;background:linear-gradient(90deg,#1ba9c1,#72fcff);transition:width .28s}
+.fuelbar:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 2px),#08122d calc(12.5% - 2px) 12.5%)}
+.low .fuelbar i{background:#ff895e}.low b{color:var(--bad)}
+.trust{white-space:nowrap}
+#hearts{display:flex;gap:3px;margin-left:8px}
+#hearts i{background:#2b3d58;width:12px;height:13px;clip-path:polygon(0 0,100% 0,100% 67%,50% 100%,0 67%)}
+#hearts .lit{background:#ffad79}
+.manifest{min-height:50px;border:1px solid #2c4767;border-radius:5px;justify-content:space-between;padding:7px 11px;background:linear-gradient(90deg,#142542,#0d1f39);gap:4px}
+#cargo{font-weight:800;font-size:18px}
+#bonus,.future{color:#a4c4de;font-size:13px}
+#bonus{margin-left:6px}
+#later{font-weight:800;font-size:17px;display:flex;gap:7px;align-items:center;min-height:20px}
+#later b{font-size:12px;color:var(--amber)}
+.future{gap:7px}
+#scope{position:relative;min-height:0;overflow:hidden;touch-action:none;margin:0 calc(var(--g) - 3px)}
+#radar{position:absolute;inset:0;width:100%;height:100%}
+#fx{opacity:0;position:absolute;top:31%;left:50%;transform:translate(-50%,0);text-shadow:0 2px 4px #010a18,0 1px 12px #05132d;color:#ffebae;white-space:nowrap;font-size:clamp(20px,5vw,27px);font-weight:900;pointer-events:none}
+#fx.hit{animation:pop .74s ease both}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,10px)}25%,72%{opacity:1;transform:translate(-50%,0)}100%{transform:translate(-50%,-16px);opacity:0}}
 
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d1d;color:#edf3ff;font-family:"Microsoft Yahei",system-ui,sans-serif;user-select:none}body{display:grid;place-items:center}#app{position:relative;width:min(100vw,560px);height:min(100vh,1000px);overflow:hidden;background:radial-gradient(circle at 50% 30%,#192a55 0,#0b1430 45%,#070b18 100%);touch-action:none}canvas{position:absolute;inset:0;width:100%;height:100%}.screen{position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:#05091680;z-index:4}.panel{width:min(92%,460px);padding:25px 22px;border:1px solid #6a86c8;background:linear-gradient(150deg,#172957f2,#0a1127f5);box-shadow:0 20px 80px #0008, inset 0 0 40px #3158a522;text-align:center}.eyebrow{color:#8dd9ff;letter-spacing:.22em;font-size:12px}.panel h1{margin:10px 0 8px;color:#ffd98b;font-size:clamp(34px,10vw,58px);letter-spacing:.08em;text-shadow:0 3px #7b3d65}.panel h2{margin:8px 0 12px;color:#ffd98b}.panel p{color:#b9c9ea;line-height:1.7;font-size:14px}.rule{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:17px 0}.rule div{padding:10px 5px;border:1px solid #425d9a;background:#0d1834;color:#b7d6ff;font-size:12px}.rule b{display:block;color:#ffcf75;font-size:20px;margin-bottom:4px}button{min-height:46px;padding:0 15px;border:1px solid #7bd7ff;background:#11264d;color:#ebf7ff;font:700 15px inherit;cursor:pointer}button:active{transform:translateY(2px)}button.primary{width:100%;min-height:54px;background:linear-gradient(#ffd993,#ee9b58);border-color:#ffe9b0;color:#241a2a;font-size:20px;letter-spacing:.12em;box-shadow:0 5px 0 #6d3b55}.hint{font-size:12px;color:#8095bd;margin-top:13px}.hidden{display:none!important}#hud{position:absolute;inset:0;z-index:2;pointer-events:none}.top{position:absolute;left:14px;right:14px;top:max(12px,env(safe-area-inset-top));display:flex;justify-content:space-between;gap:8px;align-items:start}.badge{padding:7px 9px;background:#081228d9;border:1px solid #344d84;font-size:12px;color:#adc9fa}.badge b{color:#ffd476;font-size:16px}.meter{position:absolute;top:62px;left:14px;right:14px;height:8px;border:1px solid #4d669b;background:#071022}.meter i{display:block;height:100%;background:linear-gradient(90deg,#70e6ff,#ffdb75);width:100%;transition:width .2s}.status{position:absolute;top:75px;left:0;right:0;text-align:center;color:#a8c5f1;font-size:12px}.laneBtns{position:absolute;left:12px;right:12px;bottom:max(15px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:8px;pointer-events:auto}.laneBtns button{min-height:66px;background:#0c1a39e8;border-color:#345799}.laneBtns button strong{display:block;font-size:18px}.laneBtns button small{color:#90b1e9}.laneBtns button.active{border-color:#ffce79;background:#49304de8;box-shadow:inset 0 0 18px #ffb84b45}.laneBtns button.warn{border-color:#ff7e86}.tool{position:absolute;right:14px;bottom:112px;display:flex;gap:8px;pointer-events:auto}.tool button{min-height:42px;padding:0 10px;font-size:13px}.toast{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);padding:11px 15px;background:#0a1429ee;border:1px solid #ffd477;color:#ffe2a2;text-align:center;white-space:nowrap;opacity:0;transition:opacity .2s}.toast.on{opacity:1}.legend{display:flex;justify-content:center;gap:12px;color:#aac0ea;font-size:11px;margin-top:7px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px}.cyan{background:#6ee6ff}.pink{background:#ff88b5}.gold{background:#ffd477}
-@media(max-height:480px){.screen{padding:8px}.screen .panel{padding:8px 14px}.panel h1{font-size:24px;margin:4px}.panel p{font-size:13px;line-height:1.4;margin:4px}.rule{margin:6px 0}.rule div{padding:4px}.rule b{display:inline;margin-right:4px}.tool{bottom:71px}.laneBtns{bottom:6px}.laneBtns button{min-height:56px}.hint{margin-top:8px}}@supports(height:100dvh){#app{height:min(100dvh,1000px)}}</style></head><body><main id="app"><canvas id="game" width="560" height="1000"></canvas><section id="hud" class="hidden"><div class="top"><div class="badge">第 <b id="wave">1</b>/5 批 · <span id="cargo">待命</span></div><div class="badge">燃料 <b id="fuel">80</b>　信誉 <b id="rep">3</b></div></div><div class="meter"><i id="fuelbar"></i></div><div class="status" id="status">点选航道，给下一艘货船安排落点</div><div class="laneBtns"><button data-lane="0"><strong>北门</strong><small id="l0">蓝货 · 容量 0/3</small></button><button data-lane="1"><strong>中继</strong><small id="l1">粉货 · 容量 0/3</small></button><button data-lane="2"><strong>南坞</strong><small id="l2">金货 · 容量 0/3</small></button></div><div class="tool"><button id="pause">Ⅱ 暂停</button><button id="share">分享本期</button></div><div class="toast" id="toast"></div></section><section class="screen" id="intro"><div class="panel"><div class="eyebrow">DAILY ARCADE · 003</div><h1>星港调度局</h1><p>看货物颜色，点对应港口。每次变道消耗 4 格燃料，错配损失 1 点信誉。第四批遇上碎星潮，变道费用翻倍。</p><div class="rule"><div><b>1</b>看货色</div><div><b>2</b>选港口</div><div><b>3</b>守五批</div></div><button class="primary" id="start">开始调度</button><div class="hint">拖动航道也可切换 · 点击暂停可查看当前局势</div></div></section><section class="screen hidden" id="end"><div class="panel"><div class="eyebrow" id="endEyebrow">航程结算</div><h2 id="endTitle">港口守住了</h2><p id="endText"></p><div class="rule"><div><b id="score">0</b>得分</div><div><b id="saved">0</b>批送达</div><div><b id="endRep">0</b>信誉</div></div><button class="primary" id="retry">再调度一次</button><div class="hint">每次开局的货单顺序不同；先保信誉或先搏高分，会得到不同结局。</div></div></section></main><script>
-(()=>{'use strict';const c=document.getElementById('game'),x=c.getContext('2d'),W=560,H=1000,colors=['#6ee6ff','#ff88b5','#ffd477'],names=['蓝货','粉货','金货'];let wait=0,pauseAt=0,raf,last,run=false,paused=false,over=false,wave=0,fuel=80,rep=3,score=0,saved=0,current=null,ship=null,particles=[],lanes=[{x:135,y:730,cap:0},{x:280,y:730,cap:0},{x:425,y:730,cap:0}],deck=[];const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
-function reset(){wait=0;pauseAt=0;$('pause').textContent='Ⅱ 暂停';wave=0;fuel=80;rep=3;score=0;saved=0;particles=[];deck=[];for(let i=0;i<5;i++)deck.push({kind:pick([0,1,2]),risk:i===3?1:0,bonus:i===4?2:0});lanes.forEach(l=>l.cap=0);over=false;paused=false;next();}
-function next(){if(wave>=5)return finish(true);current=deck[wave];ship={x:280,y:140,t:0,start:performance.now(),route:1};wave++;$('wave').textContent=wave;$('cargo').textContent=names[current.kind];status(`下一批是${names[current.kind]}：同色得分，改道会消耗燃料`);updateHud();}
-function status(t){$('status').textContent=t;toast(t,1300)}function toast(t,ms=1000){let e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms)}
-function updateHud(){$('fuel').textContent=Math.max(0,Math.round(fuel));$('rep').textContent=rep;$('fuelbar').style.width=Math.max(0,fuel/80*100)+'%';lanes.forEach((l,i)=>$('l'+i).textContent=`${names[i]} · 容量 ${l.cap}/3`);document.querySelectorAll('[data-lane]').forEach((b,i)=>b.classList.toggle('active',ship&&ship.route===i));}
-function choose(i){if(!run||paused||over||!ship)return;let old=ship.route;if(old!==i){fuel-=current.risk?8:4;score-=current.risk?0:1;toast(`改道：燃料 -${current.risk?8:4}`)}ship.route=i;updateHud();if(fuel<=0)return finish(false);}
-function resolve(){let i=ship.route,l=lanes[i];l.cap++;let right=i===current.kind;let danger=current.risk&&i===1;if(right){saved++;score+=10+current.bonus;rep+=danger?-1:1;status(danger?'货物送达，但中继站过载：信誉 -1':'同色入港！获得信誉与分数')}else{rep-=1;score+=2;status('错配入港：保住了货船，但信誉下降')}if(l.cap>=3){fuel-=7;l.cap=0;toast('港口拥堵，清空泊位：燃料 -7')}fuel-=2;burst(l.x,l.y,right?colors[current.kind]:'#ff6677');updateHud();if(rep<=0||fuel<=0)return finish(false);if(wave>=5)return finish(true);wait=performance.now()+650}
-function burst(px,py,col){for(let i=0;i<18;i++)particles.push({x:px,y:py,vx:(Math.random()-.5)*4,vy:(Math.random()-.8)*4,a:1,col})}
-function finish(win){run=false;over=true;$('hud').classList.add('hidden');$('end').classList.remove('hidden');$('endEyebrow').textContent=win?'航程完成':'航路崩溃';$('endTitle').textContent=win?(rep>=5?'星港授予金色航印':'你把货船带回了港口'):'燃料或信誉已经见底';$('endText').textContent=win?`五批货船全部抵达。你选择了${saved}次同色直送，${5-saved}次承担了改道或错配的代价。`:'货单没有消失，只是调度余量先消失了。下次可以少改一次道，也可以主动把拥堵留给更适合的港口。';$('score').textContent=score;$('saved').textContent=saved;$('endRep').textContent=rep;}
-function draw(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;if(run&&!paused&&wait&&t>=wait){wait=0;next()}x.clearRect(0,0,W,H);let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#101e49');g.addColorStop(1,'#070b19');x.fillStyle=g;x.fillRect(0,0,W,H);for(let i=0;i<80;i++){let sx=(i*83)%W,sy=(i*47+Math.floor(t/80)*(i%3))%690;x.fillStyle=i%5?'#7ea3d833':'#ffe29b88';x.fillRect(sx,sy,2,2)}x.strokeStyle='#273f75';x.lineWidth=2;for(let i=0;i<3;i++){x.beginPath();x.moveTo(lanes[i].x,100);x.bezierCurveTo(lanes[i].x+(i-1)*40,300,lanes[i].x+(1-i)*30,500,lanes[i].x,720);x.stroke();x.fillStyle='#0f1d3a';x.beginPath();x.arc(lanes[i].x,730,58,0,Math.PI*2);x.fill();x.strokeStyle='#486ba7';x.stroke();x.fillStyle='#9cb7eb';x.font='bold 15px sans-serif';x.textAlign='center';x.fillText(['NORTH','RELAY','SOUTH'][i],lanes[i].x,735)}x.fillStyle='#ffd477';x.font='bold 14px sans-serif';x.fillText('碎星潮 · 航路实时态势',W/2,108);if(ship){if(run&&!paused){ship.t=(t-ship.start)/1000;ship.y=140+Math.min(1,ship.t/2.7)*(570);if(ship.t>=2.7){resolve();ship=null;if(run)raf=requestAnimationFrame(draw);return}}let px=280+(lanes[ship.route].x-280)*Math.min(1,ship.t/2.7);x.save();x.translate(px,ship.y);x.fillStyle=colors[current.kind];x.shadowColor=colors[current.kind];x.shadowBlur=16;x.beginPath();x.moveTo(0,-22);x.lineTo(17,15);x.lineTo(0,9);x.lineTo(-17,15);x.closePath();x.fill();x.fillStyle='#fff';x.beginPath();x.arc(0,-5,4,0,7);x.fill();x.restore()}particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a-=dt*1.8;x.globalAlpha=Math.max(0,p.a);x.fillStyle=p.col;x.fillRect(p.x,p.y,4,4)});x.globalAlpha=1;particles=particles.filter(p=>p.a>0);if(run)raf=requestAnimationFrame(draw)}
-function start(){reset();$('intro').classList.add('hidden');$('end').classList.add('hidden');$('hud').classList.remove('hidden');run=true;last=performance.now();raf=requestAnimationFrame(draw);updateHud()}
-document.querySelectorAll('[data-lane]').forEach(b=>b.addEventListener('click',()=>choose(+b.dataset.lane)));$('start').onclick=start;$('retry').onclick=start;$('pause').onclick=()=>{if(!run)return;const now=performance.now();if(paused){if(ship)ship.start+=now-pauseAt;if(wait)wait+=now-pauseAt}else pauseAt=now;paused=!paused;$('pause').textContent=paused?'▶ 继续':'Ⅱ 暂停';status(paused?'局势已冻结：重新判断下一步':'继续调度')};$('share').onclick=async()=>{let url='https://harberrrrr.github.io/daily-arcade/003/';try{await navigator.clipboard.writeText(url);toast('本期固定链接已复制')}catch(e){toast(url,2800)}};let sx=0;document.getElementById('app').addEventListener('pointerdown',e=>sx=e.clientX);document.getElementById('app').addEventListener('pointerup',e=>{let dx=e.clientX-sx;if(Math.abs(dx)>45)choose(Math.max(0,Math.min(2,(ship?.route??1)+(dx>0?1:-1))))});window.addEventListener('keydown',e=>{if(e.key==='1'||e.key==='ArrowLeft')choose(0);if(e.key==='2')choose(1);if(e.key==='3'||e.key==='ArrowRight')choose(2);if(e.key==='p')$('pause').click()});
-})();</script></body></html>
+.desk{padding:0 var(--g)}
+.ports{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.port{background:#0f203c;border-radius:6px;border:1px solid #384967;position:relative;min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.port b{color:var(--k);font-size:17px}
+.port b span{font-size:14px;margin-right:5px;vertical-align:1px}
+.port[aria-pressed=true]{background:linear-gradient(180deg,var(--shade),#0c2039);border-color:var(--k);box-shadow:inset 0 0 0 1px var(--k),0 0 12px var(--shade)}
+.port[aria-pressed=true]:after{content:'';position:absolute;height:3px;bottom:-1px;background:var(--k);left:36%;right:36%;box-shadow:0 0 7px var(--k)}
+.port em{color:#b4c9e3;font-style:normal;font-size:12px;font-weight:550}
+.port .hazard,.negative,.alert{color:var(--bad)}
+.port .right,.positive{color:#8ff5da}
+.port small{font-size:13px;font-weight:650;line-height:1.3;white-space:nowrap}
+.port small i{font-style:normal;margin-left:4px;color:#ffc68b}
+#feedback{font-size:14px;color:#cce5fc;font-weight:550;display:grid;place-items:center;min-height:44px;text-align:center;line-height:1.4}
+#feedback strong{color:#ffdc96}
+.engage{justify-content:center;position:relative;width:100%;height:clamp(50px,7.5vh,65px);overflow:hidden;border-radius:6px;border:1px solid #7adbe4;color:#e1f8ff;background:#13304b;box-shadow:inset 0 -4px #061933,0 3px #030718}
+.engage.danger{border-color:#ff9589;background:#421e33}
+#burn{position:absolute;inset:0;background:linear-gradient(180deg,#1d798f,#145474);transform-origin:left center;box-shadow:inset 0 1px #a7ffff,inset 0 -4px #0d3553}
+.danger #burn{background:linear-gradient(180deg,#a14347,#71293b);box-shadow:inset 0 1px #ffd194,inset 0 -4px #511c35}
+#goLabel,#timer{position:relative;z-index:1;text-shadow:0 1px 2px #07172e}
+#goLabel{font-size:19px;letter-spacing:.1em}
+#timer{position:absolute;right:14px;font-size:14px;font-weight:600}
+#overlay{z-index:2;background:#020b20cb;display:grid;place-items:center;padding:var(--safeT) max(14px,env(safe-area-inset-right)) var(--safeB) max(14px,env(safe-area-inset-left));position:fixed}
+#dialog{position:relative;max-height:calc(var(--h) - var(--safeT) - var(--safeB) - 10px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;border:1px solid #426082;background:linear-gradient(154deg,#132b49,#08152b 65%);width:min(410px,100%);padding:clamp(16px,5vw,25px);border-radius:9px;box-shadow:0 20px 64px #010817a8,inset 0 0 0 3px #0e1b35}
+#dialog h2{font-size:26px;line-height:1.3;margin:5px 0 12px;letter-spacing:.08em;color:#fff1c7}
+.kicker{font-size:12px;color:var(--ice);font-weight:700;letter-spacing:.14em}
+#dialog p{font-size:15px;line-height:1.68;margin:8px 0;color:#c1d6eb}
+#dialog p b{color:#ffdd96}
+#dialog .mainbtn{margin-top:18px;font-size:18px;height:54px}
+#dialog .secondary{margin-top:10px;min-height:46px;width:100%}
+#dialog .linkbtn{margin-top:6px}
+#dialog .pair{display:flex;gap:8px}
+#dialog .how{font-size:14px}
+#dialog .tip{padding:10px 13px;border-left:3px solid #75eefb;background:#0a1a32;color:#c9ecfc}
+#dialog .kit{width:100%;margin-top:12px;display:grid;grid-template-columns:44px auto;column-gap:13px;align-items:center;text-align:left;padding:12px;background:linear-gradient(100deg,#143a55,#0c1a34);border:1px solid #3e7998;border-radius:6px}
+#dialog .kit.alt{background:linear-gradient(100deg,#3f2d32,#1d1a33);border-color:#92634b}
+.kit>i{font:700 26px monospace;color:var(--ice);border:1px solid #4b849e;padding:8px 0;background:#08203a;text-align:center;grid-row:1/4}
+.kit.alt>i{color:#ffce73;border-color:#ae714a;background:#382334}
+.kit>b{font-size:18px;line-height:1.55}
+.kit>strong{color:#8fe7ed;font-size:14px;line-height:1.55}
+.kit.alt>strong{color:var(--amber)}
+.kit>span{font-weight:400;font-size:13px;line-height:1.6;color:#b7cce2}
+.stats{display:flex;text-align:center;padding:14px 0;background:#091b34;border:1px solid #203958;border-radius:6px;font-size:13px;color:#abc4df;margin:12px 0}
+.stats span{flex:1}.stats b{display:block;font-size:21px;color:#fff1c5}
+.stats span+span{border-left:1px solid #324564}
+#dialog textarea{resize:none;width:100%;background:#061228;border:1px solid #355277;border-radius:5px;display:block;margin:12px auto;padding:9px;font-size:16px;-webkit-user-select:text;user-select:text;line-height:1.5;min-height:73px}
+#dialog .shareNotice{color:#9df3de;font-size:13px;text-align:center;margin:9px auto 0;min-height:1.6em}
+#dialog .record{font-size:35px;line-height:1.2;font-weight:800;color:#ffd589;letter-spacing:.04em}
+#dialog .record small{font-size:14px;margin-left:10px;color:#add9f2}
+@media (max-width:355px),(max-height:650px){
+  .brief{font-size:13px;padding:7px 0}.homeRow button{font-size:13px}.console{padding:10px}
+  .heading{gap:9px}#score{font-size:19px}.meters{padding:6px 0;gap:6%}
+  .manifest{min-height:42px;padding:6px 9px}#bonus,.future{font-size:12px}
+  #cargo{font-size:16px}#later{gap:5px;font-size:15px}
+  .port{min-height:76px;gap:4px}.port b{font-size:16px}.port small{font-size:12px}
+  #feedback{font-size:13px;min-height:38px}#goLabel{font-size:17px}#timer{font-size:13px}
+  #dialog p{font-size:14px}#dialog h2{font-size:23px}
+}
+@media (max-height:670px){
+  .logo{top:max(calc(var(--safeT) + 46px),calc(var(--h)*.112))}
+  .console{bottom:var(--safeB)}.homeRow{margin-top:4px}.homeRow button{min-height:39px}
+  .selectMode button{min-height:34px}.mainbtn{height:46px}
+  #another{font-size:13px;min-height:37px}.linkbtn{margin-top:3px}
+}
+@media (max-height:529px) and (orientation:landscape){
+  #app{width:100%;max-width:1000px}
+  #home{--pad:max(14px,env(safe-area-inset-left))}
+  .topbar{right:51%}.series{font-size:12px}.series i{width:19px}
+  .logo{left:50%;width:48%;top:max(8px,calc(var(--h)*.07))}
+  .logo h1{font-size:clamp(28px,9vh,42px)}.latin{font-size:10px;margin-top:10px}
+  .console{left:50%;right:max(14px,env(safe-area-inset-right));max-width:350px;bottom:var(--safeB)}
+  #play{grid-template-areas:"scope read" "scope desk";grid-template-columns:minmax(0,1fr) minmax(277px,46%);grid-template-rows:auto 1fr;--g:9px;padding:4px max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
+  .readout{grid-area:read}.desk{grid-area:desk;display:flex;flex-direction:column;justify-content:flex-end}
+  #scope{grid-area:scope}#fx{font-size:18px}
+  .heading{height:43px}.manifest{min-height:39px}.meters{padding:5px 0}
+  .port{min-height:68px}.engage{height:46px}
+}
+@media(max-height:350px) and (orientation:landscape){
+  .logo{top:9px}.latin{display:none}.console{padding:8px;bottom:max(5px,env(safe-area-inset-bottom))}
+  .homeRow button,#another{min-height:33px}.brief{padding:4px 0}.mainbtn{height:42px;min-height:42px}
+  .port{min-height:64px;gap:2px}.meters{padding:3px 0}#feedback{min-height:33px;font-size:12px}
+}
+@media (max-width:315px){.series i,#pips,.future{display:none}.port b{font-size:14px}.port small{font-size:11px}.brief{font-size:12px}.homeRow svg{display:none}#fx{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}#fx.hit{opacity:1}}
+
+.inBay #play{visibility:hidden}
+.inBay #overlay{background:#020b20a8}
+#dialogTitle:focus{outline:0}
+@media (max-height:470px) and (orientation:landscape){
+  #dialog{padding:13px 19px;width:min(500px,100%)}#dialog h2{font-size:21px;margin:2px 0 6px}
+  #dialog p{font-size:14px;margin:5px 0;line-height:1.48}
+  #dialog .mainbtn{height:43px;min-height:43px;font-size:16px;margin:9px 0 5px}
+  #dialog .secondary{min-height:40px;margin-top:6px}#dialog .linkbtn{min-height:38px;margin-top:4px}
+  #dialog .record{font-size:24px}.stats{margin:6px 0;padding:7px 0}.stats b{font-size:17px}
+  #dialog .kit{padding:7px;margin-top:6px}.kit>b{font-size:16px}.kit>span{line-height:1.4}
+}
+@media (max-height:350px) and (orientation:landscape){
+  #dialog{padding:10px 16px}.kicker{font-size:11px}
+  #dialog p{font-size:13px;line-height:1.4}
+  #dialog .mainbtn{height:38px;min-height:38px;font-size:16px;margin:6px 0 4px}
+  #dialog .secondary{min-height:37px}.stats{margin:4px 0;padding:5px}
+  #dialog .kit{padding:5px}.kit>b{line-height:1.25}.kit>strong{font-size:13px}
+}</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main id="app">
+  <section id="home">
+    <div class="topbar">
+      <span class="series"><i></i>每日游乐场 <b>003</b></span>
+      <div class="actions">
+        <button data-do="sound" class="cube" aria-label="静音"></button>
+        <button data-do="share" class="cube" aria-label="分享本期"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3"/></svg></button>
+      </div>
+    </div>
+    <header class="logo">
+      <h1>星港调度局</h1>
+      <div class="latin">ORBITAL DISPATCH</div>
+    </header>
+    <div class="console">
+      <div class="selectMode" aria-label="选择航线">
+        <button data-do="daily" aria-pressed="true">每日航线</button>
+        <button data-do="random" aria-pressed="false">随机航线</button>
+      </div>
+      <div class="brief"><span id="routeText">5 批货船 · 15 艘</span><span id="best">最高分 0</span></div>
+      <button id="start" data-do="start" class="mainbtn">开始调度</button>
+      <div class="homeRow">
+        <button data-do="guide"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg>调度手册</button>
+        <button data-do="tempo" class="tempo"></button>
+      </div>
+      <button id="another" class="linkbtn" data-do="new" hidden>放弃进度，重新开局</button>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <header class="readout">
+      <div class="heading">
+        <div class="batch"><small>第</small> <b id="wave">1</b><span>/5 批</span><span id="pips"></span></div>
+        <output id="score">0</output>
+        <button id="pause" class="cube" data-do="pause" aria-label="暂停"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 4v16M16 4v16"/></svg></button>
+      </div>
+      <div class="meters">
+        <div id="gauge"><div><span>燃料</span><b id="fuel"></b></div><div class="fuelbar"><i></i></div></div>
+        <div class="trust"><span>信誉</span><b id="rep"></b><i id="hearts"></i></div>
+      </div>
+      <div class="manifest">
+        <div><span id="cargo"></span><span id="bonus"></span></div>
+        <div class="future">后续 <span id="later"></span></div>
+      </div>
+    </header>
+    <div id="scope" aria-label="货船进港区">
+      <canvas id="radar"></canvas>
+      <div id="fx" role="status"></div>
+    </div>
+    <footer class="desk">
+      <div class="ports" id="ports">
+        <button data-lane="0" class="port"></button><button data-lane="1" class="port"></button><button data-lane="2" class="port"></button>
+      </div>
+      <div id="feedback" aria-live="polite"></div>
+      <button class="engage" data-do="land" id="land"><i id="burn"></i><b id="goLabel">立即入港</b><span id="timer"></span></button>
+    </footer>
+  </section>
+  <section id="overlay" hidden><article id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"></article></section>
+</main>
+<noscript>请打开浏览器的 JavaScript 功能后进入星港。</noscript>
+<script>/* 星港调度局 003 · 单一结算规则，航线预报和实际入港共用 quote。 */
+'use strict';
+const PortGame = (() => {
+  const names = ['北门','中继','南坞'];
+  const goods = ['蓝晶','粉芯','金矿'];
+  const colors = ['#5ee8ff','#ff8bab','#ffc456'];
+  const ICON = ['◆','●','▲'];
+  const modules = [
+    ['折跃引擎','跨道少耗 1 燃料','适合多次变道，维持同色连击。'],
+    ['回收货舱','借港补给从 4 提至 7','现在补 2 燃料。借港仍会失去信誉。'],
+    ['风暴屏障','免除风暴的额外消耗','风暴航道仍然给分。立即恢复 1 信誉。'],
+    ['远航合约','每次同色送达再加 75 分','立即补 3 燃料。风暴和满载照常计费。']
+  ];
+  const size=15, maxFuel=32, initialFuel=24, maxRep=5;
+  function rng(seed) {
+    let s=seed>>>0;
+    return function(n) {
+      s=(Math.imul(1664525,s)+1013904223)>>>0;
+      return Math.floor(n*s/4294967296);
+    };
+  }
+  function itinerary(seed) {
+    const rand=rng(seed), cards=[];
+    for(let i=0;i<size;i++){
+      const wave=Math.floor(i/3), prev=cards[i-1];
+      let kind=rand(3);
+      if(i===1) kind=(prev.kind+rand(2)+1)%3;
+      if([4,7,10,13].includes(i)) kind=prev.kind;
+      if(i>2 && kind===prev.kind && kind===cards[i-2].kind && kind===cards[i-3].kind) kind=(kind+1)%3;
+      const origin=i===0?kind:i===1?(kind+1)%3:rand(3);
+      // 红色风暴带只按预告出现，不在玩家选定后临时改道。
+      let storm=0;
+      if([5,8,11,14].includes(i)) storm=1<<kind;
+      if([6,10,12,13].includes(i)) storm=1<<rand(3);
+      if([11,14].includes(i)) storm|=1<<((kind+1+rand(2))%3);
+      cards.push({kind,origin,storm,vip:i===14});
+    }
+    return cards;
+  }
+  function start(seed) {
+    return {seed:seed>>>0, deck:itinerary(seed), n:0, fuel:initialFuel, rep:4, chain:0,
+      score:0, matches:0, batchGood:0, best:0, taken:[], log:[], state:'flight', reason:''};
+  }
+  function quote(s,i) {
+    if(s.state!=='flight'||!Number.isInteger(i)||i<0||i>2)return null;
+    const card=s.deck[s.n], good=card.kind===i;
+    const traffic=s.log.slice(-3).filter(v=>v.port===i).length;
+    const load=traffic>=2?4:0, storm=card.storm>>i&1;
+    const travel=1+Math.max(0,Math.abs(card.origin-i)-(s.taken.includes(0)?1:0));
+    const tax=storm&&!s.taken.includes(2)?4:0;
+    const supply=good?0:(s.taken.includes(1)?7:4);
+    const fuel=Math.min(maxFuel,s.fuel+supply-travel-load-tax);
+    const repLoss=good?0:card.vip?2:1;
+    const third=(s.n+1)%3===0;
+    const recover=third && s.batchGood+Number(good)>=2?1:0;
+    const rep=Math.min(maxRep,s.rep-repLoss+recover);
+    const points=good ? 100+20*Math.min(s.chain,4)+storm*45+(s.taken.includes(3)?75:0)+(card.vip?150:0) : 25;
+    return {port:i,good,traffic,load,storm,tax,travel,supply,fuel,rep,repLoss,recover,points,
+      df:fuel-s.fuel, dr:rep-s.rep,failed:rep<=0?'rep':fuel<0?'fuel':''};
+  }
+  function land(s,port) {
+    const q=quote(s,port);
+    if(!q)return false;
+    s.log.push({port,good:q.good,points:q.points,df:q.df,dr:q.dr});
+    s.n++;s.rep=q.rep;s.fuel=q.fuel;
+    s.chain=q.good?s.chain+1:0;s.matches+=+q.good;s.best=Math.max(s.chain,s.best);
+    s.batchGood=s.n%3===0?0:s.batchGood+Number(q.good);
+    if(q.failed){s.reason=q.failed;s.state='lost';return q}
+    s.score+=q.points;
+    if(s.n===size)s.state='won';
+    else if(s.n===3||s.n===9)s.state='kit';
+    return q;
+  }
+  function equip(s,id){
+    const base=s.n===3?0:2;
+    if(s.state!=='kit'||(id!==base&&id!==base+1))return false;
+    s.taken.push(id);s.state='flight';
+    if(id===1||id===3)s.fuel=Math.min(maxFuel,s.fuel+(id===1?2:3));
+    if(id===2)s.rep=Math.min(maxRep,s.rep+1);
+    return true;
+  }
+  // 用航线和操作重建进度。存档中的燃料、成绩和模块文字不会作为输入。
+  function replay(seed,ports,parts) {
+    if(!Number.isInteger(seed)||seed<0||seed>4294967295||!Array.isArray(ports)||ports.length>size||
+       !Array.isArray(parts)||parts.length>2)return null;
+    const s=start(seed);
+    for(const p of ports){
+      if(s.state==='kit'&&!equip(s,parts[s.taken.length]))return null;
+      if(!land(s,p))return null;
+    }
+    if(s.state==='kit'&&parts.length>s.taken.length&&!equip(s,parts[s.taken.length]))return null;
+    return parts.length===s.taken.length?s:null;
+  }
+  return {rng,start,land,quote,equip,replay,names,goods,colors,ICON,modules,size,maxFuel,initialFuel,maxRep};
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports=PortGame;</script>
+<script>'use strict';
+// 原生像素画。星港天际线预先绘制，船体、导航灯和气流在独立图层运动。
+const StarArt=(()=>{
+  const TAU=2*Math.PI;
+  function surface(w,h){
+    const c=document.createElement('canvas');
+    c.width=w;c.height=h;
+    const p=c.getContext('2d');p.imageSmoothingEnabled=false;
+    return p;
+  }
+  function rect(c,color,x,y,w,h){
+    c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h));
+  }
+  function poly(c,color,...coords){
+    c.fillStyle=color;c.beginPath();
+    for(let i=0;i<coords.length;i+=2)c.lineTo(coords[i],coords[i+1]);
+    c.closePath();c.fill();
+  }
+  function bar(c,color,x,y,X,Y){
+    let steps=Math.max(Math.abs(X-x),Math.abs(Y-y));
+    for(let n=0;n<=steps;n++)rect(c,color,x+(X-x)*n/steps,y+(Y-y)*n/steps,1,1);
+  }
+  function glow(c,x,y,r,col){
+    let d=c.createRadialGradient(x,y,0,x,y,r);
+    d.addColorStop(0,col);d.addColorStop(1,'rgba(0,0,0,0)');
+    rect(c,d,x-r,y-r,2*r,2*r);
+  }
+  function stripe(c,stops,y,h){
+    const g=c.createLinearGradient(0,y,0,y+h);
+    stops.forEach(([t,v])=>g.addColorStop(t,v));
+    return g;
+  }
+  function star(c,x,y,col,n=2){
+    rect(c,col,x-n,y,n*2+1,1);rect(c,col,x,y-n,1,n*2+1);rect(c,'#fffee9',x,y,1,1);
+  }
+  function planet(c,x,y,r){
+    c.save();c.translate(x,y);
+    glow(c,0,0,1.7*r,'#ffa46465');
+    function ring(a,b,weight,col,h=1){
+      c.save();c.rotate(-.28);c.strokeStyle=col;c.lineWidth=weight;
+      c.beginPath();c.ellipse(0,0,r*1.97,r*.275*h,0,a,b);c.stroke();c.restore();
+    }
+    for(let side=0;side<2;side++){
+      if(side===1){
+        c.save();c.rotate(.18);
+        const g=c.createLinearGradient(-.4*r,-r,.47*r,r);
+        [[0,'#fff6bb'],[.15,'#ffcc7e'],[.31,'#f69964'],[.47,'#df6959'],[.72,'#9b455f'],[1,'#402b60']].forEach(([t,v])=>g.addColorStop(t,v));
+        c.beginPath();c.arc(0,0,r,0,TAU);c.fillStyle=g;c.fill();c.clip();
+        const rng=PortGame.rng(789);
+        for(let i=0;i<105;i++){
+          const j=rng(2*r|0)-r, len=rng(2*r|0)+15;
+          rect(c,['#ffebad3f','#ffc58c53','#b24f5038','#691c4126'][rng(4)],rng(r*2|0)-r,j,len,1+rng(3));
+        }
+        for(let i=0;i<8;i++){
+          const j=rng(1.5*r|0)-.7*r;
+          c.strokeStyle='#ffdc9f50';c.lineWidth=1;
+          c.beginPath();c.ellipse(rng(r|0)-.5*r,j,r*.36,3,0,0,TAU);c.stroke();
+        }
+        let d=c.createRadialGradient(r*.32,r*.53,r*.78,r*.35,r*.48,r*1.58);
+        d.addColorStop(0,'#31185375');d.addColorStop(.28,'#55184131');d.addColorStop(.7,'#ffcb760e');d.addColorStop(1,'#ffffd1');
+        rect(c,d,-r,-r,2*r,2*r);c.restore();
+        c.beginPath();c.arc(0,0,r,-Math.PI,-.37);c.strokeStyle='#ffebae';c.lineWidth=1.4;c.stroke();
+      }
+      let a=side?0:Math.PI,b=side?Math.PI:TAU;
+      ring(a,b,r*.137,'#ffae6944');ring(a,b,r*.055,'#ffc884aa',1.06);
+      ring(a,b,.85,'#ffeec3',1.18);ring(a,b,.8,'#f87d69aa',.77);
+      ring(a,b,.9,'#fff0a56a',1.36);
+    }
+    c.restore();
+  }
+  function crane(c,x,y,f){
+    c.save();c.translate(x,y);c.scale(f,1);
+    const a='#12162f',b='#3b3951',e='#fba672';
+    rect(c,a,-6,5,11,110);rect(c,b,3,5,2,78);
+    rect(c,a,-10,-2,17,12);rect(c,b,-9,-3,14,4);
+    rect(c,a,-7,-21,4,20);rect(c,e,-6,-23,2,2);
+    rect(c,a,-23,-6,59,4);rect(c,b,-22,-6,58,1);
+    bar(c,a,-4,-21,28,-6);bar(c,a,-4,-16,-20,-6);
+    for(let i=0;i<6;i++)rect(c,e,-20+9*i,-4,3,1);
+    rect(c,a,27,-3,1,19);rect(c,a,30,-3,1,19);rect(c,a,26,15,6,4);
+    for(let i=0;i<4;i++){bar(c,b,-5,11+12*i,3,20+12*i);bar(c,b,3,11+12*i,-5,20+12*i)}
+    c.restore();
+  }
+  function skyline(w,h,mw,isWide){
+    const c=surface(w,h),mid=w*.5,hz=Math.round(h*(isWide?.74:.64));
+    const rng=PortGame.rng(366);
+    const sky=stripe(c,[[0,'#060d24'],[.25,'#122047'],[.52,'#203b70'],[.77,'#4875a1'],[.94,'#d99380'],[1,'#ffc07b']],0,hz);
+    rect(c,sky,0,0,w,h);
+    for(let i=0;i<400;i++){
+      const x=rng(w),y=.4*hz-(x-mid)*.27+(rng(95)+rng(100)-90)*h/530;
+      rect(c,rng(2)?'#b182fb0c':'#6699f912',x,y,rng(26)+1,rng(6)+1);
+    }
+    for(let i=0;i<w*h/280;i++){
+      const x=rng(w),y=rng(hz);
+      if(!rng(35))star(c,x,y,'#99deffd8',1+rng(2));
+      else rect(c,['#feddad','#8baaf7','#b7deff','#41689c'][rng(4)],x,y,1,1);
+    }
+    const planetR=Math.round(Math.min(mw*.36,h*.202));
+    const cx=isWide?mid-.24*w:mid+mw*.15;
+    const cy=Math.round(h*(isWide?.4:.385));
+    planet(c,Math.round(cx),cy,planetR);
+    const moonX=mid-mw*.334,moonY=h*.316;
+    c.fillStyle='#ffdfa7';c.beginPath();c.arc(moonX,moonY,5.5,0,TAU);c.fill();
+    c.fillStyle='#65608c';c.beginPath();c.arc(moonX+1.1,moonY+1,5.1,0,TAU);c.fill();
+    for(let i=0;i<w*.45;i++){
+      const x=rng(w),y=hz-rng(Math.round(hz*.2));
+      rect(c,'#ffd1994d',x,y,2+rng(34),1+rng(2));
+    }
+    rect(c,'#10152d',0,hz,w,h);
+    for(let layer=0;layer<3;layer++){
+      const ink=['#6f5770','#34355d','#171f40'][layer];
+      let x=-5;
+      while(x<w){
+        const width=4+rng(14), roof=hz+layer*10-rng(29)-6;
+        rect(c,ink,x,roof,width,hz-roof+22);
+        rect(c,'#ffbc7966',x,roof,width,1);
+        if(!rng(3)){
+          const tip=roof-5-rng(16);
+          rect(c,ink,x+3,tip,1,roof-tip);rect(c,'#ffd295',x+3,tip-1,1,1);
+        }
+        for(let a=2;a<width-2;a+=3)for(let y=roof+3;y<hz+12;y+=4)
+          if(!rng(4))rect(c,rng(2)?'#ffa868':'#7cd5df',x+a,y,2,1);
+        x+=width-1;
+      }
+    }
+    const bound=Math.min(mw*.46,w*.455);
+    for(const dir of [-1,1]){
+      const x=Math.round(mid+bound*dir);
+      crane(c,x,hz-(dir>0?22:37),-dir);
+      for(let i=0;i<7;i++){
+        const xpos=x+dir*(9+i*29),y=hz-rng(68)-5;
+        rect(c,'#111b3a',xpos-9,y,23,120);
+        rect(c,'#28345a',xpos-8,y+4,19,4);
+        rect(c,'#0c162c',xpos-5,y-5,12,8);
+        for(let j=0;j<11;j++)rect(c,rng(2)?'#65f1fa':'#ec8d56',xpos+rng(16)-8,y+12+rng(60),2+rng(5),1);
+        rect(c,'#222644',xpos,y-28,2,25);star(c,xpos,y-29,'#ff7860',1);
+      }
+    }
+    rect(c,'#0f162a',0,hz+19,w,h-hz);
+    rect(c,'#38587c',0,hz+20,w,2);
+    for(let i=0;i<w;i+=8)rect(c,'#feac6d',i,hz+20,3,1);
+    for(let i=0;i<50;i++){
+      const x=rng(w),y=hz+24+rng(55);
+      rect(c,'#222945',x,y,rng(48)+4,rng(10)+2);rect(c,'#4b5b72',x,y,rng(32)+3,1);
+    }
+    rect(c,stripe(c,[[0,'#060e2100'],[.5,'#061023ee'],[1,'#050917']],hz-9,h-hz),0,hz-9,w,h);
+    return c.canvas;
+  }
+
+  function freighter(){
+    const c=surface(166,82),D='#080e25',B='#192445',M='#3b4a67',N='#6b8090',I='#f7e9be',W='#fff9d9',
+      O='#fb8b3c',S='#ac4236',Y='#ffcf63',A='#42effd';
+    const box=(color,x,y,w,h)=>rect(c,color,x,y,w,h);
+    // 上层推进器和远侧机翼
+    poly(c,D,17,31,11,11,26,11,52,28,95,30,108,47,25,47);
+    poly(c,S,18,26,14,13,25,13,45,28,19,28);
+    poly(c,O,18,22,14,13,25,13,37,22);
+    box(Y,14,13,11,2);box(W,20,16,3,9);box(D,7,24,39,16);
+    box(M,9,26,36,8);box(N,12,26,28,2);box(A,8,27,3,7);
+    poly(c,D,22,34,107,27,122,23,145,33,157,42,159,49,145,58,110,58,95,65,37,65,21,57);
+    poly(c,M,33,32,107,28,120,25,143,35,155,43,156,49,144,55,36,60);
+    box(B,27,47,98,12);box(N,31,47,75,2);box(D,52,57,47,5);
+    for(let i=0;i<14;i++){box(N,45+i*4,51,2,2);box(M,45+i*4,56,2,3)}
+    // 固定货柜的梁架
+    box(D,31,15,79,33);box(B,32,18,75,28);box(N,38,17,69,3);
+    for(const [i,main,lit,dark] of [[0,'#348fb4','#69f6fc','#245370'],[1,'#cd5260','#ff9790','#762f4a'],[2,'#eb8d30','#ffdf73','#994329']]){
+      const x=34+i*24;
+      box(D,x-1,17,24,29);box(dark,x,19,21,25);box(main,x,19,21,20);box(lit,x,19,21,3);
+      for(let k=0;k<4;k++){box(dark,x+3+k*5,25,2,12);box(lit,x+2+k*5,24,1,12)}
+      for(let n of [0,19]){box(B,x+n,21,2,23);box(N,x+n,20,2,4)}
+      box(W,x+3,39,5,2);box(lit,x+10,39,3,2);box(M,x+2,44,14,1);
+    }
+    box(I,33,14,72,1);box(D,46,10,14,5);box(M,48,11,10,3);
+    // 驾驶舱、导航雷达、避震支架
+    box(D,110,6,2,18);box(W,110,8,1,11);box('#ff6861',109,5,3,3);
+    box(D,117,13,2,11);box(N,117,13,1,8);
+    poly(c,D,104,44,104,20,113,16,128,16,144,31,146,40,153,42,156,52,109,55);
+    poly(c,I,106,28,107,21,114,18,127,18,135,25,121,39,108,39);
+    poly(c,W,107,23,114,18,127,18,130,20,114,20);
+    poly(c,O,106,28,115,23,133,23,143,33,142,38,107,43);
+    poly(c,D,118,25,133,25,142,33,117,33);
+    poly(c,'#067397',120,26,132,26,139,32,119,32);
+    poly(c,A,120,26,132,26,134,28,120,30);
+    box(D,126,26,2,7);box(I,111,26,3,6);box(N,108,34,33,2);
+    poly(c,S,108,43,142,37,156,44,156,51,143,55,112,56);
+    poly(c,O,113,42,144,38,156,44,132,47,113,46);
+    poly(c,Y,116,42,143,38,151,42,134,43);
+    poly(c,I,140,46,156,44,156,49,140,51);
+    box(D,145,46,9,2);box(W,152,45,4,2);box(B,116,48,15,5);
+    for(let i=0;i<3;i++)box(A,117+i*5,49,3,2);
+    box(B,109,36,5,18);box(I,109,37,4,8);box(W,116,37,6,2);
+    box(D,121,56,17,4);box(M,126,56,9,2);
+    // 近侧主引擎、翼面和机号
+    poly(c,D,18,50,22,28,42,28,60,48,106,50,111,57,72,68,27,65);
+    poly(c,I,19,49,24,30,41,30,56,48,52,56);
+    poly(c,O,24,45,27,30,37,30,43,45,41,50);
+    box(Y,27,30,11,2);box(B,31,33,4,7);box(W,32,34,1,4);
+    poly(c,D,56,47,103,47,100,54,61,75,28,75,40,59);
+    poly(c,'#8096a6',56,49,98,49,76,60,59,73,33,73);
+    poly(c,I,56,49,97,49,72,59,56,68,36,68);
+    poly(c,O,58,51,73,51,54,70,40,70);
+    box(D,4,43,40,21);poly(c,D,29,41,53,41,69,49,69,58,55,65,33,65);
+    box(B,9,45,43,17);box(M,9,45,48,9);box(I,15,45,32,4);box('#889eab',16,50,38,3);
+    poly(c,S,37,44,51,44,66,50,66,57,53,61,37,61);
+    poly(c,O,37,44,51,44,66,50,66,53,37,53);
+    box(Y,37,44,13,2);box(D,22,44,4,17);box(D,32,45,2,16);
+    for(let i=0;i<3;i++)box(I,45+i*4,49,2,7);
+    box(D,10,42,5,22);box(N,11,43,3,18);
+    box('#149fb7',5,45,4,16);box('#bbfffb',5,47,3,12);box(N,14,57,7,2);
+    box('#eb665e',28,72,4,2);box('#ffc279',139,52,6,1);
+    return c.canvas;
+  }
+  function runner(){
+    const c=surface(47,57),D='#061328',B='#293b5c',S='#657997',I='#d7dbe0',O='#ff8d31';
+    for(let k=0;k<2;k++){
+      c.save();if(k){c.translate(47,0);c.scale(-1,1)}
+      poly(c,D,23,4,17,4,13,16,3,13,2,38,13,36,18,47,22,55,24,55,24,3);
+      poly(c,B,15,21,4,17,4,36,17,35);
+      poly(c,S,14,22,5,18,5,30,14,33);
+      rect(c,D,6,9,8,19);rect(c,O,7,11,6,11);rect(c,I,7,20,6,6);
+      rect(c,'#74fbfd',7,8,6,3);rect(c,'#ddffff',8,8,4,2);
+      rect(c,O,2,29,3,6);rect(c,'#fff4ba',4,29,2,3);
+      poly(c,I,22,5,18,6,14,17,15,34,23,52,24,52,24,5);
+      poly(c,O,17,28,13,29,17,41,23,48,24,47,24,37);
+      poly(c,D,18,39,20,43,24,46,24,39);rect(c,'#68e6ff',20,40,4,2);
+      rect(c,'#193154',13,8,5,24);
+      c.restore();
+    }
+    rect(c,D,15,11,17,25);rect(c,B,16,13,15,21);
+    rect(c,'#dcedef',19,3,9,4);return c.canvas;
+  }
+  function dock(color){
+    const p=surface(62,34);
+    poly(p,'#050d24',0,13,10,5,52,5,62,13,58,28,51,33,11,33,4,28);
+    poly(p,'#334865',3,12,11,6,51,6,59,12,57,24,50,29,12,29,5,24);
+    poly(p,'#0c1d35',8,14,16,7,46,7,54,14,48,23,14,23);
+    rect(p,'#141f3c',10,24,42,6);
+    rect(p,color,12,26,38,1);rect(p,'#d8faff',24,25,14,1);
+    for(const x of [0,47]){
+      rect(p,'#0d172f',x+2,1,11,24);rect(p,'#657986',x+4,3,7,14);
+      rect(p,color,x+5,3,5,10);rect(p,'#b5d1d8',x+6,3,3,3);
+      rect(p,'#30435e',x+4,17,7,4);rect(p,color,x+5,20,5,2);
+    }
+    return p.canvas;
+  }
+
+  function setup(canvas,board){
+    const ship=freighter(), shuttle=runner(),berths=PortGame.colors.map(dock);
+    let bg,w,h,mw,wide=false,scale=1,dr=1,ww=0,hh=0;
+    const c=canvas.getContext('2d',{alpha:false}),a=board.getContext('2d');
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function resize(){
+      const W=canvas.clientWidth,H=canvas.clientHeight;
+      if(!W||!H)return;
+      wide=H<530&&W>H;
+      scale=Math.max(1,Math.min(2.4,H/475));
+      h=canvas.height=Math.round(H/scale);w=canvas.width=Math.round(W/scale);
+      mw=Math.min(w,540/scale,h*.66);
+      c.imageSmoothingEnabled=false;
+      bg=skyline(w,h,mw,wide);
+    }
+    function fit(){
+      dr=Math.min(2,window.devicePixelRatio||1);ww=board.clientWidth;hh=board.clientHeight;
+      if(!ww||!hh)return;
+      board.width=Math.round(ww*dr);board.height=Math.round(hh*dr);
+      a.setTransform(dr,0,0,dr,0,0);a.imageSmoothingEnabled=false;
+    }
+    const ro=new ResizeObserver(()=>{resize();fit()});
+    ro.observe(canvas);ro.observe(board);resize();fit();
+    function sky(t,menu){
+      if(!bg)return;
+      if(reduced)t=0;
+      c.drawImage(bg,0,0);
+      for(let n=1;n<=22;n++){
+        c.globalAlpha=.45+.45*Math.sin(n+2*t);
+        star(c,(n*1787)%w,(n*227)%Math.floor(h*.43),'#aff0ff',n%4?1:2)
+      }
+      c.globalAlpha=1;
+      for(let i=0;i<3;i++){
+        let px=(t*(i===0?5:9)+Math.round(.27*w)+w*i/3)%(w+10)-5;
+        const py=h*(.54+i*.028)+Math.sin(t*.5+i)*2;
+        rect(c,'#16243d',px,py,7,2);rect(c,'#182440',px+3,py-1,3,1);
+        rect(c,'#ffdf94',px+5,py,1,1);rect(c,'#72eeff',px-2,py,2,1);
+        rect(c,'#87f6ff5c',px-13,py,11,1);
+      }
+      if(menu){
+        const k=wide?Math.min(w*.39/166,h*.0046):Math.min(mw*.84/166,h*.00265);
+        c.save();c.translate(Math.round(w*(wide?.255:.494)),Math.round((wide?.508:.455)*h+Math.sin(t*1.25)*2.4));
+        c.rotate(-.092+.012*Math.sin(t*.7));c.scale(k,k);c.translate(-81,-40);
+        for(const y of [31,53]){
+          glow(c,1,y,28,'#39d8ffc4');
+          const n=Math.floor((Math.sin(t*15)+1)*5);
+          poly(c,'#188bde88',9,y-6,9,y+6,-45-n,y);
+          rect(c,'#6af6ff',-16-n,y-2,24+n,4);rect(c,'#f6fff9',-7-n,y-1,17+n,2);
+          rect(c,'#6af6ff9e',-28+n,y+4,25,1);
+        }
+        c.drawImage(ship,0,0);
+        glow(c,10,52,16,'#54eeffa1');
+        if(t%1.4<.5)star(c,110,6,'#ff9570',2);
+        c.restore();
+      }
+    }
+    const particles=[];
+    function burst(i,color){
+      if(!ww||reduced)return;
+      for(let j=0;j<28;j++)particles.push({x:ww*(i+.5)/3,y:hh*.84,
+        vx:(Math.random()-.5)*95,vy:-Math.random()*125,life:.25+Math.random()*.37,c:color});
+    }
+    function emblem(cx,cy,k,r,color){
+      a.save();a.translate(cx,cy);a.fillStyle=color;a.beginPath();
+      if(k===1)a.arc(0,0,r*.87,0,TAU);
+      else if(k===2){a.moveTo(0,-r);a.lineTo(-r,r*.75);a.lineTo(r,r*.75)}
+      else{a.moveTo(0,-r);a.lineTo(r,0);a.lineTo(0,r);a.lineTo(-r,0)}
+      a.closePath();a.fill();a.restore();
+    }
+    function traffic(t,dt,s,route,phase,progress,actual){
+      if(!ww||!hh||!s)return;
+      if(reduced)t=0;
+      a.clearRect(0,0,ww,hh);
+      const step=ww/3,port=i=>(i+.5)*step, h=hh, z=Math.min(step/108,h/282,1.47);
+      const card=s.deck[Math.min(14,s.n-(phase==='arrive'?1:0))],p=card.origin;
+      const cy=h*.84;
+      for(let i=0;i<3;i++){
+        const cx=port(i), k=PortGame.colors[i],storm=card.storm>>i&1;
+        const lane=step*.85;
+        let grad=a.createLinearGradient(0,0,0,cy);
+        grad.addColorStop(0,k+'02');grad.addColorStop(1,i===route?k+'32':k+'12');
+        poly(a,grad,cx-lane*.28,0,cx+lane*.28,0,cx+lane*.53,cy,cx-lane*.53,cy);
+        for(let dir of [-1,1]){
+          a.strokeStyle=i===route?k+'80':k+'41';a.lineWidth=1;
+          a.beginPath();a.moveTo(cx+dir*lane*.28,0);a.lineTo(cx+dir*lane*.53,cy);a.stroke();
+        }
+        for(let j=0;j<11;j++){
+          const b=((j+t*.9)%11)/11,y=b*cy;
+          const x=lane*(.28+.25*b);
+          rect(a,k+'85',cx-x,y,4,1);rect(a,k+'85',cx+x-4,y,4,1);
+        }
+        if(storm){
+          let ty=h*.625;
+          a.save();a.translate(cx,ty);a.globalAlpha=s.taken.includes(2)?.34:1;
+          rect(a,'#ff334528',-lane/2,-11,lane,22);
+          for(let j=-4;j<=4;j++){
+            const r=j*lane/10;
+            poly(a,'#ff675267',r-5,10,r,10,r+9,-10,r+4,-10);
+          }
+          a.strokeStyle='#ff8b75';a.lineWidth=1.45;
+          a.beginPath();a.moveTo(-lane/2,0);
+          for(let j=1;j<16;j++)a.lineTo(-lane/2+lane*j/16,Math.sin(t*7+j*11)*4);
+          a.lineTo(lane/2,0);a.stroke();
+          a.restore()
+        }
+        glow(a,cx,cy,step*.67,k+'58');
+        const bw=80*z,bh=44*z;
+        a.drawImage(berths[i],cx-bw/2,cy-bh*.47,bw,bh);
+        emblem(cx,cy-bh*.04,i,9*z,k);
+        if(i===route){
+          const bump=Math.sin(t*5)*2;
+          poly(a,k,cx-7,cy+bh*.68+bump,cx+7,cy+bh*.68+bump,cx,cy+bh*.55+bump);
+        }
+      }
+      if(phase!=='arrive'){
+        const k=PortGame.colors[card.kind],from=port(p),to=port(route),q=progress;
+        const x=from+(port(actual)-from)*Math.min(.3+q,1),y=h*(.122+.72*q);
+        const hy=(cy-y)*.5;
+        a.beginPath();a.moveTo(x,y);a.bezierCurveTo(x,y+hy,to,cy-hy,to,cy);
+        a.lineWidth=2.5;a.strokeStyle=PortGame.colors[route];a.setLineDash([6,6]);a.lineDashOffset=-t*17;a.stroke();a.setLineDash([]);
+        a.save();a.translate(x,y);a.rotate(Math.max(-.45,Math.min(.45,(actual-route)*.22)));a.scale(z,z);
+        const v=1+.12*Math.sin(19*t);
+        for(let d of [-13,13]){
+          poly(a,'#37b9efab',d-3,-16,d+3,-16,d,-40*v);
+          rect(a,'#abfffa',d-1,-29*v,2,12);
+        }
+        glow(a,0,-14,35,'#38c6f581');
+        a.drawImage(shuttle,-23.5,-28);
+        rect(a,k,-7,-13,14,18);rect(a,'#152039',-6,-11,12,14);
+        emblem(0,-4,card.kind,5.2,k);
+        a.restore();
+      }
+      for(let i=particles.length-1;i>=0;i--){
+        const pt=particles[i];pt.life-=dt;
+        if(pt.life<=0){particles.splice(i,1);continue}
+        pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=130*dt;
+        a.globalAlpha=Math.min(1,pt.life*4);rect(a,pt.c,pt.x,pt.y,3,3);
+      }
+      a.globalAlpha=1;
+    }
+    return {sky,traffic,burst,fit,resize};
+  }
+  return setup;
+})();</script>
+<script>// 星港调度局 · 浏览器和离线 H5 使用同一套玩法。仅网页构建提供主动分享。
+'use strict';
+(() => {
+  const link="https://harberrrrr.github.io/daily-arcade/003/";
+  const $=sel=>document.querySelector(sel), all=sel=>Array.from(document.querySelectorAll(sel));
+  const g=PortGame, art=StarArt($('#sky'),$('#radar'));
+  const ui={home:$('#home'),play:$('#play'),pop:$('#overlay'),dlg:$('#dialog'),fx:$('#fx'),
+    land:$('#land'),ports:all('button.port'),clock:$('#timer'),burn:$('#burn')};
+  const key='arcade003:dispatch2:';
+  const date=()=>Number(new Date(Date.now()+28800000).toISOString().slice(0,10).replace(/-/g,''));
+  function read(k){try{return JSON.parse(localStorage.getItem(key+k))}catch(e){return null}}
+  function save(k,v){try{if(v==null)localStorage.removeItem(key+k);else localStorage.setItem(key+k,JSON.stringify(v));return true}catch(e){return false}}
+  function loadRun(){
+    const v=read('run');
+    if(!v||!['random','daily'].includes(v.mode)||v.mode==='daily'&&v.seed!==date())return null;
+    const result=g.replay(v.seed,v.ports,v.taken);
+    if(result&&['flight','kit'].includes(result.state))return {s:result,mode:v.mode};
+    return null;
+  }
+  const bestKey=()=>mode==='daily'?'best'+(s?s.seed:date()):'bestRandom';
+  const best=()=>Math.max(0,Math.min(10000,Number(read(bestKey()))||0));
+  let saved=loadRun(),mode=saved?saved.mode:'daily',s=null;
+  let manual=read('manual')===true,sound=read('sound')!==false,audio,record=false;
+  let route=0,actual=0,phase='',distance=0,elapsed=0,rushFrom=0,selected=false;
+  let popup='',back='',prev=0,skyFrame=-100,time=0,focusBefore=null,drag=null,launchPos=0;
+  let still=false;
+  window.addEventListener('resize',()=>{still=true});
+  function preserve(){
+    if(s.state==='lost'||s.state==='won'){
+      saved=null;save('run',null);
+      if(s.state==='won'){
+        record=s.score>best();
+        if(record)save(bestKey(),s.score);
+      }
+      return;
+    }
+    saved={s,mode};
+    save('run',{seed:s.seed,ports:s.log.map(r=>r.port),taken:s.taken,mode});
+  }
+  function beep(hz,len=.07,type='sine'){
+    if(!sound)return;
+    try{
+      if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended')audio.resume().catch(()=>{});
+      const osc=audio.createOscillator(),vol=audio.createGain(),t=audio.currentTime;
+      osc.type=type;osc.frequency.value=hz;
+      osc.frequency.exponentialRampToValueAtTime(hz*.71,t+len);
+      vol.gain.setValueAtTime(.0001,t);vol.gain.exponentialRampToValueAtTime(.044,t+.007);
+      vol.gain.exponentialRampToValueAtTime(.0001,t+len);
+      osc.connect(vol);vol.connect(audio.destination);osc.start();osc.stop(t+len+.015);
+    }catch(e){}
+  }
+  const svg=body=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+body+'</svg>';
+  const soundIcon=()=>svg('<path d="M3 9h4l5-5v16l-5-5H3z"/>'+(sound?'<path d="M16 8q4 4 0 8M19 5q7 7 0 14"/>':'<path d="M16 9l6 6m0-6l-6 6"/>'));
+  const tempoIcon=()=>svg('<path d="M10 2h4M12 2v3m0 9 4-5"/><circle cx="12" cy="13" r="8"/>');
+  function options(){
+    const b=$('.cube[data-do=sound]');
+    b.innerHTML=soundIcon();b.setAttribute('aria-label',sound?'关闭音效':'打开音效');
+    for(const n of all('.tempo'))n.innerHTML=tempoIcon()+(manual?'手动入港':'自动入港');
+    for(const n of all('.audioText'))n.textContent=sound?'音效开':'音效关';
+  }
+  function home(){
+    closePop();s=null;phase='';ui.home.hidden=false;ui.play.hidden=true;
+    const can=saved&&saved.mode===mode;
+    $('#start').textContent=can?'继续调度 · 第 '+(Math.floor(saved.s.n/3)+1)+' 批':'开始调度';
+    $('#another').hidden=!can;
+    $('#routeText').textContent=mode==='daily'?String(date()).slice(4,6)+'/'+String(date()).slice(6)+' · 5 批 15 艘':'随机货单 · 5 批 15 艘';
+    $('#best').textContent=(mode==='daily'?'今日最佳 ':'最高分 ')+best();
+    for(const k of ['daily','random'])$('[data-do='+k+']').setAttribute('aria-pressed',k===mode);
+    skyFrame=-100;options();
+  }
+  function enter(resume=false,seed){
+    closePop();
+    s=resume?saved.s:g.start(seed??(mode==='daily'?date():Math.floor(Math.random()*4294967296)));
+    record=false;ui.home.hidden=true;ui.play.hidden=false;ui.fx.classList.remove('hit');
+    art.fit();skyFrame=-100;preserve();
+    if(s.state==='kit'){phase='arrive';route=s.log[s.n-1].port;actual=route;meters();kit()}
+    else next();
+  }
+  function initiate(fresh=false){
+    if(saved&&(fresh||saved.mode!==mode)){
+      pop('replace','重新开局','<p>将放弃'+(saved.mode==='daily'?'每日':'随机')+'航线已完成的 '+saved.s.n+' 艘货船进度。</p>'+btn('fresh','确认新开','mainbtn')+btn('back','取消'),'航线存档');
+    }else enter(!!saved);
+  }
+  function meters(){
+    const idx=Math.min(14,s.n-(phase==='arrive'?1:0));
+    $('#wave').textContent=Math.floor(idx/3)+1;
+    $('#pips').innerHTML=[0,1,2].map(i=>'<i class="'+(i<idx%3||i===idx%3&&phase==='arrive'?'done':i===idx%3?'here':'')+'"></i>').join('');
+    $('#score').textContent=s.score;
+    $('#fuel').textContent=Math.max(0,s.fuel);$('#rep').textContent=Math.max(s.rep,0);
+    $('#gauge').classList.toggle('low',s.fuel<7);
+    $('.trust').classList.toggle('low',s.rep<=2);
+    $('.fuelbar i').style.width=Math.max(0,s.fuel/g.maxFuel*100)+'%';
+    $('#hearts').innerHTML=Array.from({length:g.maxRep},(_,i)=>'<i class="'+(i<s.rep?'lit':'')+'"></i>').join('');
+  }
+  const mark=i=>'<span style="color:'+g.colors[i]+'">'+g.ICON[i]+'</span>';
+  const sign=n=>n>0?'+'+n:n<0?'−'+(-n):'±0';
+  function next(){
+    phase='flight';elapsed=0;distance=0;launchPos=0;prev=0;selected=false;
+    ui.fx.classList.remove('hit');ui.land.disabled=false;
+    const card=s.deck[s.n];
+    route=actual=card.origin;meters();
+    $('#cargo').innerHTML=mark(card.kind)+' '+g.goods[card.kind];
+    $('#cargo').style.color=g.colors[card.kind];
+    $('#bonus').textContent=card.vip?'旗舰 · 双倍罚誉':s.chain>=2?'连送 ×'+s.chain:'第 '+(s.n+1)+' 艘';
+    $('#later').innerHTML=s.deck.slice(s.n+1,s.n+3).map(c=>mark(c.kind)+(c.vip?'<b>★</b>':'')).join('')||'终点';
+    ui.ports.forEach((el,i)=>{
+      const v=g.quote(s,i),alerts=[];
+      if(v.load)alerts.push('满载');
+      if(v.storm)alerts.push(v.tax?'风暴':'已屏蔽');
+      const tag=alerts.join('·')||(v.good?'同色送达':'借港补给');
+      el.disabled=false;
+      el.style.setProperty('--k',g.colors[i]);el.style.setProperty('--shade',g.colors[i]+'36');
+      el.innerHTML='<b>'+mark(i)+g.names[i]+'</b><em class="'+(v.tax||v.load?'hazard':v.good?'right':'')+'">'+tag+'</em>'+
+        '<small class="'+(v.failed?'negative':v.df>0?'positive':'')+'">燃'+sign(v.df)+(v.dr?'<i>誉'+sign(v.dr)+'</i>':'')+'</small>';
+      el.setAttribute('aria-label',g.names[i]+'，'+tag+'，燃料'+sign(v.df)+'，信誉'+sign(v.dr));
+    });
+    preview();timer();
+  }
+  function preview(){
+    ui.ports.forEach((el,i)=>el.setAttribute('aria-pressed',i===route));
+    const q=g.quote(s,route);
+    ui.land.classList.toggle('danger',!!q.failed);
+    $('#goLabel').textContent=q.failed?'确认冒险':'立即入港';
+    let html='';
+    if(q.failed){
+      const escape=[0,1,2].some(i=>!g.quote(s,i).failed);
+      html='<span class="alert">'+(q.failed==='fuel'?'燃料不足':'信誉将耗尽')+'，'+(escape?'改选其他航道':'本次已无安全航道')+'</span>';
+    }
+    else if(s.n===0&&!selected)html='点选同形港口，再按「立即入港」';
+    else if(s.n===1&&!selected)html='同形得高分，借港能用信誉换燃料';
+    else if(s.n===5&&!selected)html='风暴多耗 4 燃料，试试借港补给';
+    else if(s.n===14&&!selected)html='旗舰同色加 150 分，借港扣 2 信誉';
+    else html='<span>'+(q.good?'同色':'借港')+' <strong>+'+q.points+'</strong>　燃料 '+q.fuel+'　信誉 '+q.rep+(q.recover&&s.rep-q.repLoss<5?' ↑':'')+'</span>';
+    $('#feedback').innerHTML=html;
+  }
+  function select(i){
+    if(!s||popup||phase!=='flight'||i<0||i>2||!Number.isInteger(i))return;
+    if(route!==i||!selected)beep(540+i*140);
+    if(hold())launchPos=distance;
+    selected=true;route=i;preview();
+  }
+  const allowance=()=>s.n<2?8:6.4-Math.floor(s.n/3)*.45;
+  const hold=()=>manual||s.n===0&&!selected;
+  function timer(){
+    const remain=Math.max(0,allowance()-elapsed);
+    ui.burn.style.transform='scaleX('+(hold()?1:remain/allowance())+')';
+    ui.clock.textContent=manual?'手动':hold()?'待命':remain.toFixed(1)+' s';
+  }
+  function rush(){
+    if(!s||popup||phase!=='flight'||s.state!=='flight')return;
+    phase='rush';rushFrom=distance;elapsed=0;
+    ui.land.disabled=true;ui.ports.forEach(el=>el.disabled=true);
+    $('#goLabel').textContent='正在入港';ui.clock.textContent='';
+    ui.burn.style.transform='scaleX(1)';
+    beep(365,.12,'triangle');
+  }
+  function arrive(){
+    if(phase!=='rush'||s.state!=='flight')return;
+    const q=g.land(s,route);
+    phase='arrive';elapsed=0;meters();preserve();
+    beep(q.failed?120:q.good?930:275,.23,'triangle');
+    art.burst(route,q.good?g.colors[route]:'#ff9466');
+    ui.fx.textContent=q.failed?(q.failed==='fuel'?'燃料不足':'失去信誉'): (q.good?'同色送达':'借港补给')+'  +'+q.points;
+    ui.fx.style.color=q.failed?'#ff9f8e':'#ffedb9';ui.fx.classList.add('hit');
+    $('#goLabel').textContent=q.failed?'调度中断':'已入港';
+    $('#feedback').textContent='燃料 '+sign(q.df)+'　信誉 '+sign(q.dr);
+  }
+  function update(dt){
+    if(phase==='flight'){
+      if(!hold()){elapsed+=dt;distance=launchPos+(.9-launchPos)*Math.min(1,elapsed/allowance())}
+      else if(distance<.37)distance+=(.37-distance)*(1-Math.exp(-dt*.95));
+      timer();
+      if(!hold()&&elapsed>=allowance())rush();
+    }else if(phase==='rush'){
+      elapsed+=dt;const portion=Math.min(1,elapsed/.23);
+      distance=rushFrom+(1-rushFrom)*portion;
+      if(portion>=1)arrive();
+    }else if(phase==='arrive'){
+      elapsed+=dt;
+      if(elapsed>=.75){
+        ui.fx.classList.remove('hit');
+        if(s.state==='flight')next();
+        else if(s.state==='kit')kit();
+        else result();
+      }
+    }
+    actual+=(route-actual)*(1-Math.exp(-dt*19));
+  }
+  function frame(now){
+    requestAnimationFrame(frame);
+    const dt=prev?Math.max(0,(now-prev)/1000):0;prev=now;
+    if(document.hidden)return;
+    if(popup){
+      if(still){
+        art.sky(time,!s||document.body.classList.contains('inBay'));
+        if(s&&popup==='pause')art.traffic(time,0,s,route,phase,distance,actual);
+        still=false;
+      }
+      return;
+    }
+    time+=dt;
+    if(now-skyFrame>=32){art.sky(time,!s);skyFrame=now}
+    if(s){update(dt);art.traffic(time,Math.min(.06,dt),s,route,phase,distance,actual)}
+  }
+  function btn(action,label,css='secondary'){
+    return '<button class="'+css+'" data-do="'+action+'">'+label+'</button>';
+  }
+  const shareButton=()=>link?btn('share','分享本期'):'';
+  function pop(id,title,html,label='星港调度局'){
+    if(!popup)focusBefore=document.activeElement;
+    drag=null;popup=id;still=true;
+    document.body.classList.toggle('inBay',id==='kit'||id==='result'||id==='share'&&back==='result');
+    ui.home.inert=ui.play.inert=true;ui.pop.hidden=false;
+    ui.dlg.innerHTML='<div class="kicker">'+label+'</div><h2 id="dialogTitle" tabindex="-1">'+title+'</h2>'+html;
+    $('#dialogTitle').focus({preventScroll:true});ui.dlg.scrollTop=0;
+  }
+  function closePop(){
+    if(!popup)return;
+    popup='';document.body.classList.remove('inBay');skyFrame=-100;ui.pop.hidden=true;ui.home.inert=ui.play.inert=false;prev=0;ui.dlg.replaceChildren();
+    if(focusBefore&&focusBefore.isConnected)focusBefore.focus({preventScroll:true});
+    focusBefore=null;
+  }
+  function goBack(){
+    if(popup==='pause'){closePop();return}
+    if(popup==='guide'||popup==='share'){
+      if(back==='pause'){pause();return}
+      if(back==='result'){result();return}
+    }
+    if(popup!=='result'&&popup!=='kit')closePop();
+  }
+  function guide(){
+    back=popup;
+    pop('guide','调度手册',
+      '<p class="tip">送完 5 批、共 15 艘船。点港口或在航道上滑动，可反复改道。'+(manual?'按入港才会结算。':'首艘选港后启动倒计时，倒计时结束会自动入港。')+'</p>'+
+      '<p><b>同形直送</b>　'+g.names.map((n,i)=>mark(i)+n).join('　')+'<br>匹配货物形状得 100 分。连续送对，每艘再加 20 分，最多加 80。</p>'+
+      '<p><b>错色借港</b>　得 25 分，补 4 燃料，扣 1 信誉。每批送对至少两艘，批末回 1 信誉。末船是旗舰，送对多得 150 分，借港扣 2 信誉。</p>'+
+      '<p><b>航道成本</b>　入港耗 1 燃料，每跨一道再耗 1。近三艘两次停同一港会满载，满载和风暴各多耗 4。穿过风暴同色送达再加 45 分。</p>'+
+      '<p class="how">港口下方显示本次燃料、信誉的净变化。燃料低于 0 或信誉归零即失败。第 3、9 艘送达后选择升级。</p>'+
+      '<p class="how">键盘用 1、2、3 或左右键选港，空格入港，P 暂停。</p>'+btn('back','知道了','mainbtn'),'值班指南');
+  }
+  function pause(){
+    if(!s||['result','kit'].includes(popup))return;
+    const mods=s.taken.map(i=>g.modules[i][0]).join(' · ');
+    pop('pause','调度暂停',
+      '<p>已调度 '+s.n+' / 15 艘'+(mods?'<br>已装配 '+mods:'')+'</p>'+
+      btn('resume','继续调度','mainbtn')+
+      '<div class="pair">'+btn('tempo','','secondary tempo')+btn('sound','','secondary audioText')+'</div>'+
+      btn('guide','调度手册')+btn('leave','返回星港','linkbtn'),(mode==='daily'?'每日航线':'随机航线')+'　/　'+s.score+' 分');
+    options();
+  }
+  function kit(){
+    const base=s.n===3?0:2;
+    const choice=(id,css)=>{
+      const [name,effect,hint]=g.modules[id];
+      return btn('kit'+id,'<i>'+['»','+','◇','★'][id]+'</i><b>'+name+'</b><strong>'+effect+'</strong><span>'+hint+'</span>','kit '+css);
+    };
+    pop('kit','选择一项升级','<p>当前燃料 '+s.fuel+' / 32　信誉 '+s.rep+' / 5</p>'+
+      choice(base,'')+choice(base+1,'alt')+'<p class="how">下一批货物　'+s.deck.slice(s.n,s.n+3).map(c=>mark(c.kind)+' '+g.goods[c.kind]).join('　')+'</p>',
+      '第 '+s.n/3+' 批已送达　/　升级 '+(s.taken.length+1)+' · 2');
+  }
+  function result(){
+    const win=s.state==='won',count=win?s.n:s.n-1;
+    const success=win?s.matches:s.matches-Number(s.log[s.n-1].good);
+    let advice;
+    if(!win)advice=s.reason==='fuel'?'燃料不足。遇到满载或风暴时，试试借港。优先选能补回最多燃料的港口。':'信誉已耗尽。每批至少直送两艘可以回 1 信誉，最后的旗舰借港会扣 2 信誉。';
+    else if(s.matches>=13)advice='精准调度！剩余 '+s.fuel+' 燃料，信誉 '+s.rep+'。'+(s.taken.includes(3)?'合约额外奖励 '+s.log.slice(9).filter(x=>x.good).length*75+' 分。':'试试远航合约，挑战更高的分数。');
+    else advice='全员靠岸！剩余 '+s.fuel+' 燃料，信誉 '+s.rep+'。减少借港次数，延长同色连送，可以多拿分。';
+    const tag=win?(record?'新纪录':'最佳 '+best()+' 分'):(s.reason==='fuel'?'燃料不足':'信誉归零');
+    pop('result',win?'航程完成':'航路中断','<div class="record">'+s.score+' 分<small>'+tag+'</small></div>'+
+      '<div class="stats"><span><b>'+count+'/15</b>已靠岸</span><span><b>'+success+'</b>同色直送</span><span><b>'+(count-success)+'</b>借港</span></div>'+
+      '<p>'+advice+'</p>'+btn('retry','再调度一次','mainbtn')+'<div class="pair">'+btn('leave','返回星港')+shareButton()+'</div>',
+      (mode==='daily'?'每日':'随机')+'航线　/　'+s.seed);
+  }
+
+  function share(){
+    if(!link)return;
+    back=popup;
+    pop('share','分享本期','<p>朋友打开链接就能玩《星港调度局》。进度和分数只留在当前浏览器。</p>'+
+      '<textarea aria-label="游戏链接" readonly>'+link+'</textarea>'+btn('copy','复制链接','secondary')+
+      (navigator.share?btn('native','用系统分享'):'')+'<p role="status" class="shareNotice"></p>'+btn('back','返回','linkbtn'),'每日游乐场　/　003');
+  }
+  async function copyLink(){
+    const tip=$('.shareNotice'),box=$('#dialog textarea');
+    try{await navigator.clipboard.writeText(link);tip.textContent='已复制游戏链接'}
+    catch(e){
+      if(popup!=='share')return;
+      box.focus();box.select();box.setSelectionRange(0,link.length);
+      let ok=false;
+      try{ok=document.execCommand('copy')}catch(e){}
+      tip.textContent=ok?'已复制游戏链接':'请长按上方链接，选择复制';
+    }
+  }
+  async function native(){
+    try{await navigator.share({title:'星港调度局',text:'五批货船，三个港口。你能把整支船队送回家吗？',url:link})}
+    catch(e){if(popup==='share'&&e.name!=='AbortError')$('.shareNotice').textContent='请使用复制链接'}
+  }
+  function action(id){
+    if(id!=='sound'&&id!=='land')beep(660,.045);
+    switch(id){
+      case 'sound': sound=!sound;save('sound',sound);options();beep(780);break;
+      case 'tempo': manual=!manual;save('manual',manual);options();if(s&&phase==='flight'){launchPos=distance;elapsed=0;timer()}break;
+      case 'daily':case 'random': mode=id;home();break;
+      case 'start':initiate();break;
+      case 'new':initiate(true);break;
+      case 'fresh':enter();break;
+      case 'guide':guide();break;
+
+      case 'share':share();break;
+      case 'native':native();break;
+      case 'copy':copyLink();break;
+      case 'pause':pause();break;
+      case 'resume':closePop();break;
+      case 'back':goBack();break;
+      case 'leave':home();break;
+      case 'land':rush();break;
+      case 'retry':enter(false,s.seed);break;
+      default:
+        if(/^kit[0-3]$/.test(id)&&popup==='kit'&&g.equip(s,+id.slice(-1))){preserve();closePop();next()}
+    }
+  }
+  document.addEventListener('click',e=>{
+    const el=e.target.closest('button');
+    if(!el||el.disabled||popup&&!ui.dlg.contains(el))return;
+    if(el.hasAttribute('data-lane'))select(+el.dataset.lane);
+    else if(el.dataset.do)action(el.dataset.do);
+  });
+  const scope=$('#scope');
+  function point(e){
+    if(drag!==e.pointerId)return;
+    const r=scope.getBoundingClientRect();
+    select(Math.max(0,Math.min(2,Math.floor((e.clientX-r.left)*3/r.width))));
+  }
+  scope.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0||popup||phase!=='flight')return;
+    drag=e.pointerId;
+    try{scope.setPointerCapture(drag)}catch(e){}
+    point(e);
+  });
+  scope.addEventListener('pointermove',point);
+  for(const evt of ['pointerup','pointercancel','lostpointercapture'])scope.addEventListener(evt,e=>{if(e.pointerId===drag)drag=null});
+  document.addEventListener('keydown',e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.key==='Escape'||e.code==='KeyP'){
+      e.preventDefault();if(e.repeat)return;
+      if(popup)goBack();else if(s)pause();return;
+    }
+    if(popup||!s)return;
+    if(e.code==='Space'){
+      e.preventDefault();if(!e.repeat)rush();
+    }else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();select(Math.min(2,Math.max(0,route+(e.key==='ArrowRight'?1:-1))));
+    }else if(/^[123]$/.test(e.key))select(+e.key-1);
+  });
+  function suspend(){
+    if(s&&!popup)pause();
+    prev=0;
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
+  window.addEventListener('pagehide',suspend);
+  home();requestAnimationFrame(frame);
+})();</script>
+</body>
+</html>
