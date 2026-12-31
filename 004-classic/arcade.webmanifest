@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "夜市行囊",
+  "short_name": "夜市行囊",
+  "description": "整理背包，串联装备，穿过七夜灯火。",
+  "lang": "zh-Hans",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#181328",
+  "theme_color": "#181328",
+  "icons": [
+    {
+      "src": "./fox-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./fox-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

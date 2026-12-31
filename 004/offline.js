@@ -2,11 +2,11 @@
 // 只在玩家主动保存后安装。构建时写入网页和本期七项静态资源的清单。
 const scope=self.registration.scope;
 const prefix='night-004-static-'+new URL(scope).pathname+':';
-const version=prefix+'JSnKJCVhQe81hf1vH1rIMbY+l0as5316zkZYgfSk2m4=';
+const version=prefix+'La19n3Z3gFxpgCiQ/XBq9K8hN3Y8pMzLVxhBVqkLWbk=';
 const digests={
-  "index.html": "c7ZCiUSZzTrXnNrsN9jSr3/XWdmscto7EIfJTO+xb/E=",
-  "credits.txt": "RoF1RJal66j5U5U+iA3jVjaDYsMdxo1sqBvoRfmMQxE=",
-  "night.mp3": "bJxfu2JPRt3Tz86R1oGwYoKazVpA75DRsAPurNuC5hg=",
+  "index.html": "TGZaB6GO9+3twO3993Vfx7fedkG4kKdgBI+WFg6jzok=",
+  "credits.txt": "PMjKeKCTYVXVESS92A8ZbCPE5LISMAu3mBtMdq0dikM=",
+  "night.mp3": "IQy1FmB6cKO6bP8DneICwQy1/SM57Mt15KshNEFGOHc=",
   "fusion-12.woff2": "DklSnMpFX7Giw9cJWj5PBHip1DpSWR19Q8kWWK465f0=",
   "arcade.webmanifest": "BD8JgcleML0RWry5TYDmIxrva/XXGFiuBF9Es5++aAU=",
   "fox-192.png": "bYGA7uBbcrwGUUPuCE4xW5o1sSC8yMlAxzbb4/yrPlA=",
