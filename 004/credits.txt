@@ -2,7 +2,7 @@
 Moonport · Asset credits
 
 场景、冒险商人、对手、战斗特效、装备精灵及游戏界面为本项目制作。
-原创配乐和道具音效使用 Sound 生成，选取、混音与压缩后用于游戏。
+原创配乐《月下狐步》与道具音效使用 Sound 生成。乐曲经分段编排、均衡、混音和循环处理后用于游戏。
 
 RPG Icon Mega-Pack (CC0 1.0) · designclarity
 https://github.com/designclarity/rpg-icon-mega-pack/tree/a8829acf892ef90fcab3ea78e1589bbb075bbf4d
