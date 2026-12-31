@@ -2,9 +2,9 @@
 // 只在玩家主动保存后安装。构建时写入网页和本期七项静态资源的清单。
 const scope=self.registration.scope;
 const prefix='starchest-005-static-'+new URL(scope).pathname+':';
-const version=prefix+'nZvHpFUCMmHtTcCTt06SoVgtCIQM2q5x0eA+XVLd1xk=';
+const version=prefix+'xeMOYvi1reqhDQCfOA68dJ9M5L4+NPyWKXozcgqzAhk=';
 const digests={
-  "index.html": "Tzp1lrYXDEfAy6C5dFf6QpnZ5aLyJOA8e9BmH+CPspY=",
+  "index.html": "BS0BkblyarqHqUUVjVggWvq/9Jic/M7hLAbQPR2gkrs=",
   "arcade.webmanifest": "BWJ4N/vvmxsxS40TLltHrA71XMNYKLmgURaTAxf4IHo=",
   "star-192.png": "SgqILlQfVsuo3Evg7XMAzePY+oQ38bMqiK8ogzbmIBs=",
   "star-512.png": "h3MbkM2BlUcMEkWE24XUSEVAgDMizlOi5bU50EzjI7s=",
