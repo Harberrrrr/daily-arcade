@@ -1,24 +1,70 @@
 'use strict';
-// 只在点过「保存离线版」的浏览器启用。作用域和文件清单都限制在第 004 期。
+// 只在玩家主动保存后安装。构建时写入网页和本期七项静态资源的清单。
 const scope=self.registration.scope;
 const prefix='night-004-static-'+new URL(scope).pathname+':';
-const version=prefix+'1';
-const files=['index.html','credits.txt','night.mp3','fusion-12.woff2','arcade.webmanifest','fox-192.png','fox-512.png','fox-touch.png'];
+const version=prefix+'JSnKJCVhQe81hf1vH1rIMbY+l0as5316zkZYgfSk2m4=';
+const digests={
+  "index.html": "c7ZCiUSZzTrXnNrsN9jSr3/XWdmscto7EIfJTO+xb/E=",
+  "credits.txt": "RoF1RJal66j5U5U+iA3jVjaDYsMdxo1sqBvoRfmMQxE=",
+  "night.mp3": "bJxfu2JPRt3Tz86R1oGwYoKazVpA75DRsAPurNuC5hg=",
+  "fusion-12.woff2": "DklSnMpFX7Giw9cJWj5PBHip1DpSWR19Q8kWWK465f0=",
+  "arcade.webmanifest": "BD8JgcleML0RWry5TYDmIxrva/XXGFiuBF9Es5++aAU=",
+  "fox-192.png": "bYGA7uBbcrwGUUPuCE4xW5o1sSC8yMlAxzbb4/yrPlA=",
+  "fox-512.png": "sNaKHeSvm4ELPhpu2u5IIrviNupnOHpsJqUXUcx0pPo=",
+  "fox-touch.png": "IehqJfCuJFlPqPyJ7wBwtspXbuUpzCMPDE9AodM+pp8="
+};
+const files=Object.keys(digests);
 const local=file=>new URL(file,scope).href;
-// 网关维护和中途断流都可能返回 200。只有带游戏画布和完整脚本尾部的网页能更新本机副本。
-async function gamePage(response){
-  if(response?.status!==200||response.redirected||!response.headers.get('content-type')?.includes('text/html'))return false;
-  const html=await response.clone().text();
-  return html.includes('<title>夜市行囊</title>')&&html.includes('<canvas id="grid"')&&
-    html.includes('const NightMarket=')&&/<\/script>\s*<\/body>\s*<\/html>\s*$/.test(html);
+const ok=r=>r?.status===200&&!r.redirected;
+async function pageType(r){
+  if(!ok(r)||!r.headers.get('content-type')?.includes('text/html'))return 'other';
+  const html=await r.clone().text();
+  if(!html.includes('<title>夜市行囊</title>'))return 'other';
+  return html.includes('<canvas id="grid"')&&html.includes('const NightMarket=')&&
+    /<\/script>\s*<\/body>\s*<\/html>\s*$/.test(html)?'game':'cut';
 }
-self.addEventListener('install',event=>event.waitUntil((async()=>{
+async function matches(file,r){
+  if(!ok(r))return false;
+  const bytes=await r.clone().arrayBuffer();
+  const hash=await crypto.subtle.digest('SHA-256',bytes);
+  return btoa(String.fromCharCode(...new Uint8Array(hash)))===digests[file];
+}
+async function ready(){
   const cache=await caches.open(version);
-  // 单次 addAll 遇到失败时不会留下半份离线缓存。
-  await cache.addAll(files.map(file=>new Request(local(file),{cache:'reload',redirect:'error'})));
-  if(!await gamePage(await cache.match(local('index.html'))))throw Error('incomplete page');
-  await self.skipWaiting();
-})()));
+  const checked=await Promise.all(files.map(async file=>{
+    const r=await cache.match(local(file));
+    // 在线导航可能已取得更新的完整网页。图片、字体和音乐仍要逐项核对。
+    return file==='index.html'?await pageType(r)==='game':matches(file,r);
+  }));
+  return checked.every(Boolean);
+}
+async function install(){
+  // 先在内存里核对整组。即使服务器把半份网页或维护公告标成 200，也不碰旧副本。
+  const checked=await Promise.all(files.map(async file=>{
+    const r=await fetch(local(file),{cache:'reload',redirect:'error'});
+    if(!await matches(file,r)||file==='index.html'&&await pageType(r)!=='game')throw Error('incomplete '+file);
+    return [file,r];
+  }));
+  const fresh=!await caches.has(version);
+  try{
+    const cache=await caches.open(version);
+    for(const [file,r] of checked)await cache.put(local(file),r);
+    if(!await ready())throw Error('incomplete cache');
+  }catch(e){
+    if(fresh)await caches.delete(version);
+    throw e;
+  }
+}
+self.addEventListener('install',event=>event.waitUntil(install().then(()=>self.skipWaiting())));
+let checking=null;
+self.addEventListener('message',event=>{
+  const port=event.ports[0];
+  if(!port||event.data!=='verify-004'||!event.source?.url?.startsWith(scope))return;
+  // 系统可能只回收了缓存、保留了注册。仅显式再点保存时重新下载。
+  checking??=ready().then(full=>full?true:install().then(()=>true))
+    .catch(()=>false).finally(()=>{checking=null});
+  event.waitUntil(checking.then(saved=>port.postMessage(saved)));
+});
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   for(const id of await caches.keys())if(id.startsWith(prefix)&&id!==version)await caches.delete(id);
   await self.clients.claim();
@@ -53,10 +99,12 @@ self.addEventListener('fetch',event=>{
       const timer=setTimeout(()=>stop.abort(),4000);
       try{
         const fresh=await fetch(req,{signal:stop.signal});
-        if(await gamePage(fresh)){
+        const kind=await pageType(fresh);
+        if(kind==='game'){
           try{await (await caches.open(version)).put(local(name),fresh.clone())}catch(_){}
         }
-        if(fresh.status<500&&!stop.signal.aborted)return fresh;
+        // 完整维护公告和拒绝访问响应照常展示，残缺的游戏页则回退。
+        if(kind!=='cut'&&fresh.status<500&&!stop.signal.aborted)return fresh;
         if(!stop.signal.aborted)failed=fresh;
       }catch(_){}finally{clearTimeout(timer)}
     }

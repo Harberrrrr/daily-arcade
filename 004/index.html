@@ -100,6 +100,13 @@ img,canvas{image-rendering:pixelated;pointer-events:none;display:block}
   #entrance .primary{height:50px}
   #home .home-link{min-height:28px}
 }
+@media(max-height:510px) and (max-aspect-ratio:23/20){
+  #entrance{gap:3px}
+  #launcher{height:32px;min-height:32px}
+  #entrance .primary{height:39px;font-size:19px}
+  #entrance .duo .btn{height:36px}
+  #home .home-link{min-height:24px}
+}
 @media(max-height:519px) and (min-aspect-ratio:23/20){
   .mast{left:42%;right:3%;top:8%}.mast h1{width:min(79%,78vh)}
   .home-top{right:calc(53% + 5px)}
@@ -364,6 +371,10 @@ img,canvas{image-rendering:pixelated;pointer-events:none;display:block}
 .wide .extra.gold{display:flex;justify-content:center;align-items:center;gap:4px;margin-left:auto;font-size:var(--small);color:var(--gold)}
 #game.littlewide{grid-template-areas:"head head" "tip stage" "bag rack" "pocket act";grid-template-rows:var(--b1) var(--b2) var(--bh) var(--b5)}
 .littlewide #tip{white-space:normal;line-height:1.35;padding:4px 10px;flex-wrap:wrap;align-content:center}
+.littlewide #detail{padding:2px 5px;gap:4px}
+.littlewide .itembody{gap:1px}
+.littlewide .itembody .source{line-height:1.05}
+.littlewide .itembody p{line-height:1.1}
 .littlewide #rack{padding:0;gap:var(--gap);background:none;box-shadow:none;border:0}
 .littlewide #offers{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr;gap:var(--gap)}
 .littlewide .stall-card{padding:5px 3px 7px;flex-direction:column;justify-content:center;gap:4px;text-align:center}
@@ -5848,6 +5859,12 @@ const NightUI=(()=>{
     const {w,h,cells}=M.geom(p,rot);
     return `<span class="form" aria-hidden="true" style="--columns:${w};${paint(M.defs[p.id].c)}">${Array.from({length:w*h},(_,i)=>cells.some(([x,y])=>x+y*w===i)?'<i></i>':'<i class="void"></i>').join('')}</span>`;
   }
+  function footprint(p,rot=p.rot){
+    const {w,h,cells}=M.geom(p,rot),n=cells.length;
+    if(n===1)return '占 1 格';
+    if(w===1||h===1)return (w===1?'竖放 ':'横放 ')+n+' 格';
+    return (n===w*h?'方形 ':n===3?'L 形 ':'T 形 ')+n+' 格';
+  }
   const modeName=(s,abbr=false)=>s.mode==='normal'?(abbr?'闯关':'第'+days[s.day-1]+'夜'):names[s.mode];
   function bounds(){
     const body=$('main'),room=getComputedStyle(body);
@@ -5857,14 +5874,21 @@ const NightUI=(()=>{
     const wide=width>=640&&width/height>=1.09||width>=940||width>=500&&height<485&&width/height>1.2;
     const little=wide&&(height<530||width<665);
     const w=rn(Math.min(width-(little?10:wide?36:width<362?10:16),wide?1160:Math.min(506,Math.max(350,height*.55))));
-    const h=rn(Math.min(Math.max(little?300:wide?487:500,height-(little?8:wide?32:height<660?8:14)),wide?960:1040));
+    const pad=little?8:wide?32:height<660?cap(height-500,4,8):14;
+    const h=rn(Math.min(Math.max(little?300:wide?487:448,height-pad),wide?960:1040));
     let gap=cap(rn((h-550)/79)+3,3,9),rim=h<694||w<348?7:9;
     let b1=cap(rn(.054*h),34,52),b2=0,b3=cap(rn(.034*h),21,34),b5=cap(rn(.064*h),39,65),b7=cap(rn(.072*h),44,70);
     let bw=w,bhgt,rack,picSize,compact,base;
     const fitW=(hgt,maxW)=>Math.min(maxW,rn((hgt-2*rim)*1.5+2*rim));
     if(!wide){
+      // 小屏浏览器展开工具栏后仍要能直接开战。让背包随可用高度连续增长。
+      const t=cap((h-448)/52,0,1);
+      if(h<500){
+        gap=2+rn(t);b1=32+rn(t*2);b3=18+rn(t*3);b5=34+rn(t*5);b7=36+rn(t*8);
+      }
       const space=h-6*gap-b1-b3-b5-b7;
-      bhgt=Math.floor(Math.min((w-2*rim)*4/6+2*rim,space-Math.max(176,h*.332)));
+      const bagLimit=h<500?158+rn(t*10):space-Math.max(176,h*.332);
+      bhgt=Math.floor(Math.min((w-2*rim)*4/6+2*rim,bagLimit));
       bw=fitW(bhgt,w);
       b2=Math.min(rn(h*.191),rn((space-bhgt)*.49));
       rack=space-bhgt-b2;
@@ -5972,15 +5996,16 @@ const NightUI=(()=>{
     const can=selected&&M.defs[selected.id].geo.length>1;
     $('pocket').innerHTML='<span class="pocket-label">暂存</span>'+pieces+btn('rotate',icon('repeat')+'旋转','secondary',can?'':'disabled')+btn('undo',icon('undo')+'撤销','',undo?'':'disabled');
   }
-  function offers(s,selected){
+  function offers(s,selected,rot=selected?.rot){
     const sold='<div class="stall-card sold">'+icon('check',23)+'已售</div>';
     const stall=s.shop.map((p,i)=>{
       if(!p)return sold;
       const d=M.defs[p.id],cost=M.cost(p),same=s.bag.some(q=>M.isTwin(p,q));
-      const flag=(p.uid===selected?.uid?' selected':'')+(s.gold<cost?' weak':'');
+      const picked=p.uid===selected?.uid,angle=picked?rot:p.rot;
+      const flag=(picked?' selected':'')+(s.gold<cost?' weak':'');
       const badge=p.lock?icon('lock'):same?'<span class="can-merge">合成</span>':'';
-      return `<button class="stall-card${flag}" data-offer="${i}" data-act="buy.${i}" style="${paint(d.c)}" aria-label="${d.name}，${cost} 金，${d.tag}${p.lock?'，已锁定':''}${same?'，可合成':''}">
-      <span class="topbits">${shape(p)}${badge}</span>${pic(p.id,'piecepic')}
+      return `<button class="stall-card${flag}" data-offer="${i}" data-act="buy.${i}" style="${paint(d.c)}" aria-label="${d.name}，${footprint(p,angle)}，${cost} 金，${d.tag}${p.lock?'，已锁定':''}${same?'，可合成':''}">
+      <span class="topbits">${shape(p,angle)}${badge}</span>${pic(p.id,'piecepic')}
       <span class="name-price"><span class="offer-name">${d.name}</span><span class="row pricetag">${money(cost)}</span><span class="large-only extra">${seconds(d.ms)} · ${short(d.id)}</span></span></button>`;
     }).join('');
     $('rack').innerHTML=`<div class="market-head"><h2>${pic('purse')}夜市</h2><span class="shopline"></span>
@@ -5999,12 +6024,12 @@ const NightUI=(()=>{
       (p.x===-2?btn('lock',icon(p.lock?'unlock':'lock')+(p.lock?'解锁':'锁货'),'alt'):
         btn('sell','卖出 '+money(M.resale(p)),'warn alt'))+action;
   }
-  // 摊位小标签只说触发条件，实际效果由同一个落位试算提供。
-  const plain={blade:'直接伤害 10',crossbow:'连射 2 次，邻金增发',axe:'重斩 23，半血追击',cannon:'蓄力重击 55',claw:'伤害 4，邻红更强',
-    shield:'获得 10 护盾',armor:'加盾再用护盾反击',mirror:'护盾与伤害各 6',bell:'加盾 4，邻蓝更强',crown:'加盾并延后敌人招式',vial:'叠 2 毒，穿过护盾',
-    mushroom:'回复 6，叠 2 毒',snake:'引爆毒层，造成伤害',herb:'回复 5，清除 2 毒',cauldron:'叠 5 毒，邻绿更强',
+  // 效果随方向、横排和祝福变化。只在详情内按实际条件报一次数值。
+  const plain={blade:'快刀出手',crossbow:'相邻金装能多射',axe:'敌人半血后重斩',cannon:'蓄力重击',claw:'紧贴红装更强',
+    shield:'抵挡伤害',armor:'叠盾后用盾反击',mirror:'护盾与攻击兼备',bell:'紧贴蓝装更强',crown:'加盾并延缓敌人出招',vial:'叠毒穿盾',
+    mushroom:'回复生命并叠毒',snake:'毒层越厚伤害越高',herb:'回复生命并解毒',cauldron:'紧贴绿装叠毒更多',
     key:'给相邻装备充能',hourglass:'给左右装备充能',coin:'存钱增伤，获胜赚金',lantern:'邻居颜色越多越痛',gear:'给相邻红装磨刀增伤',
-    orb:'复制紧靠左侧装备',book:'背包颜色越多越强',skull:'伤害 12，消耗 3 血',wand:'邻居发动时积蓄伤害'};
+    orb:'复制紧靠左侧装备',book:'背包颜色越多越强',skull:'消耗生命换伤害',wand:'邻居发动时积蓄伤害'};
   const short=id=>plain[id];
   function sample(s,p,rot=0){
     const t={...s,bag:[{...p,rot,x:0,y:0}],gold:Math.max(0,s.gold-(p.x===-2?M.cost(p):0))};
@@ -6050,10 +6075,10 @@ const NightUI=(()=>{
     const node=pack.byUID[p.uid],n=node||sample(s,p,rot),d=n.d;
     const links=connections(pack,p).map(uid=>pack.byUID[uid].d.name);
     const sigils=node?s.perks.filter(k=>(k==='jewel'&&pack.variety===5)||(k==='moon'&&M.geom(p).cells.length===1)||(k==='hammer'&&M.geom(p).cells.length>=3)||(k==='ruby'&&d.c==='r')):[];
-    let msg=node?'第'+(1+n.row)+'排 '+pack.rows[n.row].name+' ×'+n.m:'单件试算 · '+M.geom(p,rot).cells.length+' 格';
+    let msg=node?'第'+(1+n.row)+'排 '+pack.rows[n.row].name+' ×'+n.m:'单件试算 · '+footprint(p,rot);
     if(sigils.length)msg+=' · '+sigils.map(k=>({jewel:'棱镜+25%',moon:'月牙+35%',hammer:'重铸+35%',ruby:'赤焰+30%'}[k])).join(' ');
     else if(node&&links.length)msg+=' · 联动 '+links.slice(0,2).join('、')+(links.length>2?'等':'');
-    if(!node&&p.x===-2)msg+=' · 买入 '+M.cost(p)+' 金';
+    if(!node&&p.x===-2)msg+=' · '+M.cost(p)+' 金';
     if(n.idle&&node)msg='暂未生效 · '+idleHint(p.id);
     box.hidden=false;
     box.setAttribute('style',paint(d.c));
@@ -6131,13 +6156,13 @@ const NightUI=(()=>{
   function recap(s,outcome,run){
     const {won,ms,op,loss,best,stats}=run,hero=stats[best],stop=['won','lost'].includes(outcome.phase);
     const reward=won&&s.day!==7?'+ '+(outcome.gold-s.gold)+' 金':won?'通关 '+outcome.score+' 分':stop?'击破 '+s.wins+' / 7':'重整 +5 金';
-    const result=won?(stop?'七夜凯旋':'战斗胜利'):(stop?'夜市打烊':'惜败 · 可重试');
+    const result=won?(stop?'七夜凯旋':'战斗胜利'):(stop?'夜市打烊':'惜败 · 最后一次重试');
     $('pocket').innerHTML=`<div class="banner">${pic(won?'star':'heart')}<b>${result}</b><span class="tag">${reward}</span></div>`;
     const stat=(n,label)=>'<div class="stat"><b>'+n+'</b><small>'+label+'</small></div>';
     $('tip').innerHTML=won?(hero?pic(hero.id)+'本场主力 <b>'+M.defs[hero.id].name+'</b> · '+hero.damage+' 伤害':'对决结束'):'<span class="red">'+(loss==='超时'?'输出不足，败于夜幕':(loss||'夜色')+'击倒了你')+' · 对手剩 '+run.foe+' 血</span>';
     $('rack').innerHTML=`<div class="recap"><h2 class="summary">${op.name} · ${seconds(ms)}</h2>
     <div class="moves">${stat(run.total,'总伤害')+stat(run.produced,'获盾')+stat(run.shots,'发动次数')}</div>
-    <p class="cap">${won?(stop?'灯火长明，货架上多了一段传奇。':outcome.phase==='bless'?'可选一次祝福，保留到本局结束。':'下一夜 · '+B.foe(outcome).name+'　生命 '+B.foe(outcome).hp):stop?'可以从同一个开局再战，试试换个摆法。':'已消耗一次重试。'+op.hint}</p></div>`;
+    <p class="cap">${won?(stop?'灯火长明，货架上多了一段传奇。':outcome.phase==='bless'?'可选一次祝福，保留到本局结束。':'下一夜 · '+B.foe(outcome).name+'　生命 '+B.foe(outcome).hp):stop?'可以从同一个开局再战，试试换个摆法。':op.hint}</p></div>`;
     const next=stop?'查看战绩':won?(outcome.phase==='bless'?'选祝福':'下一夜'):'重摆行囊';
     $('actions').innerHTML=btn('review',icon('book-open')+'复盘','alt')+btn('advance',next+icon('arrow-right'),'primary');
   }
@@ -6152,7 +6177,7 @@ const NightUI=(()=>{
     const keys='<p class="dim">键盘可用方向键选格，回车落位，R 旋转，Z 撤销，Esc 返回。</p>';
     const chapters=[
       '<h3>① 买一件，试着凑同行</h3><p>点摊位的装备，再点背包空格。也能直接拖动。'+(onHome?'':'只有放好才扣钱。')+'</p><div class="cabinet">'+pic('blade')+pic('claw')+'<div>红刀横放占两格，配上同排的狼爪，伤害从 ×1.3 变成 <b class="gold">×1.8</b>。</div></div>'+
-      '<h3>② 随手挪，慢慢摆</h3><p>点箭头挪一格，按住可拖动。选中后能旋转、出售或暂存。同名同阶叠放能合成，误操作可撤销。只用背包里的装备战斗。</p>'+
+      '<h3>② 随手挪，慢慢摆</h3><p>装备名旁的小方块代表占格形状。点箭头挪一格，按住可拖动。选中后能旋转、出售或暂存。同名同阶叠放能合成，误操作可撤销。只用背包里的装备战斗。</p>'+
       '<h3>③ 点开战，打过七夜</h3><p>装备会自动发动，每场满血入场。点对手看技能，打完点复盘看每件装备的贡献。</p>',
       linesSheet(),
       '<h3>邻格与冷却</h3><p>两件装备共边才算相邻。发条给邻居充能，沙漏只管左右。黄色叹号表示没有有效目标。</p>'+
@@ -6169,7 +6194,7 @@ const NightUI=(()=>{
     const p={id,lv:1,x:0,y:0,rot:0,uid:1},d=M.defs[id],n=sample({...M.create(),gold:0},p);
     return `<div class="good" style="${paint(d.c)}">${pic(id)}<div class="grow"><span class="itemtitle"><b>${d.name}</b>${shape(p)}<small>${money(d.cost)}　${seconds(d.ms)}</small></span>
       <div class="hero-note">${n.desc}</div></div></div>
-      <p class="dim">单件横放的试算 · 第${days[d.day-1]}夜起出现</p>
+      <p class="dim">单件试算 · ${footprint(p)} · 第${days[d.day-1]}夜起出现</p>
       <div class="catalog">${M.ids.map(k=>`<button data-act="read.${k}" class="chip${k===id?' selected':''}" style="${paint(M.defs[k].c)}">${pic(k)}${M.defs[k].name}</button>`).join('')}</div>`;
   }
   function path(s){
@@ -7999,7 +8024,7 @@ const NightOffline=(()=>{
   }
   async function save(report){
     if(!supported()||busy)return;
-    let timer;
+    let timer,channel;
     busy=true;
     try{
       const task=(async()=>{
@@ -8017,15 +8042,17 @@ const NightOffline=(()=>{
           };
           worker.addEventListener('statechange',check);check();
         });
-        const cache=await caches.open('night-004-static-'+base+':1');
-        const files=['index.html','credits.txt','night.mp3','fusion-12.woff2','arcade.webmanifest','fox-192.png','fox-512.png','fox-touch.png'].map(f=>new URL(f,reg.scope).href);
-        const all=await Promise.all(files.map(f=>cache.match(f)));
-        if(!all.every(x=>x?.ok))await cache.addAll(files.map(f=>new Request(f,{cache:'reload',redirect:'error'})));
+        // 由负责离线读取的同一个 worker 核对所有文件，损坏时也走安装校验。
+        await new Promise((resolve,reject)=>{
+          channel=new MessageChannel();
+          channel.port1.onmessage=e=>e.data===true?resolve():reject(Error('incomplete'));
+          worker.postMessage('verify-004',[channel.port2]);
+        });
       })();
       await Promise.race([task,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),25000)})]);
       report(true);
     }catch(_){report(false)}
-    finally{clearTimeout(timer);busy=false}
+    finally{channel?.port1.close();clearTimeout(timer);busy=false}
   }
   return {option,open,save,cached};
 })();
@@ -8314,10 +8341,29 @@ const NightOffline=(()=>{
     const [shield,other,bell,a,b]=pack.grid.slice(10,15),mirror=pack.grid[5];
     return mirror?.id==='mirror'&&mirror.rot===1&&shield?.id==='shield'&&other===shield&&bell?.id==='bell'&&!a&&!b?mirror:null;
   }
+  // 被拖走的那一件会消失，目标只升阶。合成前后显示降幅最大的一排，让玩家自己权衡。
+  function mergeTip(before,after,delayed=false,done=false){
+    let at=-1,loss=0;
+    before.forEach((row,i)=>{
+      const drop=row.m-after[i].m;
+      if(drop>loss){loss=drop;at=i}
+    });
+    if(at<0)return false;
+    const a=before[at],b=after[at];
+    const left=(delayed?op.hazard.name+'延迟 '+V.seconds(op.hazard.delay)+' · ':'')+
+      (done?'':'合成后')+'第'+(at+1)+'排 ';
+    const label=compact=>left+'<b>'+(compact?'':a.name)+'×'+a.m+'</b>'+icon('arrow-right',14)+
+      '<span class="red">'+(compact?'':b.name)+'×'+b.m+'</span>'+(done?' · 可撤销':'');
+    setTip(label(false));
+    if($('tip').scrollWidth>$('tip').clientWidth)setTip(label(true));
+    return true;
+  }
   function advice(){
     const p=selected();
     if(challenge)return setTip(T.tip(challenge,p));
     if(p){
+      if(p.x>=0&&s.bag.some(q=>M.isTwin(p,q))&&
+        mergeTip(pack.rows,M.lines(M.board(s,p.uid)),B.caught(op.hazard,p)))return;
       if(B.caught(op.hazard,p))return setTip(op.hazard.name+' · 橙纹格内的装备会延迟 '+V.seconds(op.hazard.delay),'bad');
       if(p.x===-2&&s.gold<M.cost(p))return setTip('还差 '+(M.cost(p)-s.gold)+' 金 · '+(p.lock?'已锁货，可卖出闲置装备':'可先锁货或出售闲置装备'),'bad');
       const where=liveOpt.seats;
@@ -8334,7 +8380,7 @@ const NightOffline=(()=>{
       if(where?.split)return setTip('叠放合成省格 · 分开放能凑<b>'+where.split+'</b>','good');
       if(s.bag.some(q=>M.isTwin(p,q)))return setTip('叠到同名同阶上可合成，也能单独摆放','good');
       if(where&&Object.keys(where.nudges).length)return setTip('点箭头挪一格 · 按住装备也能拖动');
-      if(p.x===-2)return setTip('点亮格放入 · '+V.short(p.id));
+      if(p.x===-2)return setTip('点亮起的格子放入 · '+(M.defs[p.id].geo.length>1?'可先点「旋转」':V.short(p.id)));
       if(Object.keys(liveOpt.swaps).length)return setTip('点蓝色双箭头，和那件装备换位');
       return setTip('点位置移动 · 叠放可合成或交换');
     }
@@ -8435,9 +8481,10 @@ const NightOffline=(()=>{
     liveOpt={active:p?.uid||0,links:[...V.connections(pack,p),...twins],valid,swaps,hint:firstHint(p),seats:room};
     V.cells(pack,true,liveOpt);V.rows(pack,old,true);V.detail(s,p,rot,pack);
     if(challenge)T.room(challenge,s,p,liveOpt);
-    else{V.pocket(s,p,rot,undo.length);V.offers(s,p);V.actions(s,p,room)}
+    else{V.pocket(s,p,rot,undo.length);V.offers(s,p,rot);V.actions(s,p,room)}
     advice();
     if(!old||(!p&&!challenge&&(mirrorLink()||pack.nodes.some(n=>n.idle))))return;
+    if(kind==='merge'&&mergeTip(old.rows,pack.rows,false,true))return;
     const shift=!challenge&&V.linkShift(old,pack,kind);
     const up=pack.rows.map((r,i)=>r.m>old.rows[i].m?r:null).filter(Boolean).sort((a,b)=>b.m-a.m)[0];
     if(s.perks.includes('jewel')&&pack.variety===5&&old.variety<5)setTip(pic('orb')+'五色已齐 · 棱镜生效 <b>全体 +25%</b>','good');
@@ -8540,6 +8587,7 @@ const NightOffline=(()=>{
     const shift=!challenge&&V.linkShift(pack,test,r.kind);
     V.rows(test,pack);V.detail(r.s,q,q.rot,test,true);
     liveOpt.preview=test;liveOpt.targets=effects;
+    if(r.kind==='merge'&&mergeTip(pack.rows,test.rows,B.caught(op.hazard,q)))return;
     if(s.perks.includes('jewel')&&pack.variety<5&&test.variety===5)setTip('落位后五色齐全 · 棱镜使全体 +25%','good');
     else if(B.caught(op.hazard,q))setTip('放进橙纹格 · '+op.hazard.warn,'bad');
     else if(n?.idle)setTip('没有合适的邻居 · 放在这里不会发动','bad');
