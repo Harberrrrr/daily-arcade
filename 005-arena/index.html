@@ -916,6 +916,38 @@ button.entry .glyph{flex:none;width:19px;height:19px}
 }
 #game #shelf .in-hand.pressed .glyph{transform:rotate(90deg)}
 
+/* 战备把双方血条收成贴在画面两角的名签，新盘优先给 9×9 操作区留足宽度。 */
+#app:not([data-wide]) #game[data-nine][data-mode=pack]:not(.fighting){
+  --skyH:clamp(58px,calc(var(--sh) - var(--sw) - var(--headH) - var(--cap) - var(--msg) - var(--stash) - var(--acts) - 16px),calc(var(--sh)*.245));
+  padding-inline:4px
+}
+#app:is([data-small="2"],[data-small="3"]):not([data-wide]) #game[data-nine][data-mode=pack]:not(.fighting){
+  --headH:32px;--cap:24px;--msg:29px;--acts:40px;--stash:59px;--gap:2px;
+  --skyH:clamp(56px,calc(var(--sh) - var(--sw) - 196px),calc(var(--sh)*.21))
+}
+#app #game[data-nine][data-mode=pack] #gauge{
+  position:absolute;inset:0 0 auto;z-index:2;height:36px;padding:0 4px;
+  align-items:stretch;background:none;pointer-events:none
+}
+#game[data-nine][data-mode=pack] #gauge :is(.meter-line,#clock){display:none}
+#game[data-nine][data-mode=pack] #gauge .meter{
+  flex:0 0 auto;max-width:45%;padding:0 0 12px;pointer-events:auto;
+  font-size:clamp(11px,calc(var(--sw)*.032),14px)
+}
+#game[data-nine][data-mode=pack] #gauge .meter-label{
+  gap:6px;padding:3px 6px;background:#0a1026db;color:#ffeac4;
+  box-shadow:0 1px #ceab7450;line-height:1.08;clip-path:polygon(0 0,100% 0,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px))
+}
+#game[data-nine][data-mode=pack] #gauge .meter-label b{font-size:1em}
+#app:is([data-small="2"],[data-small="3"]) #game[data-nine][data-mode=pack] #gauge .meter-label{
+  padding:1px 4px;gap:3px;font-size:10px
+}
+#game[data-nine] #slots .goal{font-size:clamp(11px,calc(var(--unit)*.317),14px);gap:0;line-height:1}
+#game[data-nine] #slots .goal.track:before{font-size:8px}
+#game[data-nine] #slots .goal.on:after{width:3px;height:3px}
+#app:not([data-wide]) #game.fighting[data-nine]{--packH:min(calc(var(--sw)*.876),calc(var(--sh)*.435))}
+#app:not([data-wide]) #game[data-nine][data-mode=ring]{--packH:min(calc(var(--sw)*.54 + 58px),calc(var(--sh)*.398))}
+
 /* 斜纹蓝带与生命分层。毒和灼烧在生命末端预告下一跳，蓄力线在下方。 */
 #app #game[data-mode] #gauge{
   background:#0c1023;height:clamp(31px,calc(var(--sh)*.045),41px);padding:0 5px 4px;
@@ -1144,7 +1176,59 @@ button.entry .glyph{flex:none;width:19px;height:19px}
 #curtain[data-kind="more"] .bookline{min-height:52px}
 #sheet .matchChoice{display:grid;grid-template-columns:28px 1fr 20px;gap:10px;padding:14px 12px}
 #sheet .matchChoice small{display:block;line-height:1.55;color:#eedfcc;font-size:var(--small);margin-top:3px}
-#curtain[data-kind="intro"] p{font-size:var(--small);line-height:1.6}</style>
+#curtain[data-kind="intro"] p{font-size:var(--small);line-height:1.6}
+
+/* 翻星台只给已经亮出的专属装备加金边，暗格不带来源和品级标记。 */
+#caption .poolTag{
+  display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;
+  color:#ffdf83;font-size:var(--small);padding:0 5px;background:#382a29;clip-path:var(--cut)
+}
+.poolTag canvas{height:100%;width:38px;image-rendering:pixelated}
+#slots .tile.front.rare:not(.chosen):not(.anchor){--tile:var(--art-cell-royal)}
+#game .rare .iname,#game .forecast-item.rare span{color:#ffe079}
+#game .rare .iname:before{content:"✦";color:#ffbc42;margin-right:2px;font-size:.82em}
+#game .offer.rare{background:#39262f;box-shadow:inset 0 0 0 2px #cd8c45}
+#game .offer.rare:before{
+  content:"";position:absolute;z-index:1;bottom:4px;right:4px;width:11px;height:11px;background:#ffdb70;
+  clip-path:polygon(50% 0,66% 34%,100% 50%,66% 66%,50% 100%,34% 66%,0 50%,34% 34%);pointer-events:none
+}
+#app #game #message #note.relicRead{display:flex;flex-direction:column;justify-content:center;line-height:1;gap:1px}
+#app #game #message #note.relicRead small{color:#ffdf86;white-space:nowrap}
+#sheet .battlelog [data-relic]{width:22px;height:22px;flex:none}
+#sheet .dropStrip,#sheet .beastBadge,#sheet .heirloom{
+  display:flex;align-items:center;gap:8px;width:100%;text-align:left;color:#ffdc84;padding:6px 7px;
+  background:#1a223a;box-shadow:inset 0 -2px #101628;clip-path:var(--cut)
+}
+#sheet .dropStrip{background:#382531;box-shadow:inset 0 2px #c58644,inset 0 -2px #86553c;padding:8px;gap:3px}
+#sheet .dropStrip b,#sheet .beastBadge b,#sheet .heirloom b{display:block;font-size:var(--body)}
+#sheet .dropStrip b{font-size:var(--small);white-space:nowrap}
+#sheet .dropStrip small,#sheet .beastBadge small,#sheet .heirloom small{display:block;color:#d8dbf3;font-size:var(--small);line-height:1.35;margin-top:3px}
+#sheet .heirloom i{color:#c4b69e;font:var(--small)/1 var(--font);margin-left:5px}
+#sheet .heirloom em,#sheet .beastBadge em{font:var(--small)/1 var(--font);white-space:nowrap}
+#sheet .beastBadge span,#sheet .heirloom span{flex:1}
+#sheet .miniPrizes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;flex:1;min-width:0;margin-left:3px}
+#sheet .miniPrizes canvas{width:100%;height:42px;image-rendering:pixelated}
+#sheet .heirloom canvas,#sheet .beastBadge canvas{width:47px;height:43px;image-rendering:pixelated}
+#sheet .heirloom{margin-top:4px;min-height:55px}
+#sheet .heirloom .glyph{color:#c39e64;flex:none}
+#sheet .nightStrip,#sheet .beastTabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#sheet .beastTabs{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:6px}
+#sheet :is(.nightStrip,.beastTabs) button{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:34px;
+  font-size:var(--body);color:#cbd9ef;background:#172037;box-shadow:inset 0 -2px #3b4663;clip-path:var(--cut)
+}
+#sheet .beastTabs button{font-size:clamp(10px,calc(var(--sw)*.032),14px);white-space:nowrap;padding:2px 0 7px}
+#sheet .beastTabs canvas{width:100%;height:clamp(42px,calc(var(--sh)*.073),78px);image-rendering:pixelated}
+#sheet :is(.nightStrip,.beastTabs) button[aria-pressed=true]{background:#54354a;color:#ffde85;box-shadow:inset 0 -3px #ffbf57}
+#sheet .foeMove{color:#deedff;font:var(--small)/1.38 var(--copy);background:#101729;padding:7px 9px}
+#sheet .foeMove b{color:#ffa794}
+#sheet .prizeNote{color:#efdaae;font:var(--small)/1.3 var(--copy);text-align:center;margin:9px 0}
+#sheet .prizeTrait{font-size:var(--body);color:#ffdf86;text-align:center;padding:10px;background:#332534}
+#app:is([data-small="2"],[data-small="3"]) .poolTag canvas{width:27px}
+#app:is([data-small="2"],[data-small="3"]) #sheet .heirloom{gap:5px;min-height:47px;padding:4px}
+#app:is([data-small="2"],[data-small="3"]) #sheet .heirloom canvas{width:37px;height:36px}
+#app:is([data-small="2"],[data-small="3"]) #sheet .dropStrip small{font-size:11px}
+#app:is([data-small="2"],[data-small="3"]) #sheet .beastTabs button{font-size:10px}</style>
 </head>
 <body>
 <canvas id="horizon" aria-hidden="true" width="1" height="1"></canvas>
@@ -4716,8 +4800,143 @@ const StallSound=(()=>{
 var qrcodegen;
 
 'use strict';
+// 旧战帖的种子只有 32 位。沿用同一个 6 字符字段，高位记录规则和上一局的终夜星匣。
+const StarHunt=(()=>{
+  const size=0x100000000,limit=size*6-1;
+  const active=s=>!!s&&s.seed>=size&&s.seed<=limit;
+  const id=(s,day=s.day)=>day-1+(active(s)?7*((s.seed>>>(2*(day-1)))&3):0);
+  function carry(s){
+    return active(s)&&s.day===7&&['result','end'].includes(s.phase)&&s.past.at(-1)?.win?id(s):-1;
+  }
+  function seed(bits,previous){
+    // 连开两局的同一夜尽量遇到不同的星兽，重摆和读档始终保留原对手。
+    if(active(previous)){
+      for(let i=0;i<7;i++){
+        const shift=i*2;
+        if(((previous.seed^bits)>>>shift&3)===0)bits^=(1+((bits>>>(14+2*i))&3)%3)<<shift;
+      }
+    }
+    const k=carry(previous);
+    return (k<0?1:2+Math.floor(k/7))*size+(bits>>>0);
+  }
+  function source(s){
+    if(!active(s))return -1;
+    if(s.day>1)return id(s,s.day-1);
+    const flag=Math.floor(s.seed/size);
+    return flag<2?-1:6+7*(flag-2);
+  }
+  // 名称、主色、暗部、亮部、招式、血量、攻击、间隔、预告、建议。原七只沿用已存档的战斗参数。
+  const beasts=[
+    ['灯穗狸','ff9248','9b3742','ffe693'],
+    ['霜铃鸮','77caff','395499','d9fffb'],
+    ['铜轨蟹','ee9456','863c39','ffc96e'],
+    ['蚀梦蛾','ca89ff','77429e','ffd9f5'],
+    ['玄潮螭','3ddbbf','216686','a4ffe4'],
+    ['焚日鸾','ff6032','a42650','ffeb73'],
+    ['晦星麒麟','b398ff','5b3e9d','ffe8a6'],
+    ['捣药兔','79e5bf','487a88','fffbbc','月杵',188,13,2060,'每双数击捣药，清掉 3 层毒并追加 5 伤。','多带直伤或叠毒速度快的装备。'],
+    ['苔甲龟','a2cf66','387b55','fff5a9','苔崩',478,19,2110,'每第三击，现有护盾越厚，额外伤害越高，最多加 12 伤。','盾别囤得太厚，搭配恢复或冰冻。'],
+    ['凝霜蛛','82e2e7','4a56a2','e6fdff','结晶茧',935,28,2100,'每第二击冻住单段攻击最高的装备 1.5 秒。','把输出分给多件快攻武器。'],
+    ['鎏金眼镜蛇','f7b83c','96482e','fff297','金鳞刺',1340,27,1840,'每第三击穿盾，并追加一段 11 伤。','治疗能修复穿盾伤害。'],
+    ['断碑巨像','d5b979','876455','b7fff2','震岳',1860,39,2410,'每第三击追加 26 伤，每条偶数线抵消 6 伤。','试着用三件以上装备凑出偶数线。'],
+    ['绯尾狐','ff8787','a43262','fff2c6','狐火',2300,37,1960,'每双数击叠 2 层灼烧。半血起每双数击改叠 3 层。','半血后尽快收尾，带斧或毒蛇。'],
+    ['天河鲸','55b7ff','484397','ffeda5','落星潮',3190,47,2080,'三击一轮，前两击各冻最快装备 0.7 秒，第三击再打 32 伤。','让快攻吸引冰冻，重武器蓄力输出。'],
+    ['蜜蕊妖','ffb84b','ad4450','fff48d','飞籽',175,12,1950,'每第三击再射两颗种子，各 4 伤。','摆盾或镜子挡住第一轮。'],
+    ['银鬃狼','a4c7e8','52609d','fff9ce','月猎',443,24,2210,'半血后间隔缩短 30%。','让高伤武器尽早出手。'],
+    ['墨潮章鱼','c285fb','563e91','94ffe2','墨涌',977,26,2040,'每双数击冻住最慢装备 1 秒，另清除 4 层毒。','多放快攻，别把输出全压在毒上。'],
+    ['稻草巡夜人','f0b54b','a05048','ccfc89','惊鸦',1320,24,1820,'每次召唤 2 只乌鸦，各打 5 伤。每条亮线赶走一只。','点亮两条线就能驱散鸦群。'],
+    ['碧沙蝎','63edb4','137778','ffda91','钩尾',1730,34,1930,'每双数击追加 12 点穿盾伤害，半血后增至 18 点。','回复与吸血能抵消尾钩。'],
+    ['金狮剑魁','ffc651','a24b2e','fff0ac','狮王斩',2340,43,2160,'每第四击斩出双刀，第二刀穿盾。','用寒冠推迟双刀，或用镜反制。'],
+    ['蚀月魔龙','c975fe','663394','ffce83','月蚀',3080,49,2030,'每第三击叠 3 层灼烧，半血后所有攻击额外穿盾 9 伤。','先叠毒，留足回复应对月蚀。'],
+    ['鸣雷雏','ffdf50','c26e30','e2fffb','静电',185,14,2170,'首击与每第三击冻住最快的装备 0.8 秒。','摆两件以上攻击装备轮流出手。'],
+    ['铃岚鹿','60d5b7','3c7085','ffe899','逐风',465,20,2060,'每有一件单独放置的装备，多打 4 伤，最多多打 12 伤。','让装备的边互相贴紧。'],
+    ['炸棘鲀','ff946d','ab4561','ffefb0','炸棘',900,29,2150,'每挨 6 次装备攻击，回敬 5 点穿盾伤害。','优先叠毒或少数强力重击。'],
+    ['鬼面童子','ff676e','862f67','a7edff','面具轮舞',1310,26,1870,'奇数击冻最快装备 1 秒，双数击追加 8 点穿盾伤害。','快慢武器混搭，带上恢复。'],
+    ['荆棘野猪','b0c165','6a6046','ffcf86','冲林',1810,35,2160,'每第三击冲锋，追加 30 伤，每个亮线交点抵消 10 伤。','用一件大装备同时接通横线和竖线。'],
+    ['夜幕蝠王','a385ff','4e408c','ff94ae','夺魄',2270,38,1950,'每双数击打散最多 18 盾，无盾时改为多打 12 伤。','保留少量护盾，别让弱点暴露。'],
+    ['雷庭机关神','45d9de','306386','ffdf79','九霄雷罚',3100,50,2050,'每第三击打出三道雷，各 13 伤。每种已用刻印挡一道。半血后加速。','把不同金器的刻印留在出战装备上。']
+  ].map(([name,main,low,light,move,hp,atk,ms,desc,tip],i)=>({id:i,name,main:'#'+main,low:'#'+low,light:'#'+light,move,hp,atk,ms,desc,tip}));
+  // 五种传承保留原器形，印记分别由布阵条件及战斗效果构成。每组的点数互异，终夜避开三个职业的首翻。
+  const pools=[
+    'claw 狸火爪 even hit|herb 灯芯草 edge mend|bell 穗尾铃 odd swift|lantern 团圆灯 mixed ward|skull 偷星契 col echo',
+    'vial 霜瞳露 edge venom|shield 雪绒盾 even ward|book 飞羽书 wide pulse|wand 夜鸣杖 odd swift|crown 冻月冠 row echo',
+    'claw 红铜钳 edge hit|armor 蟹壳甲 even ward|mirror 铜轨镜 rune haste|axe 断轨斧 col power|cannon 潮汐炮 row echo',
+    'vial 幻粉瓶 odd venom|bell 迷梦铃 mixed swift|mushroom 幽光伞 edge mend|orb 蝶梦珠 left echo|skull 魇纹印 rune hit',
+    'herb 逆流藻 odd mend|blade 分潮刃 row power|mirror 沧浪镜 col ward|snake 碧海螭 pair venom|cannon 龙涛铳 bright pulse',
+    'claw 焚羽爪 even power|book 朱雀卷 row pulse|wand 曜日杖 rune hit|crossbow 流焰弩 row swift|lantern 丹霞灯 col mend',
+    'herb 麟角枝 bright life|shield 瑞云盾 cross ward|bell 七星铃 bright swift|orb 星宿珠 col echo|crown 天命冠 rune pulse',
+    'herb 月臼草 pair life|claw 兔牙钩 even swift|bell 捣药铃 two ward|mushroom 玉兔芝 odd mend|cauldron 月宫臼 edge venom',
+    'shield 长苔盾 edge ward|armor 龟背甲 two life|mirror 绿沼镜 even echo|cauldron 古潭炉 row venom|crown 玄武冠 mixed pulse',
+    'vial 霜蛛液 small venom|blade 断丝刃 twin hit|wand 晶网杖 odd pulse|crossbow 霜茧弩 col swift|orb 冰丝珠 left ward',
+    'claw 金牙匕 odd venom|book 蛇文经 wide life|mirror 蛇瞳镜 edge ward|snake 鎏金蟒 high hit|skull 褪鳞印 bright echo',
+    'shield 断碑盾 even life|bell 磐岩钟 two pulse|armor 镇岳甲 row ward|axe 叩山斧 high power|cannon 碎峰炮 col haste',
+    'vial 狐焰盏 rune hit|blade 绯尾刀 edge swift|wand 幻火杖 odd echo|orb 狐心珠 left mend|lantern 九尾灯 mixed pulse',
+    'herb 星河藻 even life|shield 天鲸鳍 row ward|book 潮声录 wide echo|cauldron 银河釜 two venom|lantern 鲸落灯 mixed haste',
+    'vial 甜蜜露 odd mend|claw 花刺钩 edge venom|bell 蕊心铃 small ward|mushroom 日光葵 two haste|crossbow 飞籽弩 row hit',
+    'herb 月狼须 edge life|claw 银鬃爪 twin swift|blade 啸月刃 even power|axe 裂牙斧 row hit|skull 逐月印 odd mend',
+    'vial 沉墨囊 high venom|book 深渊卷 high pulse|wand 腕足杖 two hit|cauldron 章鱼壶 odd mend|lantern 荧墨灯 mixed echo',
+    'shield 稻束盾 two ward|bell 惊鸦铃 high haste|blade 麦穗刀 col echo|crossbow 守田弩 even hit|crown 秋芒冠 two pulse',
+    'vial 流沙毒 rune venom|claw 蝎尾刺 odd hit|armor 沙甲胄 rune ward|mirror 琥珀镜 col life|snake 翠钩蝎 bright swift',
+    'shield 雄狮盾 two life|blade 金鬃剑 twin power|axe 裂阳斧 cross echo|cannon 狮吼炮 even haste|crown 百兽冠 row pulse',
+    'vial 暗月露 twin venom|claw 魔龙趾 high hit|book 蚀月典 odd pulse|snake 夜影龙 odd swift|skull 晦烬印 bright mend',
+    'herb 电羽草 small life|bell 雷鸣铃 edge haste|wand 雏雷杖 odd hit|crossbow 闪电弩 even swift|orb 云电珠 mixed echo',
+    'herb 鹿茸枝 two mend|shield 林风盾 odd ward|bell 岚角铃 even haste|mushroom 春风菌 edge life|crown 森王角 wide pulse',
+    'vial 棘刺胆 two venom|armor 刺球甲 edge ward|axe 破浪斧 even hit|orb 浮沫珠 left life|cannon 炸棘炮 bright echo',
+    'claw 鬼面钩 pair hit|book 百怪谱 rune life|mirror 赤鬼面 rune echo|lantern 盂兰灯 col haste|skull 童谣印 two mend',
+    'shield 棘木盾 edge life|blade 獠牙刀 even hit|mushroom 荆棘菌 odd venom|axe 冲林斧 even power|cauldron 荒野釜 two ward',
+    'vial 血月瓶 bright venom|bell 夜声铃 small haste|wand 蝠翼杖 col echo|crossbow 夜袭弩 mixed hit|skull 赤瞳印 edge mend',
+    'shield 雷纹盾 col ward|bell 唤雷钟 rune haste|orb 枢机珠 rune echo|cannon 霹雳炮 high power|crown 雷庭冕 bright pulse'
+  ];
+  const rules={
+    even:'邻偶数',odd:'邻奇数',mixed:'邻奇偶',two:'邻两件',small:'邻 1~3 点',high:'邻 7~9 点',
+    left:'左邻有物',pair:'邻同点',twin:'匣中同点成对',edge:'贴匣边',row:'横线亮',col:'竖线亮',
+    cross:'亮线交点',rune:'已刻印',wide:'匣中有 5 种点数',bright:'所在行列有亮线'
+  };
+  const effects={
+    hit:'每段 +4 伤',power:'伤害 +28%',ward:'每次 +4 盾',mend:'每次回 3 血',
+    life:'生命上限 +16',venom:'每次 +2 毒',pulse:'星脉 +6 伤',swift:'间隔 −16%',
+    haste:'相邻间隔 −7%',echo:'追加 25% 追击'
+  };
+  const relics=pools.flatMap((row,boss)=>row.split('|').map((text,i)=>{
+    const [id,name,rule,gain]=text.split(' ');
+    return {key:boss*5+i,id,boss,name,rule,gain,tag:rules[rule]+' · '+effects[gain]};
+  }));
+  const find=p=>Number.isInteger(p?.relic)&&relics[p.relic]?.id===p.id?relics[p.relic]:null;
+  const pool=k=>k>=0&&k<beasts.length?relics.slice(5*k,5*k+5):[];
+  function apply(A,s,i,m,near,types){
+    const p=s.slots[i],r=find(p);
+    if(!r)return null;
+    const b=A.bag(s),mark=m.marks[i],nums=near.map(j=>s.slots[j].n);
+    const odd=nums.some(n=>n%2),even=nums.some(n=>n%2===0);
+    let on=false;
+    switch(r.rule){
+      case 'odd': on=odd;break;
+      case 'even': on=even;break;
+      case 'mixed': on=odd&&even;break;
+      case 'two': on=near.length>=2;break;
+      case 'small': on=nums.some(n=>n<=3);break;
+      case 'high': on=nums.some(n=>n>=7);break;
+      case 'left': on=A.leftOf(s,i,m)>=0;break;
+      case 'pair': on=nums.includes(p.n);break;
+      case 'twin': on=m.ids.some(j=>j!==i&&s.slots[j].n===p.n);break;
+      case 'edge': on=m.parts[i].some(z=>!(z%b.w)||z%b.w===b.w-1||!b.valid[z-1]||!b.valid[z+1]||!b.valid[z-b.w]||!b.valid[z+b.w]);break;
+      case 'row': on=mark.row>0;break;
+      case 'col': on=mark.col>0;break;
+      case 'bright': on=mark.hit>0;break;
+      case 'cross': on=mark.cross;break;
+      case 'rune': on=p.rune>=0;break;
+      case 'wide': on=types>=5;break;
+    }
+    return {r,on};
+  }
+  return {beasts,relics,rules,effects,active,id,source,carry,seed,find,pool,apply,limit};
+})();
+if(typeof module==='object'&&module.exports)module.exports=StarHunt;
+
+'use strict';
 // 星匣对决。翻星台只负责取宝。背包的计分、邻接和碰撞共用物品覆盖表。
 const StarAtlas=(()=>{
+  const hunt=typeof StarHunt==='undefined'?require('./hunt.js'):StarHunt;
   const digits=[1,2,3,4,5,6,7,8,9];
   // 取宝方向编号也写入战帖。保留原六条的顺序，斜取只扩展九格翻星台。
   const paths=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -4752,10 +4971,24 @@ const StarAtlas=(()=>{
     shape(['..#*#..','.#####.','#######','*#####*','#######','.#####.','..#*#..']),
     shape(['##..###','#*###*#','######.','.######','#*###*#','###..##'])
   ];
-  const bag=s=>bags[s.hero],capacity=s=>bag(s).area,lines=s=>bag(s).lines;
+  // 旧局和旧战帖继续使用原始尺寸。新局在同一张 9×9 画布上放三种包型。
+  const fields=[
+    shape(['#########','#########','##*###*##','#########','#########','#########','##*###*##','#########','#########']),
+    shape(['..##*##..','#########','#########','#########','*#######*','#########','#########','#########','..##*##..']),
+    shape(['###..####','#*#####*#','#########','########.','#########','.########','#########','#*#####*#','####..###'])
+  ];
+  const goals9=[
+    [10,14,13,16,12,15,11,17,9, 11,13,12,16,14,10,15,18,9],
+    [8,11,15,13,9,17,12,14,7, 9,14,11,16,13,17,10,15,8],
+    [10,15,11,17,9,13,16,12,8, 12,16,13,11,15,17,10,14,9]
+  ];
+  const bag=s=>(hunt.active(s)?fields:bags)[s.hero],capacity=s=>bag(s).area,lines=s=>bag(s).lines;
+  const starts9=[[[28,0],[30,1]],[[29,0],[31,0]],[[28,0],[31,0]]];
   const starts=[[[0,0],[2,1]],[[17,0],[14,0]],[[7,0],[10,0]]];
   const firstLine=[0,2,1];
   const firstDrop=[4,19,11];
+  const landing=s=>hunt.active(s)?[33,33,32][s.hero]:firstDrop[s.hero];
+  const openingLine=s=>hunt.active(s)?4:firstLine[s.hero];
   const arenaNights=[2,4,7];
   // 每种装备有一个独立的连通形状。锚点始终是首行最左边实际占用的格。
   const stencils={
@@ -4900,6 +5133,7 @@ const StarAtlas=(()=>{
     return a;
   }
   const item=(id,uid,lv=1,rot=0)=>({id,uid,n:defs[id].n,lv,rune:-1,rot});
+  const gearName=p=>hunt.find(p)?.name||defs[p.id].name;
   function deal(s){
     const r=random(s.seed+Math.imul(s.day,0xf00d013));
     const h=heroes[s.hero],v=shuffle(digits,r),first=s.day===1?4:Math.floor(r()*9);
@@ -4907,7 +5141,11 @@ const StarAtlas=(()=>{
       const k=v.indexOf(defs[h.first].n);
       [v[k],v[first]]=[v[first],v[k]];
     }
+    const prizes=hunt.pool(hunt.source(s));
     const cards=v.map((n,i)=>{
+      // 只换牌面，不改变数字的分布。暗牌在翻开或定线前不会传给渲染层。
+      const prize=prizes.find(q=>defs[q.id].n===n);
+      if(prize)return {...item(prize.id,s.day*10+i),relic:prize.key};
       const options=layout.filter(row=>row[2]===n).map(row=>row[0]);
       // 后几夜有机会再次遇到在用的同类，便于把同阶装备合成新形态。
       const repeat=options.find(id=>s.slots.slice(0,capacity(s)).some(q=>q&&q.id===id&&q.lv<3));
@@ -4917,11 +5155,12 @@ const StarAtlas=(()=>{
     return {...s,cards,open:[first],line:-1,phase:'scout',reward:0};
   }
   function create(seed=1,hero=0,hard=false){
-    if(!integer(hero,0,2)||!integer(seed,0,0xffffffff))return null;
-    const slots=Array(bags[hero].area+3).fill(null);
-    starts[hero].forEach(([i,rot],k)=>slots[i]=item(heroes[hero].start[k],k+1,1,rot));
-    if(hero===2)slots[7].rune=3;
-    return deal({v:2,seed,hero,hard:!!hard,day:1,slots,goals:targets[hero].slice(),adjust:0,gifts:[],past:[],retry:hard?1:2});
+    if(!integer(hero,0,2)||!integer(seed,0,hunt.limit))return null;
+    const extended=hunt.active({seed}),opening=(extended?starts9:starts)[hero];
+    const slots=Array(capacity({hero,seed})+3).fill(null);
+    opening.forEach(([i,rot],k)=>slots[i]=item(heroes[hero].start[k],k+1,1,rot));
+    if(hero===2)slots[opening[0][0]].rune=3;
+    return deal({v:2,seed,hero,hard:!!hard,day:1,slots,goals:(extended?goals9:targets)[hero].slice(),adjust:0,gifts:[],past:[],retry:hard?1:2});
   }
   function flip(s,i){
     if(s.phase!=='scout'||s.open.length>=4||!integer(i,0,8)||s.open.includes(i))return null;
@@ -5003,7 +5242,8 @@ const StarAtlas=(()=>{
     return s.day>=3&&!!line?.hit&&line.ids.some(i=>newGear(s,s.slots[i]));
   }
   function stars(s){return s.past.filter(x=>x.win&&x.star).length}
-  function mergeable(a,b){return !!a&&!!b&&a.id===b.id&&a.lv===b.lv&&a.lv<3}
+  function mergeable(a,b){return !!a&&!!b&&a.id===b.id&&a.lv===b.lv&&a.lv<3&&
+    (a.relic==null||b.relic==null||a.relic===b.relic)}
   function legal(s,slots){
     const next={...s,slots};
     return layoutOf(next)?next:null;
@@ -5018,6 +5258,7 @@ const StarAtlas=(()=>{
     }
     if(!swap&&mergeable(a,b)){
       const result={...b,lv:b.lv+1,rune:b.rune>=0?b.rune:a.rune};
+      if(a.relic!=null)result.relic=a.relic;
       if(newGear(s,a)||newGear(s,b))result.forged=s.day;
       slots[i]=null;slots[j]=result;
     }else{slots[i]=b;slots[j]=a}
@@ -5063,7 +5304,7 @@ const StarAtlas=(()=>{
   function won(s){return s.past.filter(r=>r.win).length}
   // 只比较实际出战的装备、朝向、位置和已激活的行列。
   function formation(s,m=inspect(s)){
-    return s.slots.slice(0,capacity(s)).map(p=>p?[p.id,p.lv,p.n,p.rune,piece(p).key].join('.'):'-').join('|')+
+    return s.slots.slice(0,capacity(s)).map(p=>p?[p.id,p.lv,p.n,p.rune,piece(p).key].join('.')+(p.relic==null?'':'~'+p.relic):'-').join('|')+
       '/'+m.lines.map(x=>Number(x.hit)).join('');
   }
   function repeated(s){
@@ -5097,7 +5338,7 @@ const StarAtlas=(()=>{
   function score(s){
     return s.past.reduce((n,x)=>n+(x.win?(x.star?starPoints:0)+150*x.day+x.hit*50+x.cross*75+Math.ceil(x.hp/2)+Math.max(0,100-Math.floor(x.ms/150)):0),0);
   }
-  return {digits,paths,names,arrows,through,between,heroes,canBoost,targets,bags,bag,capacity,lines,firstDrop,firstLine,arenaNights,
+  return {hunt,fields,landing,openingLine,gearName,seedLimit:hunt.limit,digits,paths,names,arrows,through,between,heroes,canBoost,targets,bags,bag,capacity,lines,firstDrop,firstLine,arenaNights,
     defs,tools,imprint,gifts,random,create,flip,possibilities,award,uncover,offers,take,inspect,newGear,star,track,stars,starPoints,
     piece,turn,shapes,footprint,layoutOf,neighbors,leftOf,mergeable,move,rotate,discard,change,temper,tune,align,blessing,
     won,repeated,formation,settle,next,bless,score};
@@ -5117,11 +5358,17 @@ const StarDuel=(()=>{
     ['晦星麒麟','天陨',2910,52,2040,'每第三击落陨星，每条亮线抵消 8 点陨星额外伤害。半血后更快。','交点会追击。试着把最强的装备放在两条亮线的交点。']
   ];
   function enemy(s){
-    const [name,move,hp,atk,ms,desc,tip]=foes[s.day-1];
+    const key=A.hunt.id(s),beast=A.hunt.beasts[key];
+    const [name,move,hp,atk,ms,desc,tip]=key<7?foes[key]:
+      [beast.name,beast.move,beast.hp,beast.atk,beast.ms,beast.desc,beast.tip];
     const eclipse=[1,1,1.15,1.15,1.15,.92,1.10];
-    const pierce=s.day>=3?(s.hard?.25:.20):0;
-    return {name,move,hp:Math.round(hp*(s.hard?1.4*eclipse[s.day-1]:1)),
-      atk:Math.round(atk*(s.hard?1.24:s.day>=3?1.1:1)),pierce,ms,desc,tip};
+    const expanded=A.hunt.active(s)&&s.day>=3;
+    const pierce=s.day>=3?(s.hard?.25:.20)+(expanded?.06:0):0;
+    // 大匣从第三夜起容得下更多攻击和防具。首两夜保留教学节奏。
+    const life=Math.round(hp*(s.hard?1.4*eclipse[s.day-1]:1)),strength=Math.round(atk*(s.hard?1.24:s.day>=3?1.1:1));
+    const bonus=(s.hard?[1,1,1.29,1.42,1.55,1.72,1.58]:[1,1,1.77,1.94,2.12,1.93,1.99])[s.day-1];
+    return {...(A.hunt.active(s)?{id:key}:{}),name,move,hp:expanded?Math.round(life*bonus):life,
+      atk:expanded?Math.round(strength*[1,1,1.11,1.14,1.15,1.09,1.10][s.day-1]):strength,pierce,ms,desc,tip};
   }
   const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
   function build(s){
@@ -5131,7 +5378,8 @@ const StarDuel=(()=>{
     const ward=m.even*(buff('fortress')?5:2),extra=buff('witch')?3:1;
     const runes=A.tools.map((_,i)=>A.imprint(s,i).n);
     const haste=buff('stream')?.88:1;
-    const nodes=[];
+    const nodes=[],aura=new Map();
+    let life=0,power=0;
     for(let i=0;i<bag.length;i++){
       const p=bag[i];if(!p)continue;
       const {id,lv,uid,n}=p,d=A.defs[id],mark=m.marks[i],near=A.neighbors(s,i,m),leftIndex=id==='orb'?A.leftOf(s,i,m):-1;
@@ -5162,13 +5410,31 @@ const StarDuel=(()=>{
       if(mark.special&&s.hero===2)atk+=3;
       const ms=Math.round(d.ms*haste*(mark.special&&s.hero===1?.75:1)),shots=id==='crossbow'?(mark.hit?3:2):1;
       const targets=(id==='bell'?near:id==='orb'&&leftIndex>=0?[leftIndex]:[]).map(k=>bag[k].uid);
-      nodes.push({i,p,id,n,lv,uid,mark,align,near,targets,scale,echo,atk,def,heal,tox,ms,shots});
+      const a={i,p,id,n,lv,uid,mark,align,near,targets,scale,echo,atk,def,heal,tox,ms,shots};
+      if(p.relic!=null){
+        a.prize=A.hunt.apply(A,s,i,m,near,types);
+        if(a.prize?.on)switch(a.prize.r.gain){
+          case 'hit': a.atk+=4;break;
+          case 'power': a.atk=Math.round(a.atk*1.28);break;
+          case 'ward': a.def+=4;break;
+          case 'mend': a.heal+=3;break;
+          case 'life': life+=16;break;
+          case 'venom': a.tox+=2;break;
+          case 'pulse': power+=6;break;
+          case 'swift': a.ms=Math.round(a.ms*.84);break;
+          case 'haste': for(const j of near)aura.set(j,(aura.get(j)||1)*.93);break;
+          case 'echo': a.echo+=.25;break;
+        }
+      }
+      nodes.push(a);
     }
-    return {...m,max,nodes,ward,types,runes,pulse:6+s.day*2};
+    for(const a of nodes)if(aura.has(a.i))a.ms=Math.round(a.ms*aura.get(a.i));
+    const lit=A.hunt.active(s)&&s.day>=3?m.hit:0;
+    return {...m,max:max+life,nodes,ward:ward+lit,types,runes,pulse:6+s.day*2+power+8*lit};
   }
   // 固定事件时钟把一次战斗算到底。播放、跳过、重载复盘只读这条时间线。
   function run(s,trace=true){
-    const team=build(s),boss=enemy(s);
+    const team=build(s),boss=enemy(s),kind=boss.id??s.day-1;
     const stats={},events=[],units=team.nodes.map(a=>({...a,casts:0,next:Math.round(a.ms*.5)+Math.round(a.i*264/A.capacity(s))}));
     const byUid=Object.fromEntries(units.map(a=>[a.uid,a]));
     for(const a of units)stats[a.uid]={id:a.id,i:a.i,n:a.n,lv:a.lv,damage:0,shield:0,heal:0,tox:0,casts:0,echoes:0};
@@ -5220,7 +5486,7 @@ const StarDuel=(()=>{
       if(copy)stat.echoes++;else{
         a.casts++;stat.casts++;a.next=t+a.ms;
       }
-      begin('gear',uid,copy?'追击':A.defs[id].name,copy?2:1);
+      begin('gear',uid,copy?'追击':A.gearName(a.p),copy?2:1);
       let atk=a.atk;
       if(id==='blade'&&a.casts%3===0)atk*=2;
       if(id==='axe'&&left*2<=boss.hp)atk*=1.6;
@@ -5251,8 +5517,62 @@ const StarDuel=(()=>{
       if(trace)event.due=a.next;
       end();
       strikes++;
-      if(s.day===5&&strikes%8===0&&left>0){
+      if(kind===23&&strikes%6===0&&left>0){
+        begin('enemy',0,'炸棘');suffer(5,true,true,'炸棘反击');end();
+      }
+      if(kind===4&&strikes%8===0&&left>0){
         begin('enemy',0,'逆潮');suffer(6,false,true,'逆潮反击');end();
+      }
+    }
+    // 新星兽在同一事件时钟里结算。一次多段攻击中双方任一方倒下，后续段立即取消。
+    function skill(atk,heavy){
+      const even=steps%2===0,low=left*2<=boss.hp;
+      const strike=(amount,pierce=false)=>{if(hp&&left&&amount>0)suffer(amount,pierce,true,boss.move)};
+      const freeze=(ms,weight=u=>-u.ms)=>{
+        if(!units.length)return;
+        const a=units.reduce((x,y)=>weight(y)>weight(x)?y:x);
+        a.next+=ms;
+        if(trace){event.chill=a.uid;event.chillMs=ms}
+      };
+      const clear=n=>{tox=Math.max(0,tox-n)};
+      const haste=(kind===15&&low)?.70:(kind===27&&low)?.77:1;
+      foe=t+Math.round(boss.ms*haste);delay=0;
+      switch(kind){
+        case 7: if(even){clear(3);atk+=5} break;
+        case 8: if(heavy)atk+=Math.min(12,Math.floor(ward/2));break;
+        case 9: if(even)freeze(1500,u=>u.atk);break;
+        case 11: if(heavy)atk+=Math.max(0,26-team.even*6);break;
+        case 12: if(even)burn+=low?3:2;break;
+        case 13: if(!heavy)freeze(700);break;
+        case 16: if(even){freeze(1000,u=>u.ms);clear(4)} break;
+        case 20: if(heavy)burn+=3;break;
+        case 21: if(steps===1||heavy)freeze(800);break;
+        case 22: atk+=Math.min(12,4*units.filter(u=>!u.near.length).length);break;
+        case 24: if(!even)freeze(1000);break;
+        case 25: if(heavy)atk+=Math.max(0,30-team.cross*10);break;
+        case 26:
+          if(even){
+            if(!ward)atk+=12;
+            else{const strip=Math.min(18,ward);ward-=strip;hit(0,'block',strip)}
+          }
+          break;
+      }
+      strike(atk,kind===10&&heavy);
+      switch(kind){
+        case 10: if(heavy)strike(11);break;
+        case 13: if(heavy)strike(32);break;
+        case 14: if(heavy){strike(4);strike(4)} break;
+        case 17: for(let n=team.hit;n<2;n++)strike(5);break;
+        case 18: if(even)strike(low?18:12,true);break;
+        case 19: if(steps%4===0)strike(atk,true);break;
+        case 20: if(low)strike(9,true);break;
+        case 24: if(even)strike(8,true);break;
+        case 27:
+          if(heavy){
+            const seals=new Set(units.map(u=>u.p.rune).filter(k=>k>=0));
+            for(let i=seals.size;i<3;i++)strike(13);
+          }
+          break;
       }
     }
     function foeAction(){
@@ -5261,6 +5581,7 @@ const StarDuel=(()=>{
       const atk=boss.atk+extra;
       const fast=s.day===7&&left*2<=boss.hp;
       begin('enemy',0,boss.move);
+      if(kind>=7){skill(atk,heavy);end();return}
       foe=t+Math.round(boss.ms*(fast?.76:1));delay=0;
       if(s.day===2&&steps%2===0&&units.length){
         const a=units.reduce((q,n)=>q.ms>n.ms?n:q);
@@ -6198,6 +6519,608 @@ const StarHeroes = (() => {
 })();
 
 'use strict';
+// 为星擂的像素画图集补上三条狩猎路线。坐标单位为原稿的一个像素。
+function starMenagerie({palette,move,dot,oval,line,tube,shape,rim,star,gem,eye,ink,night,rust,brass,gold,sun,cream,white,sea,sky,ice}){
+  const {round,sin,cos,PI}=Math;
+  const [rose,red,plum,berry,blush,frost,fur,milk,coal,slate,leaf,pine,lime,teal,wood,ochre,amber,flame,lilac,violet]=
+    palette('ff6696 ca3955 63244e a94c77 ffb6a6 b9d8f9 f6cda3 fff6db 342140 65609c 7dcb56 2c7054 d7f680 368991 703939 b26833 ffb952 ff8334 bbb2fc 834bc8');
+  const colors=StarHunt.beasts.slice(7).map(b=>{
+    const mid=(a,c)=>[1,3,5].map(i=>round((parseInt(a.slice(i,i+2),16)+parseInt(c.slice(i,i+2),16))/2).toString(16).padStart(2,'0')).join('');
+    return palette([b.low.slice(1),mid(b.low,b.main),b.main.slice(1),mid(b.main,b.light),b.light.slice(1)].join(' '));
+  });
+  function stone(x,y,w,h,d,m,l){
+    oval(ink,x,y,w+1,h+1);oval(d,x,y,w,h);oval(m,x-1,y-1,w-1,h-1);
+    line(l,x-w+2,y-2,x-w+4,y-h+2,x-1,y-h+2);
+  }
+  function ring(x,y,s=0){
+    oval(ink,x,y,4+s,4+s);oval(brass,x,y,3+s,3+s);oval(sun,x-1,y-1,2+s,2+s);
+    dot(cream,x-2,y-2,2);dot(wood,x-2-s,y+1,5+2*s);dot(ink,x,y,1,3+s);
+  }
+  function curl(a,x,y,m,l){
+    line(m,x,y,x+1,y-3,x-2,y-5,x-1+a.wave,y-8);
+    star(l,x-1+a.wave,y-8,1+a.beat);
+  }
+  function blade(x,y,x1,y1,w,m=sky,h=white){
+    const k=x1>x?1:-1;
+    rim(m,x-k*w,y,x1,y1,x+k*w,y-2,x,y+1);
+    line(h,x,y-1,x1,y1+1);
+  }
+  function paw(x,y,d,m,l){
+    oval(ink,x,y,5,3);oval(d,x,y,4,2);oval(m,x-1,y-1,3,1);dot(l,x-3,y-1,2);dot(ink,x-2,y+1);dot(ink,x,y+1);
+  }
+  function crest(x,y,co=sun){
+    rim(brass,x-7,y-3,x-3,y-1,x,y-6,x+3,y-1,x+7,y-3,x+5,y+2,x-5,y+2);
+    line(co,x-6,y-2,x-4,y,x-2,y,x,y-4,x+2,y,x+4,y,x+6,y-2);
+    dot(gold,x-4,y+1,9);gem(x,y,3);
+  }
+  // 月杵挥落，耳尖和药杵沿不同的轨迹前摆。
+  function rabbit(a,d,m,c,h,l){
+    const {hit,wind,beat,lift,wave}=a;
+    move(a.x,a.y+a.drop-2*hit);
+    stone(13,33+wave,6,5,frost,ice,white);
+    paw(-6,39,slate,ice,white);paw(7,39,slate,ice,white);
+    move(a.x,a.y+a.drop+beat-2*hit);
+    stone(1,29,12,9,d,c,l);oval(l,-3,30,7,6);line(h,6,23,16,22,12,26,17,28,8,30);
+    for(const i of [-1,1]){
+      const x=i*6-2,u=x+i*(4+lift)-3*hit+3*wind,v=i<0?1:3;
+      tube(ink,4,x,15,u,v+2);tube(frost,3,x,15,u,v+2);tube(white,2,x-1,14,u-1,v+2);
+      tube(blush,1,x,13,u,v+3);dot(rose,x,12,2,3);
+    }
+    stone(-3,18,13,9,slate,ice,white);oval(milk,-6,19,10,7);
+    eye(a,-13,18,1,rose);eye(a,-2,18,2,rose);dot(rose,-9,20,2);line(plum,-10,22,-9,21,-8,22,-7,21);
+    dot(blush,-1,22,4);dot(blush,-15,21,2);gem(5,11,4,c,d);
+    line(ink,-10,26,-4,28,5,26);ring(-4,28);
+    const bx=-17-8*hit+9*wind,by=11+14*hit-5*wind;
+    tube(ink,2,-5,37,bx,by);tube(ochre,1,-5,37,bx,by);
+    tube(ink,4,bx-5,by+2,bx+5,by-2);tube(c,3,bx-5,by+2,bx+5,by-2);
+    tube(l,1,bx-6,by+1,bx+4,by-3);line(gold,bx-3,by-2,bx-1,by+3);dot(sun,bx+2,by-3,2);
+    stone(-9,30,4,3,frost,white,l);stone(-4,33,4,3,frost,white,l);
+    if(hit)star(sun,bx-5,by+3,4);
+    rim(leaf,3,12,4,5,7,6,6,10,13,6,14,9,11,12);line(lime,5,11,6,8);
+  }
+  function turtle(a,d,m,c,h,l){
+    const {beat,wave,hit}=a;
+    move(a.x,a.y+a.drop);
+    for(const j of [-12,8,20])paw(j,40,d,c,h);
+    move(a.x,a.y+a.drop+beat+2*a.wind);
+    rim(d,18,26,32,24+wave,27,32,14,36);
+    stone(5,23,21,15,d,m,h);oval(c,3,20,18,12);
+    for(const [x,y,s] of [[4,14,7],[-9,20,5],[16,18,6],[3,26,6],[18,30,4]]){
+      rim(d,x-s,y-3,x-2,y-s,x+4,y-s+1,x+s,y+2,x,y+s,x-5,y+4);
+      shape(m,x-s+1,y-3,x-2,y-s+1,x+3,y-s+2,x+5,y,x-2,y+s-2,x-4,y+3);
+      line(h,x-s+1,y-3,x-2,y-s+1,x+2,y-s+2);dot(c,x-3,y-2,4,2);
+    }
+    rim(fur,-15,27,-2,32,11,32,26,26,23,32,10,36,-6,36,-14,32);
+    line(l,-9,31,-1,33,10,33,23,28);dot(wood,8,34,1,2);
+    for(const [x,y] of [[-9,12],[2,8],[14,11],[20,15]]){
+      oval(pine,x,y,6,4);oval(leaf,x-2,y-2,4,3);dot(lime,x-3,y-4,3,2);
+    }
+    tube(wood,1,6,7,5,3);rim(red,-1,3,2,0,8,-1,12,2,11,4,0,4);dot(cream,3,1,3,2);dot(blush,8,2,2);
+    stone(-8,35,5,5,d,c,h);paw(-10,40,d,c,h);
+    move(a.x-16-4*hit,a.y+25+beat+a.drop-hit*3);
+    stone(-1,1,11,8,d,c,l);oval(l,-5,4,7,3);
+    eye(a,-7,-1,1,sky);eye(a,1,-1,2,sky);line(pine,-10,3,-6,4,-2,3);
+    line(d,-4,-6,1,-7,5,-7);line(l,-4,-7,1,-8,5,-8);dot(fur,4,2,3);gem(7,0,3,sun,brass);
+  }
+  function spider(a,d,m,c,h,l){
+    const {hit,wind,wave,wing,lift}=a;
+    move(a.x,a.y+12+a.beat);
+    stone(7,5,13,14,d,m,c);
+    rim(h,-5,1,4,-14,14,-10,22,0,17,10,3,17);shape(c,1,1,4,-12,9,-6,10,7,3,13);
+    line(white,-2,0,5,-12,13,-9);line(d,4,-12,7,-2,18,-2,15,7,7,-2,3,9);gem(8,-1,5,ice,sea);
+    for(let j=0;j<4;j++)for(const side of [-1,1]){
+      move(a.x,a.y+a.drop,side);
+      const x=18+j*4,y=11+j*6+lift*(j%2?1:-1);
+      const tx=24+j*3-hit*side*4,ty=37+j*2-((j&1)?wave:0)-hit*(j===3?18:1);
+      tube(ink,2,4,24+j,x,y,tx,ty-3);
+      tube(m,1,4,24+j,x,y,tx,ty-3);
+      line(ice,5,22+j,x,y-1,tx,ty-3);
+      gem(x,y,3,sky,d);rim(c,tx-2,ty-4,tx+1,ty-7,tx+3,ty+1,tx,ty);dot(white,tx,ty-3);
+    }
+    move(a.x-4,a.y+a.drop+28+a.beat+2*wind-hit*4);
+    stone(0,0,13,10,d,m,c);oval(night,-3,1,10,6);
+    for(let i=-1;i<=1;i++)gem(i*6-2,-6,i===0?5:3,l,sea);
+    for(const j of [-10,-6,1,6])eye(a,j,0,j===-6||j===1?2:1,rose);
+    for(const j of [-8,1]){
+      rim(ice,j-3,5,j+3,5,j+1,10+hit*3,j-2,13+hit*3,j-1,9);dot(c,j-1,7,2,2);
+    }
+    if(hit)star(l,-4,11,4);
+  }
+  function cobra(a,d,m,c,h,l){
+    const {hit,wind,lift,beat,wave}=a;
+    move(a.x,a.y+a.drop);
+    const tip=27+a.wing;
+    tube(ink,3,5,39,23,35,tip,26,tip-4,22);
+    tube(c,2,5,39,23,35,tip,26,tip-4,22);gem(tip-4,21,4,rose,plum);
+    for(const [x,y,w] of [[2,40,21],[6,34,15]]){
+      stone(x,y,w,5,d,m,c);oval(c,x-2,y-2,w-4,2);
+      for(let j=x-w+6;j<x+w-4;j+=7){line(d,j-2,y-3,j,y,j+2,y-2);dot(l,j-2,y-3,2)}
+    }
+    move(a.x-1+wave-6*hit+3*wind,a.y+beat+2*wind+hit*5+1);
+    rim(m,2,37,-18,15,-16,5,-7,0,6,0,18,5,20,15,9,33);
+    shape(c,-16,13,-14,5,-5,2,9,3,17,8,17,16,7,29);
+    for(const x of [-11,11]){
+      oval(d,x,13,5,8);oval(night,x,12,4,5);gem(x,11,4,rose,plum);
+      line(l,x-3,20,x,23,x+3,19);dot(sun,x-2,5,4);
+    }
+    tube(ink,6,3,34,1+lift,26,-4,16);tube(c,5,3,34,1+lift,26,-4,16);tube(l,3,1,34,-1,26,-6,16);
+    for(let j=22;j<35;j+=4)line(brass,-5+round((j-22)/4),j,3+round((j-22)/4),j-1);
+    stone(-5,11,11,7,d,c,l);oval(l,-9,14,8,3);
+    eye(a,-13,11,1,red);eye(a,-4,11,2,red);line(ink,-6,10,-1,7,3,7);
+    line(ink,-15,15,-9,15,-6,14);dot(white,-13,16,1,2);dot(white,-8,16,1,2);
+    line(red,-11,16,-15,20,-21-hit*5,21+wave);line(red,-17,20,-21-hit*5,18);
+    crest(-6,4);gem(3,21,3,sky,teal);
+  }
+  function colossus(a,d,m,c,h,l){
+    const {hit,wind,wave,beat}=a;
+    move(a.x,a.y+a.drop);
+    for(const s of [-1,1]){
+      const x=s*10;
+      stone(x,41,7,5,d,m,c);rim(d,x-8,43,x+4,41,x+7,48,x-9,48);
+      shape(c,x-6,43,x,43,x+3,46,x-7,47);dot(cream,x-6,43,4);
+    }
+    move(a.x,a.y+a.drop+beat-2*hit+3*wind);
+    rim(d,-14,14,-8,10,10,9,16,18,12,35,5,40,-9,37,-15,29);
+    shape(c,-11,14,8,13,10,23,4,34,-6,35,-12,28);
+    line(h,-12,15,9,14,8,21);line(wood,-10,31,-1,35,9,29);gem(-2,28,8,sky,teal);star(ice,-3,26,3);
+    for(const side of [-1,1]){
+      const x=side*18;
+      const u=x+(side<0?-9*hit:4*wind),v=33+side*wave-11*wind-7*hit;
+      tube(night,4,x,18,u,v);stone(x,16+wave,9,9,d,c,h);
+      rim(m,x-7,22,x-7,7,x-4,4,x+5,7,x+8,18,x+5,24);
+      line(h,x-6,19,x-6,8,x-4,6,x+2,7);gem(x,14,4);
+      stone(u,v,9,8,d,c,h);
+      for(let j=-1;j<=1;j++){
+        const y=v+2+(j?1:0);
+        rim(m,u+j*5-2,y-5,u+j*5+2,y-6,u+j*5+3,y+4,u+j*5-2,y+5);
+        dot(h,u+j*5-1,y-4,3,2);dot(sky,u+j*5-1,y+1,3);
+      }
+    }
+    rim(d,-10,15,-10,4,-4,0,6,2,8,15,3,21,-6,19);
+    shape(m,-9,12,-9,5,-5,2,4,4,3,13,-3,17);
+    line(c,-8,6,-4,3,3,4);dot(night,-9,9,14,5);line(ice,-8,10,-5,12,-2,12,3,10);dot(sky,-6,12,5,2);
+    gem(-3,5,3);if(hit)star(white,-3,11,4);
+    oval(pine,4,2,5,2);dot(leaf,0,0,5,2);dot(lime,0,-1,2);
+  }
+  function fox(a,d,m,c,h,l){
+    const {beat,lift,hit,wind,wave}=a;
+    move(a.x,a.y+a.drop+beat);
+    for(let i=4;i>=0;i--){
+      const bx=3+i*7+wave,by=6+round(i*i*1.65)+lift;
+      const path=[6,38,13+i*3,30+i,bx-3,by+8,bx,by];
+      tube(plum,7,...path);tube(m,6,...path);tube(c,4,7,39,12+i*3,30+i,bx-4,by+8,bx-1,by);
+      rim(milk,bx-7,by+3,bx+2,by-7+wave,bx+5,by+1,bx+1,by+8,bx-1,by+5,bx-4,by+8);
+      line(rose,bx-5,by+7,bx,by+10,bx+2,by+8);
+    }
+    move(a.x-3,a.y+a.drop-hit*4);
+    stone(4,37,13,10,d,m,h);oval(milk,-2,38,6,7);
+    paw(12,47,d,c,l);paw(-9-hit*6,47-8*hit,d,milk,white);paw(-1,47,d,h,white);
+    move(a.x-9-hit*5,a.y+beat+a.drop+wind*4+22-hit*2);
+    for(const x of [-9,9]){
+      rim(d,x-6,1,x+(x>0?5:-5),-17,x+6,-3);
+      shape(c,x-5,1,x+(x>0?4:-4),-14,x+5,-1);
+      line(milk,x,-4,x+(x>0?2:-2),-9);
+    }
+    stone(0,2,14,11,plum,c,h);
+    shape(milk,-17,2,-9,4,-4,8,3,4,16,0,10,9,3,13,-8,11,-13,8);
+    line(ink,-11,1,-9,4,-6,4);line(ink,-1,4,3,4,8,0);if(hit){eye(a,-8,3,1,gold);eye(a,2,3,2,gold)}
+    dot(plum,-6,7,3,2);line(d,-6,9,-4,10,-2,9);line(d,5,6,11,4);line(d,6,8,9,7);
+    gem(-3,-4,4,sun,red);line(l,-6,-5,-11,-8);line(l,0,-6,5,-8);
+    ring(5,13+wave);if(hit)curl(a,-19,6,rose,sun);
+  }
+  function whale(a,d,m,c,h,l){
+    const {wave,wing,hit,wind}=a;
+    move(a.x-3,a.y+a.drop+wave+4*hit-3*wind);
+    tube(ink,7,12,33,26,31,34,19+wing);tube(m,6,12,33,26,31,34,19+wing);
+    rim(c,34,24+wing,23,16+wing,21,6+wing,30,9+wing,35,16+wing,39,8+wing,47,5+wing,45,17+wing);
+    line(l,23,9+wing,27,11+wing,34,19+wing,41,11+wing);gem(34,23+wing,3,sun,brass);
+    stone(-4,29,27,17,d,m,h);oval(c,-11,25,18,12);oval(h,-15,21,11,5);
+    line(l,-26,22,-22,18,-17,17,-10,17);dot(white,-21,19,4,2);
+    rim(frost,-32,32,-22,33,-11,36,4,35,19,31,27,31,14,43,-2,48,-19,45,-28,40);
+    shape(ice,-30,34,-13,37,4,37,15,35,7,43,-2,46,-18,44,-27,39);
+    for(let j=-25;j<9;j+=6)line(sea,j,37,j+2,41,j+5,43);
+    eye(a,-16,29,3,sun);dot(blush,-14,33,6);
+    rim(m,0,31,12,30,24,43+wing,26,50+wing,10,45+wing,2,40);
+    shape(c,2,31,10,31,22,44+wing,11,41+wing);line(h,4,32,9,34,17,42+wing);
+    line(gold,-6,14,-4,23,0,28,7,31,18,30,27,26);gem(-1,26,5,sun,brass);
+    for(let i=0;i<5;i++)star(i%2?sky:ice,3+4*i,21+(i%2)*4+wave,i%2+1);
+    for(let i=-1;i<=1;i++)tube(i?sky:ice,1,-9,12,-9+i*2,6,-10+i*6,3+wing,-10+i*8,5+wing);
+    crest(-9,12);star(sun,11,13+a.lift,3);
+  }
+  function sunflower(a,d,m,c,h,l){
+    const {beat,wing,wind,hit}=a;
+    move(a.x,a.y+a.drop);
+    const x=-4+wing-hit*3,y=18+beat+wind*3;
+    tube(ink,4,0,38,4,30,x,y);tube(pine,3,0,38,4,30,x,y);tube(leaf,1,-1,38,2,30,x-1,y);
+    for(const sign of [-1,1]){
+      move(a.x,a.y+a.drop,sign);
+      const u=20+sign*wing,v=26+sign*wing-5*hit;
+      rim(pine,0,34,8,27,u+4,v-1,u,v+6,11,35);
+      shape(leaf,1,33,9,28,u+2,v,11,31);line(lime,7,30,15,v+2);dot(sun,10,29,2);
+      paw(8,39,pine,leaf,lime);line(leaf,1,36,7,38);
+    }
+    move(a.x+x,a.y+y+a.drop);
+    for(let j=0;j<10;j++){
+      const angle=(j+.2)*PI/5+a.lift*.046,k=round(12*cos(angle)),v=round(12*sin(angle));
+      const r=5+(j+a.beat)%2;
+      oval(ink,k,v,6,r+1);oval(j%2?d:m,k,v,5,r);oval(j%2?c:h,k-1,v-1,4,r-1);
+      dot(l,k-3,v-3,3,2);line(amber,round(k*.6),round(v*.6),k,v);
+    }
+    stone(0,0,11,10,wood,ochre,fur);oval(wood,0,1,9,8);oval(coal,-1,0,8,7);
+    eye(a,-6,0,2,sun);eye(a,2,0,2,sun);dot(rose,-7,4,2);dot(rose,3,4,2);
+    if(hit)oval(rose,-2,4,2,2);else line(fur,-4,3,-3,4,-2,3,-1,4,0,3);
+    for(const [i,j] of [[-6,-6],[3,-6],[6,5],[-5,7]])dot(h,i,j,2,1);
+    gem(-1,-9,3,leaf,pine);star(white,11,-8,2);
+  }
+  function wolf(a,d,m,c,h,l){
+    const {hit,wind,beat,lift,wave}=a;
+    move(a.x,a.y+a.drop);
+    rim(d,8,30,23,20,31,12+wave,32,21,28,26,31,25,27,32,17,35);
+    shape(m,9,29,23,22,30,15+wave,26,26,28,25,23,30);line(h,22,23,30,14+wave);
+    for(const x of [-10,12]){
+      tube(ink,3,x,30,x+3,40,x-2,42);tube(d,2,x,30,x+3,40,x-2,42);paw(x,42,d,m,h);
+    }
+    move(a.x,a.y+a.drop+beat+wind*2-3*hit);
+    stone(4,28,17,8,d,m,h);line(ice,-2,22,8,21,15,24);
+    for(const x of [-5,15]){
+      const dx=x<0?-11*hit:5*hit;
+      tube(ink,4,x,29,x+1+dx,36,x-1+dx,40);tube(m,3,x,29,x+1+dx,36,x-1+dx,40);
+      line(h,x-2,29,x-2+dx,37);paw(x-2+dx,42,d,h,white);
+    }
+    move(a.x-10-hit*4,a.y+beat+a.drop+wind*3+17);
+    rim(ice,-6,5,9,-3,20,-4,15,4,21,6,12,9,16,12,4,14,3,21,-6,14,-9,16,-10,9);
+    shape(c,3,4,17,-2,12,5,16,6,7,9,10,11,2,13,3,8);
+    rim(d,-10,-3,-12,-14,-2,-9,4,-9,14,-16,12,-2,14,3,7,9,-11,10);
+    shape(c,-9,-5,-11,-12,-3,-7,5,-8,12,-13,9,-3,12,1,3,5,-10,3);
+    shape(plum,6,-6,11,-11,9,-5);shape(ice,-16,3,-10,2,-5,-1,3,3,9,2,5,8,-6,11,-14,9);
+    eye(a,-9,0,1,sky);eye(a,0,0,2,sky);line(night,-3,-1,4,-4,7,-4);
+    dot(ink,-15,4,5,3);line(d,-13,8,-6,8,0,6);dot(white,-10,8,2,3);dot(white,-5,8,2,2);
+    gem(-4,-6,3);line(brass,-8,12,-2,15,7,13,12,8);gem(0,15,4,sun,brass);
+    if(hit)star(white,-16,7,3);
+  }
+  function octopus(a,d,m,c,h,l){
+    const {hit,wind,beat,wing,wave}=a;
+    move(a.x,a.y+a.drop+beat);
+    for(let i=0;i<7;i++){
+      const s=i%2?1:-1,x=s*(29-Math.floor(i/2)*6),y=23+3*i+s*wing-hit*(i===0?13:0);
+      const path=[s*6,28,x-s*4,33+i,x,y,x-s*4,y-3,x-s*6,y];
+      tube(ink,4,...path);tube(d,3,...path);tube(m,2,...path);
+      tube(c,1,x-s*5,33+i,x-1,y,x-s*4,y-4);
+      dot(l,x-2,y-2,2);dot(blush,x-s*4,y,2);
+      if(!i&&hit)star(sky,x-3,y-5,4);
+    }
+    move(a.x-2-3*hit,a.y+a.drop+beat+14+wind*3);
+    stone(0,3,17,16,d,m,h);oval(c,-4,-2,11,10);
+    oval(h,-8,-8,4,2);dot(white,-10,-9,4,2);dot(h,2,-10,3);
+    for(const [x,y] of [[10,-3],[13,2],[8,3],[11,7]])oval(lilac,x,y,1);
+    oval(night,-3,6,13,6);
+    eye(a,-11,6,2,l);eye(a,2,6,3,l);line(d,-13,1,-9,3);line(d,-1,3,6,1);
+    oval(ink,-6,12,5,4);oval(rose,-7,12,4,3);oval(plum,-8,12,2,2);dot(blush,-9,10,3);
+    gem(-3,-3,5,l,sea);line(gold,1,-3,7,-4,12,-7);ring(11,11+wave);
+  }
+  function watchman(a,d,m,c,h,l){
+    const {hit,wind,beat,wave,lift}=a;
+    move(a.x,a.y+a.drop);
+    tube(ink,3,0,19,1,45);tube(wood,2,-1,19,0,45);line(fur,0,37,-1,44);
+    move(a.x,a.y+a.drop+beat);
+    const by=20+a.wing;
+    tube(ink,2,-28,by+3,28,by-4);tube(ochre,1,-28,by+3,28,by-4);line(cream,-26,by+2,-20,by+1);
+    for(const s of [-1,1]){
+      move(a.x,a.y+a.drop+beat,s);
+      const v=by-s*3;
+      rim(berry,2,24,18,v-4,22,v+5,18,v+4,20,v+8,13,v+6,10,27);
+      for(let j=-1;j<=1;j++)line(gold,20,v+j,26+j,v+j*3);
+      dot(fur,19,v-1,1,6);
+    }
+    move(a.x,a.y+a.drop+beat);
+    rim(plum,-11,22,9,20,16+wave,39,9,36,11,42,1,37,-3,42,-5,37,-15,41);
+    shape(berry,-8,25,6,24,9,35,2,32,-4,36,-4,32,-11,35);dot(gold,-3,30,3,3);dot(brass,-3,34,3,2);
+    move(a.x-3-4*hit,a.y+13+2*wind+beat+a.drop);
+    stone(0,3,12,10,d,c,h);oval(wood,-1,4,10,7);
+    eye(a,-7,4,2,lime);eye(a,2,4,2,lime);
+    line(ink,-7,8,-3,9,4,8);dot(ink,-4,8,1,3);dot(ink,0,8,1,2);dot(ink,3,7,1,3);
+    rim(m,-22,3,-10,-4,-2,-13,8,-8,13,-4,20,0,13,4,0,1,-10,1);
+    shape(c,-18,1,-2,-11,8,-6,14,0,3,-2,-6,-1);line(l,-16,0,-2,-11,5,-7);
+    line(red,-12,-4,-1,-6,7,-5,11,-2);gem(7,-4,4,lime,pine);
+    line(gold,-8,12,-1,15,7,12);ring(-1,15);
+    move(a.x+17,a.y+a.drop+13+wave);
+    oval(night,2,0,6,5);oval(ink,0,-4,4,4);dot(rose,-2,-5,2);shape(sun,-4,-5,-8,-3,-4,-3);
+    rim(slate,4,-2,12,-8+lift,10,-2,13,-3,10,2,4,3);
+  }
+  function scorpion(a,d,m,c,h,l){
+    const {hit,wind,beat,wave,lift}=a;
+    move(a.x,a.y+beat+a.drop);
+    const tail=[[13,35],[22,31],[28,24],[28,14],[22,7],[12,5],[4-12*hit,9+hit*3],[0-18*hit,15+hit*5]];
+    for(let j=0;j<tail.length;j++){
+      const [x,y]=tail[j];
+      stone(x+wave,y,6,5,d,m,h);dot(c,x-2,y-2,4,2);dot(lime,x,y-2,2);
+    }
+    const [u,v]=tail.at(-1);
+    rim(sun,u-5,v-1,u+4,v+2,u-6,v+9,u-11,v+9,u-6,v+6);line(cream,u-4,v+1,u-6,v+6,u-10,v+8);
+    for(const i of [-1,1])for(let j=0;j<3;j++){
+      const x=i*(20+j*4),y=35+j*3+i*lift;
+      tube(ink,2,i*5,32,x,y-6,x+i*4,y+5);tube(c,1,i*5,32,x,y-6,x+i*4,y+4);dot(l,x-1,y-6,3);
+    }
+    stone(2,34,19,10,d,m,h);stone(-5,34,11,9,d,c,h);gem(-7,29,4,sun,brass);
+    eye(a,-12,35,2,rose);eye(a,-4,35,2,rose);line(night,-15,31,-11,33,-8,33);line(night,-5,33,1,31);
+    for(const j of [-11,-5])blade(j,39,j-2,45,3,l,white);
+    for(const i of [-1,1]){
+      move(a.x+i*(20+hit*5)-6,a.y+beat+a.drop+33+i*wave-7*hit,i);
+      const gap=wind*4-2*hit;
+      stone(0,2,8,7,d,c,h);
+      rim(m,0,2,5,-7,10,-13-gap,12,-8,8,0,4,4);
+      shape(c,1,0,9,-10-gap,7,-3);line(l,0,-1,9,-11-gap);
+      rim(d,1,5,7,2,14,-3+gap,13,2,7,8,2,8);
+      line(h,4,5,12,0+gap);gem(-2,2,3,sun,brass);
+    }
+  }
+  function lion(a,d,m,c,h,l){
+    const {wave,wing,beat,hit,wind}=a;
+    move(a.x,a.y+a.drop);
+    tube(ink,2,10,38,23,38,29,29,29,20+wing);tube(c,1,10,38,23,38,29,29,29,20+wing);
+    rim(d,29,23+wing,23,18+wing,27,10+wing,30,14+wing,33,9+wing,34,19+wing);dot(c,27,16+wing,5,3);
+    paw(-7,48,d,h,l);paw(13,48,d,h,l);
+    move(a.x,a.y+a.drop+beat+2*wind-hit*3);
+    stone(5,36,15,10,d,m,h);rim(wood,-7,32,15,30,12,43,5,46,-5,43);
+    line(gold,-6,34,4,41,14,32);gem(4,41,4);
+    stone(15,34,6,7,d,c,h);paw(14,41,d,h,l);
+    move(a.x-4-4*hit,a.y+beat+a.drop+20);
+    for(let j=0;j<12;j++){
+      const t=j*PI/6,x=round(14*cos(t)),y=round(13*sin(t)),r=21+((j+a.beat)%3);
+      rim(j%2?brass:rust,x-6,y+5,x-5,y-6,round(r*cos(t+.17)),round(r*sin(t+.17)),x+6,y+5);
+      line(c,x,y,round((r-3)*cos(t+.17)),round((r-3)*sin(t+.17)));
+    }
+    for(const j of [-11,11])stone(j,-9,5,5,d,c,h);
+    stone(-1,0,13,12,d,c,h);
+    oval(milk,-6,6,6,5);oval(milk,0,6,5,4);dot(ink,-7,3,6,2);
+    eye(a,-10,-1,2,sky);eye(a,2,-1,2,sky);line(wood,-14,-5,-8,-3);line(wood,-1,-3,6,-6);
+    dot(white,-9,9,2,3);dot(white,1,9,2,3);
+    crest(-2,-13);gem(-3,14,5);line(h,-13,7,-19,6);line(h,6,7,11,6);
+    move(a.x-17,a.y+a.drop+39+beat-3*hit);
+    const x=hit?-26:wind?4:-13,y=hit?-8:wind?-36:-28;
+    rim(frost,-3,-3,x-3,y+5,x,y,x+5,y+4,4,-6);
+    line(white,-1,-5,x,y+2);line(sea,1,-7,x+3,y+4);tube(ink,2,-1,-5,2,7);
+    tube(gold,1,-1,-5,2,7);line(ink,-8,-2,7,-8);tube(gold,1,-8,-3,7,-9);
+    gem(-1,-5,4,rose,plum);paw(2,1,d,h,white);star(white,x,y+1,hit?4:2);
+  }
+  function eclipse(a,d,m,c,h,l){
+    const {beat,wave,hit,wind,wing}=a;
+    move(a.x,a.y+a.drop);
+    for(const [x,y] of [[-11,51],[13,52]])paw(x,y,d,c,h);
+    for(const sign of [-1,1]){
+      move(a.x+sign*7,a.y+beat+a.drop,sign);
+      const v=9+wing,u=31+wave;
+      rim(night,4,32,12,v,32,v-7,u-4,v+1,u+6,v+6,u,v+9,u+7,v+21,u-3,v+17,20,v+23,13,v+17,8,39);
+      shape(d,7,29,13,v+1,u-2,v-5,20,v+3,u+2,v+6,23,v+7,u+5,v+17,27,v+14,19,v+18,13,v+14);
+      line(c,6,30,13,v+1,u,v-6);line(m,13,v+1,u+3,v+6);line(c,13,v+1,u+4,v+18);line(m,13,v+1,19,v+17);
+      gem(13,v+2,3,sun,brass);
+    }
+    move(a.x,a.y+a.drop+beat-2*hit);
+    stone(4,39,15,11,plum,d,h);oval(m,-2,40,8,9);
+    for(let i=0;i<3;i++)line(lilac,-8,35+i*4,-3,39+i*4,4,35+i*4);
+    tube(ink,4,9,46,22,48,30,44,33,38,30,35+wave);tube(m,3,9,46,22,48,30,44,33,38,30,35+wave);
+    line(h,16,46,22,46,27,44);blade(32,37,22,29+wave,4,l);
+    for(const x of [-12,12]){stone(x,39,6,6,d,m,c);for(let j=-1;j<=1;j++)blade(x+j*3,41,x+j*3-3,47,2,l)}
+    move(a.x-5-3*hit,a.y+beat+22+a.drop+wind*3);
+    for(const i of [-1,1]){
+      const x=i*11;
+      rim(m,x-6,-3,x+i*10,-14,x+i*5,-2,x+i*11,3,x+i*4,5,x+i*8,10,x-3,8);
+      rim(amber,x-i*5,-4,x-3,-13,x+i*6,-23,x+i*5,-13,x+i*1,-4);
+      line(cream,x,-8,x,-13,x+i*5,-21);
+    }
+    stone(-1,0,14,12,coal,d,c);
+    shape(m,-15,-2,-8,-9,-4,-6,4,-10,14,-4,8,0,4,1,0,-1,-3,5,-8,1);
+    eye(a,-11,0,2,amber);eye(a,2,0,3,amber);line(night,-2,-1,8,-5,12,-4);line(night,-14,-4,-9,-1);
+    stone(-6,8,10,5,night,m,c);dot(plum,-13,7,3,2);dot(plum,-6,7,3,2);dot(white,-11,11,2,4);dot(white,-2,11,2,3);
+    oval(gold,-3,-8,5,5);oval(d,-1,-10,4,4);gem(-2,15,4,sun,red);
+    if(hit)curl(a,-19,12,rose,sun);
+  }
+  function chick(a,d,m,c,h,l){
+    const {hit,beat,wave,wing}=a;
+    move(a.x,a.y+a.drop);
+    for(const j of [-1,1]){
+      tube(wood,1,j*6,32,j*6,39);tube(ink,2,j*6,40,j*6-5,41);tube(flame,1,j*6,39,j*6-5,40);
+    }
+    move(a.x-2*hit,a.y+a.drop+beat-5*hit);
+    rim(sun,8,28,21,19+wing,19,24+wing,27,20+wing,22,28+wing,26,28+wing,19,33,11,34);
+    stone(2,25,15,12,ochre,amber,h);oval(milk,-2,28,10,7);
+    rim(d,5,25,15,20,24,12+wing,21,22+wing,25,20+wing,23,26,18,31,11,32);
+    shape(c,6,25,17,20,21,16+wing,15,25,22,22+wing,16,29,9,30);line(l,7,24,15,20,20,16+wing);
+    stone(-4,17,15,12,d,c,l);oval(h,-6,14,11,8);dot(l,-12,9,5,2);
+    for(const x of [-12,-3])eye(a,x,17,2,sky);
+    dot(rose,-16,20,3,2);dot(blush,0,20,5,2);
+    rim(flame,-15,21,-10,18,-6,21,-9,24);line(cream,-13,21,-8,21);
+    rim(amber,-11,6,-4,2,3,-2,0,4,9,1,4,7);
+    line(sun,-6,5,1,1,-2,5,5,4);gem(7,12,4,sky,sea);
+    for(const j of [-1,1]){const x=j*18;
+      line(white,x-4,19,x+2,12+wave,x-3,12+wave,x+3,4+wing);
+      star(sky,x+3,4+wing,hit?4:2)}
+    if(hit)star(white,-16,23,4);
+  }
+  function stag(a,d,m,c,h,l){
+    const {hit,wind,wave,beat,lift}=a;
+    move(a.x,a.y+a.drop);
+    for(const x of [-7,13,-2,18]){
+      const shade=x===-7||x===13,dx=x<0?hit*-6:hit*4;
+      tube(ink,2,x,29,x+1,39,x+dx,45);tube(shade?d:c,1,x,29,x+1,39,x+dx,45);
+      dot(ink,x-3+dx,44,5,3);dot(amber,x-2+dx,44,3,2);
+    }
+    move(a.x,a.y+a.drop+beat-3*hit);
+    rim(ice,17,30,22,22+wave,28,19+wave,27,26,23,29);
+    stone(6,29,15,8,d,m,h);oval(c,7,27,12,5);
+    for(let i=0;i<4;i++)dot(milk,5+3*i,26+2*(i%2),2,2);
+    tube(ink,6,-4,29,-8,19);tube(c,5,-4,29,-8,19);tube(cream,2,-7,32,-11,22);
+    move(a.x-10-4*hit,a.y+beat+wind*3+19+a.drop+hit*2);
+    for(const i of [-1,1]){
+      const x=i*8;
+      for(const [color,n] of [[wood,2],[gold,1]]){
+        tube(color,n,x/2,-3,x,-9,x*2,-14,x*2,-18+lift);
+        tube(color,n,x,-10,x*1.25,-18,x,-21+lift);
+        tube(color,n,x*1.5,-12,x*2.5,-12,x*2.75,-14);
+      }
+      line(cream,x/2,-4,x,-10,x*2,-15);
+      rim(d,x/2,0,x*2,-6,x*1.75,0,x,3);line(blush,x,-1,x*1.75,-4);
+    }
+    stone(-1,0,10,8,d,c,h);oval(cream,-6,5,7,4);dot(ink,-13,4,4,3);
+    eye(a,-8,1,1,gold);eye(a,0,1,2,gold);dot(blush,3,4,3);gem(-3,-5,4,l,brass);
+    line(sun,7,4,4,10,-6,9);ring(0,12+wave);
+    for(let i=0;i<3;i++)rim(leaf,7,0,11+i*3,1+i*3,15+i*2,2+i*4,12+i*3,5+i*4,7,3);
+  }
+  function puffer(a,d,m,c,h,l){
+    const {wave,wing,beat,hit}=a;
+    move(a.x,a.y+a.drop+wave+23);
+    rim(d,11,-2,31,-12+wing,29,0,32,13+wing,13,7);
+    shape(c,16,2,29,-8+wing,26,0,28,8+wing);line(l,18,2,29,-10+wing);line(h,16,2,28,5);
+    for(let i=0;i<14;i++){
+      const phi=PI*i/7+.14,x=cos(phi),y=sin(phi),s=22+beat+hit*5;
+      blade(round(14*x),round(14*y),round(s*x),round(s*y),4,amber,cream);
+    }
+    stone(-1,0,19+hit,17+hit,d,c,h);oval(h,-6,-6,12,9);
+    oval(milk,-5,7,14,9);oval(fur,-7,12,7,3);line(cream,-16,6,-7,5,4,8,10,6);
+    for(const [x,y] of [[1,-11],[7,-9],[12,-5],[16,1],[4,12],[-6,12]]){oval(d,x,y,2);dot(sun,x-1,y-1,2,2)}
+    for(const x of [-15,-4]){
+      oval(ink,x,-4,4,5);oval(white,x,-4,3,4);eye(a,x-1,-4,2,sky);
+    }
+    dot(red,-4,2,5,2);oval(ink,-14,3,5,4);oval(rose,-15,3,4,3);oval(plum,-16,3,2,1+hit);dot(blush,-16,1,3);
+    rim(amber,4,0,11,-3,16,-5+wing,15,6+wing,7,6);
+    line(cream,6,1,14,-3+wing);line(brass,7,2,14,1+wing);
+    gem(3,-1,3,sky,sea);star(white,13,-8,2);
+  }
+  function oni(a,d,m,c,h,l){
+    const {beat,wind,hit,wave}=a;
+    move(a.x,a.y+a.drop);
+    paw(-7,45,wood,cream,l);paw(9,45,wood,cream,l);
+    move(a.x,a.y+a.drop+beat-3*hit);
+    rim(night,-10,22,8,23,15,40,5,42,1,39,-2,42,-13,40);
+    shape(violet,-9,25,8,25,12,37,4,39,0,35,-3,40,-9,39);
+    line(rose,-8,28,4,36,10,31);line(sun,-7,27,1,32,9,26);dot(wood,-10,34,22,4);dot(gold,-9,35,20,2);gem(0,35,3);
+    const u=-19-7*hit+wind*7,v=11+18*hit;
+    tube(ink,2,-9,39,u,v);tube(wood,1,-9,39,u,v);
+    tube(ink,5,u+3,v+11,u-1,v-4);tube(slate,4,u+3,v+11,u-1,v-4);tube(lilac,1,u,v+11,u-3,v-4);
+    for(let j=0;j<3;j++)gem(u+j,v+j*5-2,3,sun,brass);
+    stone(-11,33,4,4,d,h,l);stone(12,31,5,5,d,h,l);
+    move(a.x-2-4*hit,a.y+a.drop+beat+16+wind*2);
+    for(let j=0;j<9;j++){
+      const t=.698*j;
+      stone(round(13*cos(t)),round(10*sin(t)),5,5,coal,slate,violet);
+    }
+    rim(red,-14,-6,-4,-10,7,-10,14,-4,10,8,2,13,-9,10,-13,3);
+    shape(c,-12,-6,-3,-8,5,-8,12,-4,6,5,2,10,-10,8);
+    for(const x of [-9,7]){
+      blade(x,-6,x+Math.sign(x)*3,-17,4,sun,white);
+      line(cream,x-4,-4,x,-2,x+3,-4);
+    }
+    oval(plum,-8,1,4,3);oval(plum,3,1,5,3);
+    eye(a,-8,1,2,sky);eye(a,2,1,2,sky);line(ink,-6,7,-4,6,3,6);dot(white,-7,6,2,4);dot(white,2,6,2,4);
+    gem(-2,-5,3);ring(12,6+wave);if(hit)curl(a,-15,7,sky,l);
+  }
+  function boar(a,d,m,c,h,l){
+    const {wave,beat,hit,wind}=a;
+    move(a.x,a.y+a.drop);
+    for(const x of [-12,-4,11,20]){
+      const j=x<0?-hit*6:hit*5;
+      tube(ink,4,x,33,x+j,45);tube(ochre,3,x,33,x+j,45);paw(x+j-1,47,coal,d,m);
+    }
+    move(a.x,a.y+a.drop+beat+wind*3-3*hit);
+    line(wood,23,35,32,29,27,24,25,29,33,29,34,22+wave);
+    for(let j=0;j<5;j++){
+      const x=-15+j*9,y=j===0||j===4?17:12;
+      rim(d,x-7,y+10,x+3,y-9+wave,x+6,y+7);
+      line(lime,x-5,y+8,x+3,y-7+wave);
+    }
+    stone(4,28,22,14,wood,ochre,fur);oval(d,7,24,18,12);
+    for(let i=0;i<3;i++){
+      const x=-5+i*9,y=i===1?11:15;
+      rim(m,x-4,y+10,x+1,y-3,x+7,y+1,x+9,y+11,x+2,y+15);
+      line(h,x-3,y+10,x+2,y-1,x+6,y+2);gem(x+3,y+8,3,l,wood);
+    }
+    move(a.x-13-5*hit,a.y+30+a.drop+beat+wind*4);
+    stone(-1,-1,13,12,coal,wood,ochre);
+    for(const x of [-10,9]){
+      rim(wood,x-4,-7,x+2,-17,x+5,-11,x+3,-5);line(rose,x,-9,x+2,-14);
+      eye(a,x<0?-10:2,-1,2,sun);
+    }
+    line(ochre,-11,-6,-5,-4);line(fur,-2,-4,8,-7);
+    for(const j of [-1,1]){
+      const x=j*11-5;
+      rim(cream,x,8,x+3,7,x+j*7,0,x+j*8,-6,x+j*9,3,x+j*6,10,x,11);
+      line(white,x+1,8,x+j*7,2);
+    }
+    stone(-6,6,9,6,plum,blush,cream);oval(wood,-11,6,2,3);oval(wood,-4,6,2,3);
+    line(wood,7,9,17,7,23,3);gem(9,9,4,sun,rust);
+  }
+  function bat(a,d,m,c,h,l){
+    const {wing,wave,hit,wind}=a;
+    move(a.x,a.y+25+a.drop+wave);
+    for(const i of [-1,1]){
+      move(a.x,a.y+25+a.drop+wave,i);
+      const top=-17+wing*2+hit*4,far=38-3*wind;
+      rim(d,2,7,12,-7,24,top,far-5,top+2,far+4,8+wing,far-5,5+wing,far-9,7,far-12,13,20,9,15,13,14,18,7,13);
+      shape(night,6,6,15,-7,24,top+3,far-6,top+5,far+1,4+wing,far-6,2,far-12,10,19,6,14,11,11,14);
+      line(h,5,6,14,-8,24,top,far-5,top+2);
+      line(c,24,top+2,29,top+9,far-13,9);line(c,24,top+1,20,top+9,15,12);
+      line(m,25,top+1,far-4,top+12,far+1,5+wing);
+      gem(24,top+1,4,rose,plum);
+      paw(6,18+wave,d,m,h);
+    }
+    move(a.x-2*hit,a.y+26+a.drop+wave+4*hit);
+    stone(0,6,10,11,night,plum,lilac);
+    rim(berry,-9,6,-1,11,9,6,4,15,-4,15);gem(0,11,4,rose,plum);
+    move(a.x-2-2*hit,a.y+19+a.drop+wave+3*hit);
+    for(const j of [-1,1]){
+      const x=9*j;
+      rim(d,x-6,0,x+6*j,-17,x+7,0);
+      shape(rose,x-4,-3,x+5*j,-14,x+4,0);line(lilac,x-4,-4,x+5*j,-14);
+    }
+    stone(-1,0,13,10,coal,m,h);oval(night,-2,2,11,6);
+    eye(a,-9,1,2,rose);eye(a,2,1,2,rose);dot(blush,-5,4,3,2);
+    line(rose,-10,6,-4,8,4,6);dot(milk,-9,6,2,5);dot(milk,2,6,2,5);gem(-3,-6,4,l,berry);
+    star(rose,12,6+wave,3);
+  }
+  function machine(a,d,m,c,h,l){
+    const {wing,hit,wind,beat}=a;
+    move(a.x,a.y+a.drop+beat-hit*3+2*wind);
+    for(let j=0;j<9;j++){
+      const t=j*PI*2/9-.05*a.wave,x=round(27*cos(t)),y=round(22*sin(t))+23;
+      const v=t+PI*2/9;
+      tube(ink,2,x,y,round(27*cos(v)),round(22*sin(v))+23);line(sun,x,y,round(27*cos(v)),round(22*sin(v))+23);
+    }
+    for(let j=0;j<9;j++){
+      const t=j*PI*2/9-.05*a.wave,x=round(27*cos(t)),y=round(22*sin(t))+23;
+      stone(x,y,5,5,brass,gold,sun);gem(x,y,4,sky,teal);
+    }
+    for(const j of [-1,1]){
+      move(a.x+j*9,a.y+a.drop+beat-2*hit,j);
+      rim(d,-5,34,7,32,7,45,13,48,13,53,0,54,-4,47);
+      shape(m,-4,35,4,35,6,46,10,49,3,50,0,47);line(c,-2,38,5,38,7,44);
+      line(gold,-1,48,5,51,11,50);gem(2,40,4,cream,brass);
+    }
+    move(a.x,a.y+a.drop+beat-hit*3);
+    stone(0,28,14,13,night,d,h);
+    rim(m,-15,19,0,24,15,19,10,35,0,43,-10,35);
+    line(l,-13,21,0,26,13,21);line(ice,-9,31,0,39,9,31);gem(0,31,8,sky,sea);star(white,-1,30,4);
+    for(const i of [-1,1]){
+      move(a.x+i*18,a.y+24+a.drop+beat,i);
+      const y=12+wing-14*hit-4*wind;
+      tube(ink,3,0,0,7,y);tube(brass,2,0,0,7,y);
+      rim(d,-8,0,-3,-8,13,-10,9,-5,14,1,7,5,-1,5);
+      shape(c,-6,-1,-2,-6,11,-9,3,-4,8,0);line(l,-3,-6,12,-10);gem(1,-1,4);
+      stone(8,y,9,9,d,m,c);
+      for(let j=-1;j<2;j++){const x=7+j*5;rim(c,x-2,y-3,x,y-5,x+2,y-3,x+2,y+4,x-2,y+6);dot(white,x-1,y-3,3,2)}
+      gem(7,y+1,4,sun,brass);if(hit)star(ice,11,y-4,5);
+    }
+    move(a.x-3*hit,a.y+13+a.drop+2*wind+beat);
+    rim(d,-10,7,-12,-6,0,-12,11,-6,10,7,1,12);
+    shape(m,-9,4,-10,-4,0,-10,9,-5,7,4,0,9);dot(night,-9,-1,17,7);
+    line(ice,-9,0,-5,2,-2,2);line(ice,1,2,4,2,8,0);
+    for(const x of [-1,1])blade(x*8,-3,x*17,-15,4,gold,cream);
+    gem(0,-5,5,sun,brass);dot(amber,-3,6,6,2);line(l,-6,7,0,10,5,7);
+  }
+  const art=[rabbit,turtle,spider,cobra,colossus,fox,whale,sunflower,wolf,octopus,watchman,scorpion,lion,eclipse,chick,stag,puffer,oni,boar,bat,machine];
+  return {heights:[43,44,46,47,50,51,55,43,46,49,49,51,52,56,44,48,49,49,51,54,57],
+    artists:art.map((paint,i)=>a=>paint(a,...colors[i]))};
+}
+'use strict';
 // 九宫星匣 · 七宿异兽。零件在整数像素格上逐帧绘制，首次看到该帧时写入对应图集。
 const StarRivals = (() => {
   const {round, floor, ceil, sin, cos, PI, abs, min, max} = Math;
@@ -7004,6 +7927,8 @@ const StarRivals = (() => {
 
   const heights = [32, 36, 38, 43, 50, 53, 56];
   const artists = [tanuki, owl, crab, moth, dragon, phoenix, qilin];
+  const more=starMenagerie({palette,move,dot,oval,line,tube,shape,rim,star,gem,eye,ink,night,rust,brass,gold,sun,cream,white,sea,sky,ice});
+  artists.push(...more.artists);heights.push(...more.heights);
   const sheets = [];
   function makeSheet(index) {
     const size = heights[index], w = ceil(size * 2.2), h = size + 24;
@@ -8620,6 +9545,57 @@ const RivalFX = (() => {
 
   const flying = [lantern, bell, claw, dream, whirl, feather, eclipse];
   const striking = [lanternHit, frostHit, clawHit, dreamHit, waveHit, flameHit, eclipseHit];
+  // 每个新招式使用同一套像素图集，起手造型取自星兽自身。命中时直接读这一帧的配色和方向。
+  function bolt(i,p){
+    const [d,m,c,h,l]=colors,t=p*TAU,s=sin(t)*4;
+    trail(p,9,4+i%5);glow(c,0,0,10,9);
+    function shard(x,y,u,v){
+      poly(d,x,y-3,x+u,y+v,x+1,y+4,x+5,y);
+      poly(h,x+1,y-2,x+u,y+v,x+1,y+1,x+4,y);line(white,x+1,y,x+u,y+v);
+    }
+    function bead(x,y,r){oval(ink,x,y,r+1);oval(m,x,y,r);oval(c,x-1,y-1,r-1);flare(l,x-r/2,y-r/2,2)}
+    function fan(n,r){
+      for(let j=0;j<n;j++){
+        const a=t+j*TAU/n,x=round(cos(a)*r),y=round(sin(a)*r);
+        line(c,0,0,x,y);flare(j%2?h:l,x,y,2);
+      }
+    }
+    switch(i){
+      case 7: line(ink,-2,-4,9,9);line(gold,-2,-3,9,10);line(cream,-1,-4,10,9);shard(3,-6,-12,11);break;
+      case 8: for(let j=-1;j<=1;j++)shard(j*4,j*5,-7,j*2);break;
+      case 9: fan(8,10);arc(l,0,0,7);arc(h,0,0,4);break;
+      case 10: shard(0,-4,-10,3);shard(0,4,-10,-3);arc(amber,5,0,5);break;
+      case 11: for(let j=0;j<3;j++){const x=j*6-7;box(d,x,-4,6,11);box(c,x,-5,5,9);box(l,x,-5,4,2)}flare(ice,0,1,3);break;
+      case 12: for(let j=-1;j<=1;j++){const y=6*j+s*j;poly(c,-4,y,10,y-3,5,y+2);bead(-2,y,4)} break;
+      case 13: for(let j=0;j<3;j++)arc(j===1?l:c,4*j,0,9,13,.65*PI,1.36*PI);flare(white,1,0,5);break;
+      case 14: fan(6,8);bead(0,0,4);break;
+      case 15: for(let j=-1;j<=1;j++)shard(j*3,4,6,-13);break;
+      case 16: bead(2,0,7);bead(9,s+4,3);bead(-3,5,4);bead(7,-7,2);break;
+      case 17: poly(ink,-6,0,3,-5-s,11,-9-s,7,-1,0,3,9,7+s,1,5);box(amber,-5,-1,3);flare(gold,1,1,2);break;
+      case 18: for(let j=4;j>0;j--)bead(j*3,4*cos(j+t),3);shard(2,2,-10,-4);break;
+      case 19: for(let j=0;j<4;j++)arc(j===2?white:h,4+j,0,12,14,.59*PI,1.41*PI);flare(white,-4,2,3);break;
+      case 20: oval(m,0,0,10);arc(l,0,0,9);oval(ink,2,-2,8);fan(4,11);break;
+      case 21: line(c,-12,1,0,-7,-2,4,11,-4);line(white,-12,2,1,-6,-1,5,12,-3);flare(l,-8,0,4);break;
+      case 22: bead(0,2,6);line(gold,-5,3,5,3);line(ink,0,4,0,8);arc(l,0,-5,3);break;
+      case 23: for(let j=-1;j<=1;j++)shard(4,j*5,-14,j*3);break;
+      case 24: oval(c,0,0,7);poly(l,-6,-2,-9,-10,-2,-5);poly(l,6,-2,9,-10,2,-5);box(ink,-5,-1,3,2);box(ink,2,-1,3,2);break;
+      case 25: for(let j=0;j<2;j++){arc(l,j*5,-3,9,8,.3*PI,1.1*PI);arc(c,j*5,-3,10,9,.25*PI,PI)}break;
+      case 26: for(const sign of [-1,1])poly(m,0,1,sign*7,-4+s,sign*12,-3+s,sign*9,3+s,sign*5,1+s);bead(0,1,3);break;
+      case 27: fan(3,11);arc(h,0,0,9);arc(c,0,0,6);line(gold,3,-8,-4,2,2,1,-3,9);flare(white,0,0,3);break;
+    }
+  }
+  for(const b of StarHunt.beasts.slice(7)){
+    const i=b.id;
+    palettes.push([b.low,b.low,b.main,b.light,white]);
+    flying.push(p=>bolt(i,p));
+    striking.push(q=>{
+      const r=round(5+q*15);
+      if(q<.45)glow(b.main,0,0,r+1);
+      if(q<.66)arc(q<.29?white:b.light,0,0,r,round(r*(i%3===0?.52:1)),q*4,TAU+q*4);
+      scatter(q,9+i%7,15+i%5,i*.43+q*.46,i%3===0?.75:1);
+      if(q<.35)flare(b.light,0,0,7-13*q);
+    });
+  }
   function createSheet() {
     const canvas = typeof OffscreenCanvas === 'function'
       ? new OffscreenCanvas(W * 8, H * 5)
@@ -8648,7 +9624,7 @@ const RivalFX = (() => {
     if (reduce ? age < 0 || age > .17 : age < -.36 || age >= .42) return;
     const variant = (index === 2 && title === '无视护盾') ||
       (index === 4 && title === '逆潮') || (index === 6 && title === '天陨重击');
-    const slot = index + (variant ? 7 : 0);
+    const slot = index + (variant ? 28 : 0);
     const sheet = cache[slot] || (cache[slot] = createSheet());
     // 飞行与爆发分别占 18、21 帧。位置使用连续时间，图集只缓存局部造型。
     const k = reduce ? 39 : min(38, floor((age + .36) * 50 + 1e-7));
@@ -8656,7 +9632,7 @@ const RivalFX = (() => {
     if (!sheet.ready[k]) paint(sheet, index, variant, k, sx, sy);
     const t = clamp(1 + age / .36);
     const p = variant && index === 6 ? t * t : t * t * (1.7 - .7 * t);
-    const height = index === 6 && variant ? 11 : index === 4 && variant ? -4 : [5, 2, 0, 3, 4, 8, 3][index];
+    const height = index === 6 && variant ? 11 : index === 4 && variant ? -4 : [5, 2, 0, 3, 4, 8, 3][index%7];
     const scale = size / 30;
     const x = fromX + (toX - fromX) * p;
     const cy = y - sin(PI * p) * height * scale;
@@ -10662,7 +11638,7 @@ const StarShow = (() => {
     const palm = round(z * .57), hand = left + palm;
     const chest = y + round(h * .045);
     const target = right - z * .12;
-    const foe = run.day - 1;
+    const foe = run.boss.id ?? run.day - 1;
     let count = 0;
     for (let i = first; i < last; i++) {
       const cue = scene.events[i];
@@ -10744,8 +11720,8 @@ const StarShow = (() => {
     const win = run ? run.win : last && last.win;
     const end = run ? elapsed - run.show - 150 : last ? 1400 : -1;
     const feet = round(h * .85);
-    const heroSize = round(min(h * (run ? .588 : .66), w * (run ? .256 : .21)));
-    const enemySize = round(min(h * ([.508, .544, .561, .593, .61, .636, .655][foe] + (run ? 0 : .045)), w * (run ? .277 : .242)));
+    const heroSize = round(min(h * (run ? .625 : .71), w * (run ? .282 : .21)));
+    const enemySize = round(min(h * ([.508, .544, .561, .593, .61, .636, .655][foe] + (run ? .068 : .093)), w * (run ? .31 : .242)));
     const L = round(w * .214), R = round(min(w * .778, w - 4 - enemySize * .87));
     const reach = heroSize * (s.hero === 1 ? .89 : 1.04) + enemySize * .32;
     const advance = max(0, min(w * .342, R - L - reach));
@@ -10760,7 +11736,7 @@ const StarShow = (() => {
     StarUI.shade(g, right, feet, enemySize * 1.14);
     dashWake(g, left, feet, heroSize, hero.dash, themes[s.hero]);
     g.globalAlpha = beast.alpha;
-    StarRivals.draw(g, foe, right, feet, enemySize, clock, beast.pose, beast.phase);
+    StarRivals.draw(g, StarHunt.id(s,day), right, feet, enemySize, clock, beast.pose, beast.phase);
     g.globalAlpha = hero.alpha;
     StarHeroes.draw(g, s.hero, left, feet - round(hero.leap), heroSize, clock, hero.pose, hero.phase);
     g.globalAlpha = 1;
@@ -10813,8 +11789,9 @@ const StarRingProof=(()=>{
     return s?.phase==='result'&&[2,4,7].includes(s.day)&&Array.isArray(s.past)&&
       s.past.at(-1)?.day===s.day&&s.past.at(-1)?.win===true;
   }
-  const token=(tag,n)=>index(n,64)?tag+alphabet[n]:null;
-  const size=tag=>moves.includes(tag)?3:'tns'.includes(tag)?1:2;
+  // 9×9 匣加三个候选位共 84 个地址。低地址沿用旧指令，跨越 63 时才写扩展前缀。
+  const token=(tag,n)=>index(n,64)?tag+alphabet[n]:index(n,84)?'y'+tag+alphabet[n-64]:null;
+  const size=tag=>tag==='z'?4:tag==='y'||moves.includes(tag)?3:'tns'.includes(tag)?1:2;
   // 每个位置一格。移动的首字同时表示相对旋转次数和是否强制交换。
   const encode={
     flip:(a,i)=>token('f',i),
@@ -10825,8 +11802,11 @@ const StarRingProof=(()=>{
     temper:(a,i,k)=>index(k,4)?token(tools[k],i):null,
     tune:(a,k,d)=>token('d',k*2+Number(d===1)),
     align:(a,k)=>token('a',k),
-    move:(a,i,j,swap=false,spin=0)=>index(i,64)&&index(j,64)&&index(spin,4)?
-      moves[(swap?4:0)+spin]+alphabet[i]+alphabet[j]:null,
+    move:(a,i,j,swap=false,spin=0)=>{
+      if(!index(i,84)||!index(j,84)||!index(spin,4))return null;
+      const kind=(swap?4:0)+spin,flags=(i>=64?8:0)+(j>=64?16:0);
+      return (flags?'z'+alphabet[flags+kind]:moves[kind])+alphabet[i%64]+alphabet[j%64];
+    },
     settle:()=>'s',
     next:()=>'n',
     bless:(a,k)=>token('g',Object.keys(a.gifts).indexOf(k))
@@ -10902,7 +11882,7 @@ const StarRingProof=(()=>{
     return out+check(out);
   }
   function advance(s,op,a,duel){
-    const tag=op[0],n=alphabet.indexOf(op[1]);
+    let tag=op[0],n=alphabet.indexOf(op[1]);
     if(s.phase==='scout'){
       if(tag==='f'&&n<9)return a.flip(s,n);
       if(tag==='l'&&index(n,a.paths.length))return a.uncover(s,n);
@@ -10915,12 +11895,21 @@ const StarRingProof=(()=>{
       return tag==='g'&&key!==undefined&&a.bless(s,key);
     }
     if(s.phase!=='pack')return null;
+    if(tag==='z'){
+      if(!a.hunt.active(s)||n<8||n>31)return null;
+      const i=alphabet.indexOf(op[2])+((n&8)?64:0),j=alphabet.indexOf(op[3])+((n&16)?64:0);
+      return a.move(s,i,j,!!(n&4),n&3);
+    }
+    if(tag==='y'){
+      if(!a.hunt.active(s)||!('rx'+tools).includes(op[1]))return null;
+      tag=op[1];n=64+alphabet.indexOf(op[2]);
+    }
     if(op==='s')return s.past.length<9&&a.settle(s,duel.run(s,false));
     if(tag==='r')return a.rotate(s,n);
     if(tag==='x')return a.discard(s,n);
     if(tag==='a'||tag==='d'){
       const k=tag==='a'?n:n>>1;
-      if(k>=16||k>=a.lines(s).length)return null;
+      if(k>=a.lines(s).length)return null;
       return tag==='a'?a.align(s,k):a.tune(s,k,n%2?1:-1);
     }
     if(tools.includes(tag))return a.temper(s,n,tools.indexOf(tag));
@@ -10934,7 +11923,7 @@ const StarRingProof=(()=>{
     const data=code.slice(0,-checkSize);
     if(!data.endsWith('s')||check(data)!==code.slice(-checkSize))return null;
     const mode=read(data[1]),seed=read(data.slice(2,headerSize));
-    if(mode>5||seed>0xffffffff)return null;
+    if(mode>5||seed>game.seedLimit)return null;
     let s=game.create(seed,mode%3,mode>=3),canUndo=false;
     s={...s,trail:header(s)};
     const history=[];
@@ -11614,7 +12603,7 @@ const StarRingStage = (() => {
     const t=reduce?0:ms/1000, end=run?ms-run.ms:-1;
     const finished=run&&end>=(reduce?0:137);
     const sides=[left,right],scene=run?prepare(run,left,right):null;
-    const feet=round(h*.85),z=round(min(w*.26,h*(run?.591:.645)));
+    const feet=round(h*.85),z=round(min(w*.276,h*(run?.591:.645)));
     if(scene&&!reduce)aim(scene,w,z);
     const actors=positions(scene,ms,w,z,reduce);
     const flagH=round(min(h*.56,w*.158)),flagW=round(flagH*28/55);
@@ -11673,14 +12662,14 @@ const StarSuggest=(()=>{
       if(!q||q===s||A.repeated(q))return null;
       const after=A.inspect(q);
       if(first){
-        const row=after.lines[A.firstLine[s.hero]];
+        const row=after.lines[A.openingLine(s)];
         if(!row.hit||row.count!==3||!row.ids.includes(j))return null;
       }
       if(before.lines.some(l=>l.hit&&!after.lines[l.k].hit)||after.cross<before.cross||
         after.special<before.special||star&&!A.star(q,after))return null;
       return {i,j,spin,k,reason};
     }
-    const middle=n+1,drop=A.firstDrop[s.hero];
+    const middle=n+1,drop=A.landing(s);
     if(s.day===1&&src.includes(middle)&&slots[middle].id===A.heroes[s.hero].first&&!slots[drop]){
       for(let r=0;r<4;r++){
         const tip=safe(middle,drop,r,-1,'三件凑齐首条亮线',true);
@@ -11796,7 +12785,7 @@ const StarSuggest=(()=>{
             Number(!!spin)*6-Number(!!shift.spin)*6-distance*.2;
           if(value<=score)continue;
           score=value;best={i,j,k:-1,spin,shift:{i:from,j:shift.j,spin:shift.spin},
-            reason:'腾位装入'+A.defs[p.id].name,next};
+            reason:'腾位装入'+A.gearName(p),next};
         }
       }
     }
@@ -11833,12 +12822,13 @@ const StarVault=(()=>{
     function valid(s){
       try{
         if(!s||s.v!==2||!Number.isInteger(s.hero)||s.hero<0||s.hero>2||
-          !Number.isInteger(s.day)||s.day<1||s.day>7||!Number.isInteger(s.seed)||s.seed<0||
+          !Number.isInteger(s.day)||s.day<1||s.day>7||!Number.isInteger(s.seed)||s.seed<0||s.seed>A.seedLimit||
           typeof s.hard!=='boolean'||!['scout','reveal','pack','result','gift','end'].includes(s.phase))return false;
         if(!Array.isArray(s.past)||s.past.length>9||!Array.isArray(s.gifts)||s.gifts.some(g=>!Object.hasOwn(A.gifts,g)))return false;
         if(!Array.isArray(s.open)||s.open.length>4||!s.open.every(n=>Number.isInteger(n)&&n>=0&&n<=8))return false;
         const gear=p=>p&&Object.hasOwn(A.defs,p.id)&&[1,2,3].includes(p.lv)&&
-          [0,1,2,3].includes(p.rot)&&[-1,0,1,2,3].includes(p.rune)&&A.digits.includes(p.n);
+          [0,1,2,3].includes(p.rot)&&[-1,0,1,2,3].includes(p.rune)&&A.digits.includes(p.n)&&
+          (p.relic===undefined||A.hunt.active(s)&&!!A.hunt.find(p));
         if(!Array.isArray(s.slots)||s.slots.length!==A.capacity(s)+3||s.slots.some(p=>p!==null&&!gear(p)))return false;
         if(!Array.isArray(s.cards)||s.cards.length!==9||!s.cards.every(gear))return false;
         if(!Array.isArray(s.goals)||s.goals.length!==A.lines(s).length||s.goals.some(n=>!Number.isInteger(n)||n<3||n>40))return false;
@@ -11855,6 +12845,7 @@ const StarVault=(()=>{
     const data={
       prefs:{hero:[0,1,2].includes(prefs.hero)?prefs.hero:0,hard:!!prefs.hard,speed:[1,2,3].includes(prefs.speed)?prefs.speed:1,
         auto:prefs.auto!==false,mute:!!prefs.mute,briefed:prefs.briefed===true},
+      collection:[...new Set(arr(source.collection).filter(n=>Number.isInteger(n)&&A.hunt.relics[n]))],
       s:game,history:game?arr(source.history).slice(-32).filter(v=>valid({...game,...v})).map(slots):[],
       rows:arr(source.rows).filter(r=>r&&Number.isInteger(r.score)&&Number.isInteger(r.wins)&&[0,1,2].includes(r.hero)).slice(0,40),
       duels:arr(source.duels).filter(r=>r&&codeOK(r.code)&&A.arenaNights.includes(r.day)&&[0,1,2].includes(r.hero)).slice(0,42),
@@ -13209,7 +14200,7 @@ const StarBagArt=(()=>{
   }
   const frames=new Map();
   function frame(hero,b,u,mini,lit){
-    const key=[hero,u,mini,lit].join('/');
+    const key=[hero,b.w,b.h,u,mini,lit].join('/');
     if(frames.has(key))return frames.get(key);
     const w=b.w*u,h=b.h*u,p=cloth[hero],g=surface(w+6,h+6);
     g.translate(3,3);g.save();g.beginPath();
@@ -13415,12 +14406,62 @@ const StarBagArt=(()=>{
   }
   // 原画和碰撞掩码都从零度方向开始，整个像素层绕同一点每次转 90 度。
   const platesArt=new Map();
+  // 五件传承沿用对应器形的真实轮廓。把星兽的颜色、徽记镶在器物本身，锻造仍使用每一阶的原稿。
+  const marks=[
+    [65,99,62,127,42,62,20], [65,62,119,85,62,8,20], [34,99,65,62,127,42,85],
+    [65,107,62,28,62,107,65], [4,46,69,127,17,43,32], [5,42,21,107,62,28,8], [8,42,107,62,8,28,8],
+    [34,34,34,62,127,85,62], [8,62,85,107,127,34,65], [73,42,28,127,28,42,73],
+    [62,65,93,34,28,8,28], [62,34,127,85,127,42,62], [65,99,93,34,85,42,8], [3,6,120,78,127,60,0],
+    [8,42,93,99,93,42,8], [65,99,85,62,107,62,8], [28,62,107,127,42,93,85],
+    [8,28,62,127,85,62,20], [15,17,66,85,62,107,65], [42,127,93,107,62,20,8],
+    [28,56,49,113,127,62,28], [12,24,60,127,14,12,24], [65,85,119,42,28,8,20],
+    [8,42,62,85,62,42,8], [65,99,127,85,62,93,42], [42,62,65,93,107,62,20],
+    [0,65,107,127,42,8,0], [8,62,107,93,107,62,8]
+  ];
+  const coords={vial:[24,22],herb:[8,8],claw:[9,10],shield:[16,16],bell:[8,18],book:[16,24],
+    blade:[13,8],armor:[24,10],wand:[8,10],mushroom:[25,10],mirror:[16,14],crossbow:[24,24],
+    axe:[22,13],orb:[24,16],snake:[24,24],cauldron:[24,23],cannon:[36,10],
+    lantern:[24,19],crown:[40,9],skull:[32,22]};
+  function forge(ctx,p,r){
+    const b=A.hunt.beasts[r.boss],w=ctx.canvas.width,h=ctx.canvas.height;
+    const img=ctx.getImageData(0,0,w,h),px=img.data;
+    const shade=k=>[1,3,5].map(j=>parseInt(k.slice(j,j+2),16));
+    const ramp=['#141329',b.low,b.main,b.light,'#fffdeb'].map(shade),gold=shade('#ffcb60');
+    const mix=(a,b,v)=>a+(b-a)*v;
+    for(let i=0;i<px.length;i+=4){
+      if(!px[i+3])continue;
+      const y=(px[i]*.28+px[i+1]*.56+px[i+2]*.16);
+      if(y<35||y>249)continue;
+      const phase=Math.max(.16,Math.min(3.97,(y-18)/59)),k=floor(phase);
+      const metal=px[i]>px[i+1]*1.04&&px[i+1]>px[i+2]*1.25&&y>110;
+      for(let j=0;j<3;j++){
+        const hue=mix(ramp[k][j],ramp[k+1][j],phase-k);
+        px[i+j]=mix(px[i+j],metal?mix(hue,gold,.66):hue,metal?.47:.83);
+      }
+    }
+    ctx.putImageData(img,0,0);
+    const [x,y]=coords[p.id];
+    // 小型锁边与星兽纹章在旋转前绘制，不会伸进背包空格或覆盖角标。
+    const glyph=marks[r.boss],rim=p.lv===3?'#ffca46':p.lv===2?'#d2f9ff':'#f6b350';
+    if(p.id==='herb'){
+      jewel(ctx,10,8,3,rim,b.main,b.light);return;
+    }
+    disk(ctx,ink,x,y,6);disk(ctx,rim,x,y,5);disk(ctx,b.low,x,y,4);
+    box(ctx,'#221733',x-3,y-3,7,7);
+    for(let j=0;j<7;j++)for(let i=0;i<7;i++)if(glyph[j]&(64>>i)){
+      box(ctx,j<3?b.light:b.main,x+i-3,y+j-3);
+    }
+    box(ctx,'#fff8c9',x-3,y-4,2);box(ctx,'#fff8c9',x-4,y-3);
+    if(p.lv>=2)box(ctx,ivory,x,y-5);
+    if(p.lv===3){box(ctx,ivory,x-5,y);box(ctx,ivory,x+5,y)}
+  }
   function relief(g,p,t,u,o){
     if(typeof StarWeapons==='undefined'||typeof StarCurios==='undefined')return false;
-    const key=p.id+'_'+p.lv,base=A.shapes[p.id][0];
+    const r=A.hunt.find(p),key=p.id+'_'+p.lv+(r?'~'+r.key:''),base=A.shapes[p.id][0];
     if(!platesArt.has(key)){
       const ctx=surface(16*base.w,16*base.h);
       if(!StarWeapons.draw(ctx,p.id,p.lv)&&!StarCurios.draw(ctx,p.id,p.lv))return false;
+      if(r)forge(ctx,p,r);
       platesArt.set(key,ctx.canvas);
     }
     const rot=((p.rot||0)+(o.spin||0))%4;
@@ -14153,7 +15194,7 @@ const StarPackFx=(()=>{
       if(solo){
         if(e.chill!=null){
           const t=get(e.chill);
-          if(t){t.due+=1200;t.ice=max(ms,t.ice)+1200;append(t,time)}
+          if(t){const msFrozen=e.chillMs||1200;t.due+=msFrozen;t.ice=max(ms,t.ice)+msFrozen;append(t,time)}
         }
       }else{
         const chill=e.id==='crown'&&e.targetSide===side?
@@ -14432,7 +15473,7 @@ const StarUI=(()=>{
   const numeral='〇一二三四五六七八九',days=d=>'第'+numeral[d]+'夜';
   const gold=x=>'<b class="gold">'+x+'</b>';
   const seconds=t=>(t/1000).toFixed(1).replace(/\.0$/,'')+'秒';
-  const name=p=>GearArt.title(p.id,p.lv)||A.defs[p.id].name;
+  const name=p=>A.hunt.find(p)?.name||GearArt.title(p.id,p.lv)||A.defs[p.id].name;
   const tier=lv=>['','铜','银','金'][lv];
   const btn=(key,content,cls='',rest='')=>`<button class="action ${cls}" data-act="${key}" ${rest}>${content}</button>`;
   const tool=(key,title,symbol,rest='')=>`<button class="tool" aria-label="${title}" title="${title}" data-act="${key}" ${rest}>${icon(symbol,22)}</button>`;
@@ -14454,11 +15495,11 @@ const StarUI=(()=>{
     const details=`<button class="heroName" data-act="pick.${hero}" aria-label="${h.name}，查看${h.bag}"><canvas class="crest" data-crest="${hero}" aria-hidden="true"></canvas><span>${h.name}</span>${icon('circle-question',17)}</button>`;
     const lineUp=active?details:side(line[0])+details+side(line[2]);
     const marks=active?(s.hard?'星蚀':'常夜')+' · '+days(s.day):A.heroes.map((_,i)=>`<i class="${i===hero?'lit':''}"></i>`).join('');
-    const mode=active?flat('fresh','新一局','repeat'):`<button data-act="difficulty" aria-label="切换难度，当前${p.hard?'星蚀 · 强敌':'常夜 · 普通'}" class="flat${p.hard?' hard':''}" aria-pressed="${p.hard}">${icon('repeat',20)}${p.hard?'星蚀':'常夜'}</button>`;
+    const mode=active?flat('fresh',A.hunt.active(s)?'新一局':'新局 9×9','repeat'):`<button data-act="difficulty" aria-label="切换难度，当前${p.hard?'星蚀 · 强敌':'常夜 · 普通'}" class="flat${p.hard?' hard':''}" aria-pressed="${p.hard}">${icon('repeat',20)}${p.hard?'星蚀':'常夜'}</button>`;
     const alerts=(pending?'，有好友邀战':'')+(count?'，有'+count+'份新战报':'');
     const records=`<button class="flat" data-act="records" aria-label="星擂${alerts}">${icon('trophy',22)}星擂${alerts?'<b class="unread" aria-hidden="true">'+(count||'')+'</b>':''}</button>`;
     $('dock').innerHTML=`<div class="heroLine"><div class="roster" aria-live="polite">${lineUp}</div><div class="marks">${marks}</div></div>
-      ${btn(active?'resume':'new',icon('play',26)+(active?'继续冒险':'开启星匣'),'primary playNow')}
+      ${btn(active?'resume':'new',icon('play',26)+(active?'继续冒险':A.hunt.carry(s)>=0?'开启终夜星匣':'开启星匣'),'primary playNow')}
       <div class="quick">${mode}${fresh&&s&&s.phase!=='end'?flat('cancelFresh','返回存档','undo'):records}${flat('more','更多','menu')}</div>`;
     return hero;
   }
@@ -14653,7 +15694,7 @@ const StarPanel=(()=>{
   const number=n=>`<span class="number ${tones(n)}">${n}</span>`;
   const cellName=i=>['左上角','上排中格','右上角','中排左格','中心格','中排右格','左下角','下排中格','右下角'][i];
 
-  const title=p=>`${p.n} 点，${U.tier(p.lv)}阶${name(p)}，${A.piece(p).cells.length} 格`;
+  const title=p=>`${A.hunt.find(p)?A.hunt.beasts[A.hunt.find(p).boss].name+'专属，':''}${p.n} 点，${U.tier(p.lv)}阶${name(p)}，${A.piece(p).cells.length} 格`;
   const digits=nums=>nums.map(n=>n?`<b class="digit ${tones(n)}">${n}</b>`:'<b class="digit blank">?</b>').join('<i> + </i>');
   function chrome(s,p,b,live){
     const o=B.enemy(s),h=A.heroes[s.hero],day=s.day;
@@ -14669,10 +15710,11 @@ const StarPanel=(()=>{
       $('m0').style.width=(100*r.hp/b.max)+'%';$('m1').style.width=(100*r.left/o.hp)+'%';
       $('clock').textContent=(r.ms/1000).toFixed(1);
     }
+    $('game').toggleAttribute('data-nine',A.hunt.active(s));
     $('game').classList.toggle('fighting',!!live);
   }
   function gear(p,mark,extra=''){
-    return `${number(p.n)}<canvas class="part card-piece" data-token="${p.id}" data-rank="${p.lv}" aria-hidden="true"></canvas><span class="iname">${name(p)}</span>
+    return `${number(p.n)}<canvas class="part card-piece" data-token="${p.id}" data-rank="${p.lv}"${A.hunt.find(p)?' data-relic="'+p.relic+'"':''} aria-hidden="true"></canvas><span class="iname">${name(p)}</span>
       ${p.rune>=0?'<i class="rune">'+A.tools[p.rune].op+'</i>':''}
       ${p.lv>1?'<em class="grade">'+U.tier(p.lv)+'</em>':''}
       ${mark?.hit>=2?'<i class="echo">追</i>':''}${extra}`;
@@ -14681,10 +15723,12 @@ const StarPanel=(()=>{
     const reveal=s.phase==='reveal',ready=s.open.length===4,k=reveal?s.line:w.line;
     const path=A.paths[k]||[],cards=s.cards,offer=reveal?A.offers(s):[];
     const remain=4-s.open.length,choosing=ready&&!reveal;
+    const source=A.hunt.source(s),beast=A.hunt.beasts[source];
+    const invitation=beast?'<button class="poolTag" data-act="hunt.'+source+'" aria-label="查看'+beast.name+'的五件专属"><canvas data-beast="'+source+'"></canvas>'+beast.name+' · 5 专属</button>':'';
     const visible=i=>reveal||s.open.includes(i);
     $('game').dataset.mode=reveal?'show':ready?'pick':'flip';
     const focus=reveal?'星匣开出':ready?'选一条线':remain===3?'再翻 3 格':'再翻 '+remain+' 格';
-    $('caption').innerHTML=`<span class="label">${pic(reveal?'purse':'star')}${focus}</span>${s.day>=3&&k>=0?Q.badge(s,null,k):''}<button class="flat" data-act="awards">点数奖励 ${icon('circle-question',17)}</button>`;
+    $('caption').innerHTML=`<span class="label">${pic(reveal?'purse':'star')}${focus}</span>${invitation||s.day>=3&&k>=0&&Q.badge(s,null,k)||''}<button class="flat" data-act="awards" aria-label="点数奖励">${beast?'':'点数奖励 '}${icon('circle-question',17)}</button>`;
     let html='';
     for(let j=0;j<A.paths.length;j++){
       const tag=k===j?' focus':'';
@@ -14695,7 +15739,7 @@ const StarPanel=(()=>{
     html+=cards.map((p,i)=>{
       const slot=path.indexOf(i),on=slot>=0,face=visible(i),item=on&&reveal?offer[slot]:p;
       const label=ij(i)+(face?'，'+title(item):'，暗格');
-      const cls=[face?'front':'back',on?'chosen':'',!on&&reveal?'dimmed':'',w.anchor===i?'anchor':'',w.flipped===i?'flipping':'',reveal&&on?'rank'+item.lv:''].join(' ');
+      const cls=[face?'front':'back',face&&A.hunt.find(item)?'rare':'',on?'chosen':'',!on&&reveal?'dimmed':'',w.anchor===i?'anchor':'',w.flipped===i?'flipping':'',reveal&&on?'rank'+item.lv:''].join(' ');
       return `<button class="tile ${cls}" style="${at(i)}" data-act="flip.${i}" data-star="${i}" aria-label="${label}" aria-pressed="${on}">
         ${face?gear(item):'<canvas class="card-back" width="100" height="100"></canvas>'}
         ${!face&&on?'<span class="unknown">?</span>':''}</button>`;
@@ -14704,7 +15748,7 @@ const StarPanel=(()=>{
     const preview=path.map(i=>visible(i)?cards[i].n:null);
     let note='',description='',shelf='';
     if(!ready){
-      note=gold('1 到 9')+' 各一张 · 点按或划过翻牌';
+      note=beast?gold('5 件专属')+' ＋ 4 件普通 · 选线拿 3 件':gold('1 到 9')+' 各一张 · 点按或划过翻牌';
       shelf=`<div class="lucky" aria-label="已翻开的点数"><div>${s.open.map(i=>number(cards[i].n)).join('')}${Array.from({length:remain},()=>'<b class="seal">?</b>').join('')}</div></div>`;
     }else if(k<0){
       note=w.anchor>=0?'点同一直线上的另一格':s.day===1?'划一条线 · '+gold('中排或斜线')+'有职业装备':'横、竖或斜划一条线，取三件';
@@ -14719,12 +15763,16 @@ const StarPanel=(()=>{
       }
       shelf=`<div class="forecast">${path.map((idx,i)=>{
         const p=reveal?offer[i]:cards[idx];
-        return visible(idx)?`<div class="forecast-item rank${p.lv}"><canvas class="sample" data-offer="${idx}" aria-hidden="true"></canvas><span>${name(p)} · ${A.piece(p).cells.length} 格</span></div>`:'<div class="forecast-item hidden-loot"><b>?</b><span>未揭晓</span></div>';
+        return visible(idx)?`<button data-act="${A.hunt.find(p)?'treasure.'+p.relic:'look.'+p.id}" aria-label="查看${title(p)}" class="forecast-item rank${p.lv} ${A.hunt.find(p)?'rare':''}"><canvas class="sample" data-offer="${idx}" aria-hidden="true"></canvas><span>${name(p)} · ${A.piece(p).cells.length} 格</span></button>`:'<div class="forecast-item hidden-loot"><b>?</b><span>未揭晓</span></div>';
       }).join('')}</div>`;
+    }
+    if(reveal&&beast){
+      const n=offer.filter(A.hunt.find).length;
+      description=A.award(s.reward).text+' · '+(n?'取到 '+n+' 件专属':'本线均为普通装备');
     }
     $('message').innerHTML=`<div class="info"><strong>${note}</strong><small>${description}</small></div>`;
     $('shelf').innerHTML=shelf;
-    const main=!ready?btn('random','翻一格','primary'):reveal?btn('take','去拼背包'+icon('arrow-right'),'primary'):k>=0?btn('confirm','取这一线'+icon('arrow-right'),'primary'):btn('suggest','帮我选线','aqua');
+    const main=!ready?btn('random','翻一格','primary'):reveal?btn('take',(beast?'拿走这三件':'去拼背包')+icon('arrow-right'),'primary'):k>=0?btn('confirm','取这一线'+icon('arrow-right'),'primary'):btn('suggest','帮我选线','aqua');
     $('actions').innerHTML=btn('peek',icon('backpack')+'看背包')+main;
     return {path};
   }
@@ -14773,6 +15821,10 @@ const StarPack=(()=>{
   };
   function decor(s){
     document.querySelectorAll('canvas[data-crest]').forEach(c=>paint(c,(g,w,h)=>StarCrests.draw(g,+c.dataset.crest,(w-Math.min(w,h))/2,0,Math.min(w,h))));
+    document.querySelectorAll('canvas[data-beast]').forEach(c=>paint(c,(g,w,h)=>{
+      const id=Number(c.dataset.beast);
+      StarRivals.draw(g,id,w*.51,h*.92,Math.min(h*.82,w*.56),.2);
+    }));
     document.querySelectorAll('canvas[data-offer]').forEach(c=>{
       if(!s)return;
       const k=+c.dataset.offer,l=A.paths[s.line]?.indexOf(k)??-1;
@@ -14783,6 +15835,7 @@ const StarPack=(()=>{
       let p;
       if(c.dataset.token.match(/^[0-9]+$/))p=s?.slots[+c.dataset.token];
       else p={id:c.dataset.token,n:A.defs[c.dataset.token].n,rune:-1,lv:+c.dataset.rank||1,rot:0};
+      if(p&&c.hasAttribute('data-relic'))p={...p,relic:+c.dataset.relic};
       if(p)paint(c,(g,w,h)=>StarBagArt.token(g,p,1,1,w-2,h-2,{spin:+c.dataset.spin||0,hideNumber:!c.hasAttribute('data-number')}));
     });
   }
@@ -14838,7 +15891,7 @@ const StarPack=(()=>{
   }
   function layout(s,live=false){
     const b=A.bag(s),q=$('board'),w=q.clientWidth,h=q.clientHeight;
-    const rail=live?0:Math.max(24,Math.min(31,Math.floor(Math.min(w/b.w,h/b.h)*.7)));
+    const rail=live?0:Math.max(24,Math.min(b.w===9?27:31,Math.floor(Math.min(w/b.w,h/b.h)*.7)));
     const right=rail,top=rail,pad=live?0:rail+4;
     const u=Math.min((w-pad-8)/b.w,(h-pad-8)/b.h);
     const x=(w-u*b.w-pad)/2,y=(h-u*b.h+pad)/2;
@@ -14909,7 +15962,7 @@ const StarPack=(()=>{
   }
   function field(s,m,w,count,live=false){
     const b=A.bag(s),h=A.heroes[s.hero],n=b.area,rec=w.idea,sel=w.sel,p=s.slots[sel],o=B.enemy(s);
-    const score=rec?A.inspect(rec.next):m;
+    const score=rec?A.inspect(rec.next):m,prize=A.hunt.find(p);
     $('game').dataset.mode=live?'battle':'pack';
     if(live){
       $('caption').innerHTML='';$('message').innerHTML='';$('shelf').innerHTML='';
@@ -14930,19 +15983,23 @@ const StarPack=(()=>{
       const effect=node?.mark.special?gold(boosts[s.hero].gain):preview.cells.length+' 格';
       main=`${gold(p.n)}　${name(p)} · ${effect}`;
       sub=w.note||(node?sig.stats(node):bonusTip(s.hero,p))+' ›';
+      if(prize&&!w.note){
+        main=gold(p.n)+'　'+name(p)+' · '+preview.cells.length+' 格';
+        sub=(node?(node.prize?.on?'已生效　':'未激活　'):'')+prize.tag+' ›';
+      }
       key='item.'+sel;
     }else if(w.note){main=w.note;sub=w.sub||''}
-    else if(guide){main='把 '+gold(name(s.slots[n+1]))+' 放进'+A.lines(s)[A.firstLine[s.hero]].name+'的亮框'}
+    else if(guide){main='把 '+gold(name(s.slots[n+1]))+' 放进'+A.lines(s)[A.openingLine(s)].name+'的亮框'}
     else if(A.repeated(s)){main='移动或强化装备后可重战'}
     else if(s.day>=3&&A.star(s,m)){main='已摘星 · 击败'+o.name+'多得 200 分';key='track'}
     else if(s.day>=3){main='追星 · 用新装备点亮'+A.lines(s)[A.track(s)].name+' ›';key='track'}
     else main=m.hit?'横竖交叉点亮，装备会追击':'同行或同列相加，凑到金色目标';
     const spun=p&&sel<n&&w.spin&&!rec;
     const turn=spun?'<canvas class="turnPreview" data-token="'+sel+'" data-spin="'+w.spin+'"></canvas>':'';
-    $('message').innerHTML=`<button class="info pressInfo ${spun?'turning':''} ${p&&!w.note&&!rec?'readout':''}" id="note" ${key?'data-act="'+key+'"':'disabled'}>${turn}<strong>${main}</strong><small>${sub}</small></button>`;
+    $('message').innerHTML=`<button class="info pressInfo ${spun?'turning':''} ${p&&!w.note&&!rec?(prize?'relicRead':'readout'):''}" id="note" ${key?'data-act="'+key+'"':'disabled'}>${turn}<strong>${main}</strong><small>${sub}</small></button>`;
     const hand=[n,n+1,n+2].map((i,j)=>{
       const a=s.slots[i];
-      return `<button class="offer ${i===rec?.i?'lifted':''} ${i===sel?'chosen':''} ${guide&&j===1?'tip':''} rank${a?.lv||0}" data-act="hand.${i}" data-hand="${i}" aria-label="候选第 ${j+1} 件，${a?P.title(a):'空位'}" aria-pressed="${i===sel}" ${rec?'disabled':''}>${a?`<canvas data-token="${i}" data-spin="${i===sel?w.spin:0}"></canvas>${P.number(a.n)}${a.lv>1?'<em>'+tier(a.lv)+'</em>':''}`:'<i aria-hidden="true">+</i>'}</button>`;
+      return `<button class="offer ${A.hunt.find(a)?'rare':''} ${i===rec?.i?'lifted':''} ${i===sel?'chosen':''} ${guide&&j===1?'tip':''} rank${a?.lv||0}" data-act="hand.${i}" data-hand="${i}" aria-label="候选第 ${j+1} 件，${a?P.title(a):'空位'}" aria-pressed="${i===sel}" ${rec?'disabled':''}>${a?`<canvas data-token="${i}" data-spin="${i===sel?w.spin:0}"></canvas>${P.number(a.n)}${a.lv>1?'<em>'+tier(a.lv)+'</em>':''}`:'<i aria-hidden="true">+</i>'}</button>`;
     }).join('');
     const disabled=c=>c?'disabled':'';
     const rotate=btn('rotate',icon('repeat',16)+'旋转','',disabled(!p||!!rec||w.tools));
@@ -15014,10 +16071,13 @@ const StarPack=(()=>{
       if(el.firstElementChild.textContent!==String(l.sum))el.firstElementChild.textContent=l.sum;
     }
     const rest=i===j&&!spin;
-    const note=!drop||rest?bonusTip(s.hero,s.slots[i]):merged?'松手合成 · '+name(out.slots[j]):
+    const node=out&&!hand?after.nodes.find(q=>q.i===j):null;
+    const note=!drop||rest?(A.hunt.find(s.slots[i])?.tag||bonusTip(s.hero,s.slots[i])):merged?'松手合成 · '+name(out.slots[j]):
       out&&s.slots[j]&&i!==j?'松手换位':out&&hand?'放回候选栏':
-      out?StarSignals.stats(after.nodes.find(q=>q.i===j)):spaceHint(s,m,drag);
+      node?.prize?(node.prize.on?'<b class="mint">已生效</b> ':'未激活 ')+node.prize.r.tag:
+      out?StarSignals.stats(node):spaceHint(s,m,drag);
     const info=$('note'),summary=info.querySelector('small');
+    info.classList.toggle('relicRead',!!A.hunt.find(s.slots[i]));
     const covered=out&&!hand&&after.parts[j]?.some(z=>b.special[z]);
     const bonus=boosts[s.hero],active=covered&&after.marks[j].special;
     const title=covered?name(out.slots[j])+' · '+(active?bonus.gain:bonus.need):drag.title;
@@ -15058,7 +16118,7 @@ const StarPack=(()=>{
     if(geo.previewAt!==w.over){
       geo.previewAt=w.over;
       const guide=w.over<0&&s.day===1&&A.paths[s.line]?.[1]===4&&s.slots[index]?.id===A.heroes[s.hero].first&&w.spin===0;
-      geo.anchor=w.over>=0?w.over:guide?A.firstDrop[s.hero]:-1;
+      geo.anchor=w.over>=0?w.over:guide?A.landing(s):-1;
       geo.outcome=geo.anchor>=0?A.move(s,index,geo.anchor,false,w.spin):null;
       geo.guide=guide&&!!geo.outcome;
       if(guide&&!geo.guide)geo.anchor=-1;
@@ -15373,17 +16433,45 @@ const StarLobby=(()=>{
   function stamps(m){
     return row([['占格',m.used],['亮线',m.hit],['追击',m.cross],['特格',m.special]].map(([a,b])=>`<span>${a} <b>${b}</b></span>`).join(''));
   }
-  function showClass(i,d){
-    const h=A.heroes[i],b=A.bags[i],s=A.create(1024,i),t=B.ringTrait(s);
+  function showClass(i,d,classic=false){
+    const h=A.heroes[i],s=A.create(classic?1024:A.hunt.seed(1024),i),b=A.bag(s),t=B.ringTrait(s);
     const content=`<div class="portrait"><canvas data-crest="${i}"></canvas><div><b style="color:${h.color}">${h.bag} · ${b.count} 格</b><small>${h.story}</small><small>${h.trait}。</small></div></div>`;
     return content+`<canvas class="singleBag" data-mini="${d.push(s)-1}"></canvas>`+
       bit('开局 · '+h.start.map(x=>A.defs[x].name).join(' 和 '),'第一夜选中排能拿到'+A.defs[h.first].name+'。',h.first)+
       bit('星擂独有 · '+t.name,i===1?'每种点数给星脉增加等于夜数的伤害。':i===2?'星脉附伤 12 加夜数的 5 倍，刻印每件再加 8 伤，最多 6 件。':t.text+'。','star');
   }
   const ownBadge=(s,d,small='singleBag')=>`<canvas class="${small}" data-mini="${d.push(s)-1}"></canvas>`;
+  const H=A.hunt;
+  const dataRune=p=>H.find(p)?' data-relic="'+p.relic+'"':'';
+  const art=(r,lv=1)=>'<canvas data-token="'+r.id+'" data-rank="'+lv+'" data-relic="'+r.key+'" aria-hidden="true"></canvas>';
+  function trophy(p,node){
+    const r=H.find(p);if(!r)return '';
+    const b=H.beasts[r.boss];
+    return '<button class="beastBadge" data-act="hunt.'+b.id+'"><canvas data-beast="'+b.id+'"></canvas><span><b>'+b.name+' · 专属</b><small>'+r.tag+'</small></span>'+
+      (node?'<em class="'+(node.prize?.on?'mint':'dim')+'">'+(node.prize?.on?'已生效':'未激活')+'</em>':'')+icon('arrow-right',15)+'</button>';
+  }
+  function prizeRow(s){
+    const id=H.id(s),b=H.beasts[id],when=s.day===7?'下局首盘':'下一夜';
+    return '<button class="dropStrip" data-act="hunt.'+id+'" aria-label="'+when+'九宫格将混入'+b.name+'的五件专属，查看详情"><span><b>'+when+' · 九宫格</b><small>混入 5 件专属</small></span>'+
+      '<span class="miniPrizes">'+H.pool(id).map(r=>art(r)).join('')+'</span>'+icon('arrow-right',16)+'</button>';
+  }
+  function fieldGuide(q,id){
+    const day=id%7,foe=B.enemy({day:day+1,seed:H.seed(Math.floor(id/7)<<(2*day))});
+    const list=Array.from({length:4},(_,i)=>day+7*i);
+    const nav='<div class="nightStrip">'+Array.from({length:7},(_,i)=>'<button aria-label="'+days(i+1)+'" aria-pressed="'+(day===i)+'" data-act="hunt.'+(i+7*Math.floor(id/7))+'">'+U.numeral[i+1]+'</button>').join('')+'</div>';
+    const faces='<div class="beastTabs">'+list.map(k=>'<button aria-pressed="'+(k===id)+'" data-act="hunt.'+k+'"><canvas data-beast="'+k+'"></canvas>'+H.beasts[k].name+'</button>').join('')+'</div>';
+    const items=H.pool(id).map(r=>{
+      const d=A.defs[r.id],size=A.shapes[r.id][0].cells.length,taken=q.collection.includes(r.key);
+      return '<button class="heirloom" data-act="treasure.'+r.key+'">'+art(r)+'<span><b>'+r.name+
+        ' <i>'+d.n+' 点 · '+size+' 格</i></b><small>'+r.tag+'</small></span>'+
+        (taken?'<em class="mint" aria-label="已取得">✓</em>':'')+icon('arrow-right',15)+'</button>';
+    }).join('');
+    return nav+faces+'<div class="foeMove"><b>'+foe.move+'</b> '+foe.desc+'</div>'+
+      '<div class="prizeNote">'+(day===6?'通关后，下一局开场':'击败后，下一夜')+'混入这 5 件，选线取 3 件</div>'+items;
+  }
   function item(id,lv,p=null,live=false){
     const q=p||{id,lv,n:A.defs[id].n,rot:0},e=A.defs[id],shape=A.piece(q);
-    return `<div class="examine"><canvas data-token="${id}" data-rank="${lv}" data-spin="${q.rot||0}"></canvas><div><b class="gold">${name(q)} · ${tier(lv)}阶</b>
+    return `<div class="examine"><canvas data-token="${id}" data-rank="${lv}"${dataRune(q)} data-spin="${q.rot||0}"></canvas><div><b class="gold">${name(q)} · ${tier(lv)}阶</b>
       <p>${q.n} 点 · ${shape.cells.length} 格${live?'':' · '+U.seconds(e.ms)}</p><small>${e.tag}</small></div></div>`;
   }
   function lineText(l){
@@ -15391,7 +16479,7 @@ const StarLobby=(()=>{
   }
   function lineup(s,run){
     const recs=(Array.isArray(run.items)?run.items:Object.values(run.stats)).slice().sort((a,b)=>b.damage-a.damage);
-    return `<div class="battlelog"><div><b>出战</b><b>伤害</b><b>护盾</b><b>回复</b><b>追击</b></div>${recs.map(q=>`<div><span>${pic(q.id,'',q.lv)}${name(q)}</span><span>${q.damage}</span><span>${q.shield}</span><span>${q.heal}</span><span>${q.echoes}</span></div>`).join('')}</div>`;
+    return `<div class="battlelog"><div><b>出战</b><b>伤害</b><b>护盾</b><b>回复</b><b>追击</b></div>${recs.map(q=>`<div><span>${H.find(s.slots[q.i])?art(H.find(s.slots[q.i]),q.lv):pic(q.id,'',q.lv)}${name(s.slots[q.i]||q)}</span><span>${q.damage}</span><span>${q.shield}</span><span>${q.heal}</span><span>${q.echoes}</span></div>`).join('')}</div>`;
   }
   function notice(state){
     return ({
@@ -15407,7 +16495,7 @@ const StarLobby=(()=>{
     }).join('');
     const best=[...rows].sort((a,b)=>b.score-a.score).slice(0,6).map(r=>`<div class="bookline"><span>${mode(r)} · ${role(r)}　${r.wins} 胜</span><b class="gold">${r.score} 分</b></div>`).join('');
     return (pending?call('invite','好友邀战',where(pending)):'')+
-      (duels.length?'<p class="sectionTitle">我的战帖</p>'+recent:bit('下一场 · 第二夜','击败霜铃鸮后会保存你的阵容。可以自动匹配同夜玩家，也能发链接给好友。','bell'))+
+      (duels.length?'<p class="sectionTitle">我的战帖</p>'+recent:bit('下一场 · 第二夜','击败第二夜的星兽后会保存你的阵容。可以自动匹配同夜玩家，也能发链接给好友。','bell'))+
       (rows.length?'<p class="sectionTitle">七夜最高分</p>'+best:'');
   }
   function page(kind,arg,ctx){
@@ -15429,7 +16517,8 @@ const StarLobby=(()=>{
       case 'more':{
         title='更多';badge='menu';foot='';
         const link=(key,text,glyph,sub='')=>call(key,icon(glyph,22)+' '+text,sub);
-        body=link('book','装备图鉴','book-open')+
+        body=link('hunt.'+(H.active(s)?H.id(s):0),'星兽图鉴','astrolabe',d.collection.length+' / 140')+
+          link('book','装备图鉴','book-open')+
           link('settings','匹配设置','shield',prefs.briefed?(prefs.auto?'自动匹配':'仅约好友'):'未选择')+
           link('share','分享游戏','share')+link('versions','版本架','backpack');
         const offline=StarOffline.option();
@@ -15439,6 +16528,7 @@ const StarLobby=(()=>{
       case 'menu':
         title='旅途手记';badge='backpack';
         body=bit(where(s)+' · '+h.name,'已击败 '+A.won(s)+' 只星兽　剩余重摆 '+s.retry+' 次',h.first)+
+          (H.active(s)?call('hunt.'+H.id(s),'星兽图鉴',d.collection.length+' / 140'):'')+
           row(btn('help','玩法')+btn('book','图鉴')+btn('records','星擂'))+
           row(btn('settings','匹配设置')+btn('share','分享游戏'))+
           row(StarOffline.option()+btn('versions','版本架'))+
@@ -15447,9 +16537,11 @@ const StarLobby=(()=>{
       case 'help':case 'explain':
         title=kind==='help'?'七夜怎么玩':'横竖与交点';badge='book-open';
         body=bit('一　翻星取宝','再翻三格，选横、竖或斜线带走三件装备。点上方两个角可斜取，也能划线或点同线两格。','star')+
+          (!s||H.active(s)?bit('击败星兽 · 下一盘翻专属','下一盘有这只星兽的 5 件专属和 4 件普通装备，仍然只拿所选一线。终夜专属在下一局的首盘出现。','crown'):'')+
           bit('二　看形状塞进背包','点装备，再点空位。也能拖入、旋转、换位。同名同阶叠在一起会升阶，外观也会变。','blade')+
           bit('三　看边上的两个数','背包只算横竖。上方是当前和，金色是目标。至少两件合计等于目标就亮，同件在同一条线只算一次。','book')+
           bit('四　把强力装备放在交点','亮一线增强 25%，再亮一线多 5%。一件装备同时点亮横竖，就会追加一次 20% 威力的追击。','crossbow')+
+          ((!s||A.hunt.active(s))?bit('第三夜起 · 星脉','每条亮线还会让每轮星脉多打 8 伤、多加 1 盾。','orb'):'')+
           bit('五　奇数打伤害，偶数加盾','同一行或列有至少三件装备，和为奇数时各件出招附伤，偶数时每轮星脉加盾。','shield')+
           bit('六　七夜里有三场星擂','第 2、4、7 夜击败星兽后，用刚才的阵容满血对战。独立计胜负，不扣重摆。没人时可以先走。','bell')+
           call('awards','取宝点数奖励')+call('settings','自动匹配和好友战帖');
@@ -15495,7 +16587,7 @@ const StarLobby=(()=>{
           '<p class="dim">三版各有独立入口和存档。本版进度会保留。</p>';break;
       case 'class':case 'hero':{
         const n=kind==='class'?i:s.hero;
-        title=A.heroes[n].name+' · '+A.heroes[n].tag;badge='backpack';body=showClass(n,minis);
+        title=A.heroes[n].name+' · '+A.heroes[n].tag;badge='backpack';body=showClass(n,minis,!!s&&s.phase!=='end'&&!A.hunt.active(s));
         if(kind==='hero'&&fight){
           const t=fight.maps[0];
           body=StarSignals.explain(fight.status[0],fight.ms)+stamps(t)+
@@ -15518,10 +16610,25 @@ const StarLobby=(()=>{
         title=days(s.day)+' · '+e.name;
         body=(fight?StarSignals.explain(fight.status[1],fight.ms):'')+bit(e.move+' · '+e.atk+' 伤 / '+U.seconds(e.ms),e.desc,h.first)+bit('破招',e.tip,'blade')+
           '<p>生命 '+e.hp+'。战斗持续到 40 秒时，未击败星兽会判败。</p>'+
-          (A.arenaNights.includes(s.day)?'<p class="gold">击败这只星兽后会留下星擂战帖。</p>':'');break;
+          (A.arenaNights.includes(s.day)?'<p class="gold">击败这只星兽后会留下星擂战帖。</p>':'')+
+          (H.active(s)?call('hunt.'+H.id(s),'查看 5 件专属','九宫格'):'');break;
+      case 'hunt':{
+        const k=H.beasts[i]?i:0;
+        title='星兽图鉴 · '+d.collection.length+' / 140';badge='book-open';
+        body=fieldGuide(d,k);
+        foot=btn('close','返回','primary');break;
+      }
+      case 'treasure':{
+        const r=H.relics[i],b=H.beasts[r.boss],base=A.defs[r.id];
+        title=r.name+' · '+b.name;badge='star';
+        body='<div class="prizeTrait">'+r.tag+'</div>'+
+          [1,2,3].map(lv=>item(r.id,lv,{id:r.id,lv,n:base.n,rot:0,rune:-1,relic:i})).join('')+
+          '<p>可和同阶'+base.name+'合成。保留专属效果与落点装备的点数。两件不同专属只换位。</p>';
+        break;
+      }
       case 'book':
-        title='装备图鉴 · 20 件';badge='book-open';
-        body='<p>选一件查看真实占格和三阶造型。每阶形态不同，占格保持一致。</p><div class="album">'+Object.entries(A.defs).map(([id,o])=>
+        title='装备图鉴';badge='book-open';
+        body=call('hunt.'+(H.active(s)?H.id(s):0),'28 种星兽 · 140 件专属',d.collection.length+' 件入手')+'<p>选一件查看真实占格和三阶造型。每阶形态不同，占格保持一致。</p><div class="album">'+Object.entries(A.defs).map(([id,o])=>
           `<button class="specimen" data-act="look.${id}"><canvas data-token="${id}"></canvas><b>${o.name}</b><small>${o.n} 点 · ${A.shapes[id][0].cells.length} 格</small></button>`).join('')+'</div>'+
           '<p class="dim">美术与音乐来自本系列，<a class="gold" href="../005/credits.txt" target="_blank" rel="noopener">查看制作与授权信息</a>。</p>';break;
       case 'look':{
@@ -15537,7 +16644,7 @@ const StarLobby=(()=>{
         title=name(p);badge='backpack';
         const secs=ms=>(Math.ceil(ms/100)/10).toFixed(1)+' 秒';
         const tags=[node.mark.hit?node.mark.hit+' 条亮线':'',node.mark.cross?'交点追击':'',node.mark.special?'职业格':''];
-        body=item(p.id,p.lv,p,true)+`<div class="currentStats">${StarSignals.stats(node)}</div>`+
+        body=item(p.id,p.lv,p,true)+trophy(p,node)+`<div class="currentStats">${StarSignals.stats(node)}</div>`+
           `<div class="signalsDetail"><b>${StarSignals.icon('cooldown')}下次出手　${secs(remaining)}</b>`+
           (ice?`<span>${StarSignals.icon('frost')}冰冻　${secs(ice)}</span>`:'')+
           `<span>已出手 ${casts} 次${echoes?' · 含 '+echoes+' 次追击':''}</span></div>`+
@@ -15546,14 +16653,14 @@ const StarLobby=(()=>{
       }
       case 'item':{
         const p=s.slots[i],node=B.build(s).nodes.find(v=>v.i===i);
-        title='装备详情';body=item(p.id,p.lv,p);
+        title='装备详情';body=item(p.id,p.lv,p)+trophy(p,node);
         if(node){
           body+=row(`<span>每段伤害 ${node.atk}</span><span>加盾 ${node.def}</span><span>回血 ${node.heal}</span>`)+
             '<p>'+[U.seconds(node.ms)+' 出手',node.shots>1?node.shots+' 连射':'',node.tox?'毒 '+node.tox:'',
               node.mark.hit?node.mark.hit+' 条亮线':'',node.mark.cross?'交点追击':'',node.mark.special?'职业格已生效':''].filter(Boolean).join(' · ')+'</p>';
         }
         if(p.rune>=0)body+=bit('已刻印 · '+A.tools[p.rune].name,A.imprint(s,p.rune).tag+'。再次刻印会替换当前效果。',A.tools[p.rune].id);
-        body+=call('look.'+p.id,'查看三阶造型');
+        body+=call(H.find(p)?'treasure.'+p.relic:'look.'+p.id,'查看三阶造型');
         const more=s.slots.filter(Boolean).length>=2;
         foot=btn('discard.'+i,'移除','danger',more?'':'disabled')+btn('close','继续摆放','primary');break;
       }
@@ -15593,6 +16700,7 @@ const StarLobby=(()=>{
         const r=s.past.at(-1),win=r.win,run=ctx.boss||B.run(s),rowData=activeRow;
         title=e.name+(win?' · 击破':' · 未击破');locked=true;badge=win?'victory':'shield';
         body=row(`<span>用时 <b>${U.seconds(r.ms)}</b></span><span>${win?'余血':'敌余'} <b>${win?r.hp:r.left}</b></span><span>追击 <b>${r.cross}</b></span>`);
+        if(win&&H.active(s))body+=prizeRow(s);
         if(win&&A.arenaNights.includes(s.day)){
           const pending=rowData&&db.pending(rowData);
           const message=pending?'好友战帖已经就绪':!rowData?'战帖未完成核验，仍可继续冒险':notice(status||rowData.state);
@@ -15607,7 +16715,7 @@ const StarLobby=(()=>{
         }else if(win)body+=bit(r.star?'追星成功 · 加 200 分':'背包留到下一夜',s.day===6?'选完祝福，挑战最后一只星兽。':'新的一夜可以多调 1 点目标。',r.star?'star':'purse');
         else body+=bit('败因 · '+run.reason,e.tip,'shield')+'<p>剩余 '+s.retry+' 次重摆。'+(s.retry?'重摆会保留当前装备，换个布阵试试。':'重摆次数已经用完。')+'</p>';
         body+=row(btn('bossLog','出招统计')+btn('bossReplay','重看战斗'));
-        const next=win?(s.day===7?'七夜结算':[2,4,6].includes(s.day)?'选择祝福':'下一夜'):s.retry?'重摆再战':'结算';
+        const next=win?(s.day===7?'七夜结算':[2,4,6].includes(s.day)?'选择祝福':H.active(s)?'去翻牌':'下一夜'):s.retry?'重摆再战':'结算';
         foot=home()+btn('advance',next+icon('arrow-right',17),'primary');break;
       }
       case 'bossLog':{
@@ -15620,7 +16728,8 @@ const StarLobby=(()=>{
         title=wins===7?'七夜全胜':'守过 '+wins+' 夜';badge=wins===7?'victory':'trophy';locked=true;
         body=`<div class="finishScore">${score} <small>分</small></div>`+stamps(m)+base(s)+
           '<p>'+h.bag+' · '+mode(s)+' · 摘星 '+stars+' 次</p>'+call('records','我的战帖与战绩')+call('share','发给朋友');
-        foot=home()+btn('fresh','再开一局','primary');break;
+        if(H.carry(s)>=0)body=prizeRow(s)+body;
+        foot=home()+btn('fresh',H.carry(s)>=0?'下局抽专属':'再开一局','primary');break;
       }
       case 'records':
         title='星擂 · 战帖匣';body=records(d);badge='trophy';
@@ -15977,11 +17086,15 @@ const StarOffline=(()=>{
   }
   function start(){
     const seed=crypto.getRandomValues(new Uint32Array(1))[0];
-    s=A.create(seed,prefs.hero,prefs.hard);d.history=[];modeName='game';fresh=false;last=null;boss=null;
+    s=A.create(A.hunt.seed(seed,s),prefs.hero,prefs.hard);d.history=[];modeName='game';fresh=false;last=null;boss=null;
     progress(s);
   }
   function progress(next,retry=false){
     if(!next)return;
+    if(s?.phase==='reveal'&&next.phase==='pack'){
+      const drawn=A.offers(s).map(p=>p.relic).filter(Number.isInteger);
+      d.collection=[...new Set([...d.collection,...drawn])];
+    }
     resetGesture();hide();s=next;w=initial();drag=null;fight=null;glory=null;
     if(!retry)d.history=[];
     if(!['result','gift'].includes(s.phase)){activeRow=null;boss=null}
@@ -16041,9 +17154,12 @@ const StarOffline=(()=>{
     const sum=line?line.values.join('+')+'='+line.sum:'';
     const announce=next.cross>old.cross?'横竖交点 · 追击就绪':lit.length>1?'点亮 '+lit.length+' 条新线':
       line?'点亮'+line.name+' · '+(line.count<=4?sum:line.sum+' 点'):'';
-    const title=merged?'升阶 · '+name(merged):note||announce||(seam?'轮廓吻合 · 还剩 '+(A.bag(q).count-next.used)+' 格':'');
+    const stamped=next.ids.find(i=>q.slots[i]!==s.slots[i]&&A.hunt.find(q.slots[i]));
+    const relic=stamped!==undefined?B.build(q).nodes.find(a=>a.i===stamped)?.prize:null;
+    const title=merged?'升阶 · '+name(merged):note||announce||(relic?relic.r.name:seam?'轮廓吻合 · 还剩 '+(A.bag(q).count-next.used)+' 格':'');
     const effect=line&&(line.even?'偶数成线 · 每轮星脉加盾':line.odd?'奇数成线 · 装备出招附伤':'横竖都亮时，交点装备会追击');
-    const detail=sub||(announce&&title!==announce?announce:seam)||
+    const detail=sub||(relic?(relic.on?'专属已生效 · '+A.hunt.effects[relic.r.gain]:'专属条件 · '+A.hunt.rules[relic.r.rule]):'')||
+      (announce&&title!==announce?announce:seam)||
       (line&&(lit.length>1||next.cross>old.cross||line.count>4)?line.name+'　'+sum:effect||'');
     s=q;w={...initial(),sel,note:title,sub:detail};drag=null;
     if(merged){
@@ -16334,7 +17450,7 @@ const StarOffline=(()=>{
         toast(ok?'已保存离线版':'保存未完成，联网后再试一次',2400);
       });return;
     }
-    const replace=(a==='goal'||a==='tune')&&['tune','goal'].includes(popup?.kind);
+    const replace=(a==='hunt'&&popup?.kind==='hunt')||(a==='goal'||a==='tune')&&['tune','goal'].includes(popup?.kind);
     if(a==='records')skipAuto=true;
     show(a,arg,replace);
   }
