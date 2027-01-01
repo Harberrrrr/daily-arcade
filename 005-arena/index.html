@@ -806,6 +806,8 @@ button.entry .glyph{flex:none;width:19px;height:19px}
 #game .pressInfo small{font-size:clamp(11px,calc(var(--sw)*.034),15px)}
 #dragGear{position:absolute;pointer-events:none;z-index:9;filter:drop-shadow(0 4px 3px #080713bf);opacity:.9}
 #game .compass.tutorial{--tip:var(--art-cell-leaf);opacity:1}
+#game .compass .slope{width:1.05em;height:1.05em;filter:drop-shadow(0 1px 0 #683125);pointer-events:none}
+#game .compass .slope.dir7{transform:scaleX(-1)}
 .pulseStats{display:flex;justify-content:space-evenly;align-items:center;gap:4px;font-size:var(--body)}
 .pulseStats span{display:flex;align-items:center;gap:3px;white-space:nowrap}
 .pulseStats .sprite{width:23px;height:23px}
@@ -4466,10 +4468,12 @@ var qrcodegen;
 // 星匣对决。翻星台只负责取宝。背包的计分、邻接和碰撞共用物品覆盖表。
 const StarAtlas=(()=>{
   const digits=[1,2,3,4,5,6,7,8,9];
-  const paths=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8]];
-  const names=['上排','中排','下排','左列','中列','右列'];
-  const through=digits.map((_,i)=>[Math.floor(i/3),3+i%3]);
-  const arrows=['←','←','←','↓','↓','↓'];
+  // 取宝方向编号也写入战帖。保留原六条的顺序，斜取只扩展九格翻星台。
+  const paths=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const names=['上排','中排','下排','左列','中列','右列','左上斜线','右上斜线'];
+  const through=digits.map((_,i)=>paths.flatMap((p,j)=>p.includes(i)?[j]:[]));
+  const between=(a,b)=>a===b?-1:(through[a]?.find(j=>paths[j].includes(b))??-1);
+  const arrows=['←','←','←','↓','↓','↓','↘','↙'];
   const heroes=[
     {name:'刃卫',color:'#ffa280',tag:'偶数护体',story:'偶数装备增强 20%，每次再加 1 盾。',bag:'赤铜战匣',trait:'偶数压住铆钉，每次多 2 盾',start:['claw','blade'],first:'crossbow',hp:108},
     {name:'星术师',color:'#8fe5ff',tag:'奇数连星',story:'奇数装备增强 20%，另打 1 伤、回 2 血。',bag:'月轮法囊',trait:'奇数压住月石，间隔缩短 25%',start:['vial','book'],first:'wand',hp:108},
@@ -4734,7 +4738,10 @@ const StarAtlas=(()=>{
     return !!p&&((p.uid>=s.day*10&&p.uid<s.day*10+9)||p.forged===s.day);
   }
   function track(s,k=s.line){
-    if(k<0||k>=paths.length)return -1;
+    if(!integer(k,0,paths.length-1))return -1;
+    // 两条斜线都经过中心。追星沿用背包已有的中间行或中间列。
+    if(k===6)k=1;
+    else if(k===7)k=4;
     const b=bag(s),n=k<3?b.h:b.w;
     return (k<3?0:b.h)+[0,Math.floor((n-1)/2),n-1][k%3];
   }
@@ -4837,7 +4844,7 @@ const StarAtlas=(()=>{
   function score(s){
     return s.past.reduce((n,x)=>n+(x.win?(x.star?starPoints:0)+150*x.day+x.hit*50+x.cross*75+Math.ceil(x.hp/2)+Math.max(0,100-Math.floor(x.ms/150)):0),0);
   }
-  return {digits,paths,names,arrows,through,heroes,targets,bags,bag,capacity,lines,firstDrop,firstLine,arenaNights,
+  return {digits,paths,names,arrows,through,between,heroes,targets,bags,bag,capacity,lines,firstDrop,firstLine,arenaNights,
     defs,tools,imprint,gifts,random,create,flip,possibilities,award,uncover,offers,take,inspect,newGear,star,track,stars,starPoints,
     piece,turn,shapes,footprint,layoutOf,neighbors,leftOf,mergeable,move,rotate,discard,change,temper,tune,align,blessing,
     won,repeated,formation,settle,next,bless,score};
@@ -10994,7 +11001,7 @@ const StarRingProof=(()=>{
     const tag=op[0],n=alphabet.indexOf(op[1]);
     if(s.phase==='scout'){
       if(tag==='f'&&n<9)return a.flip(s,n);
-      if(tag==='l'&&n<6)return a.uncover(s,n);
+      if(tag==='l'&&index(n,a.paths.length))return a.uncover(s,n);
       return null;
     }
     if(s.phase==='reveal')return op==='t'&&a.take(s);
@@ -14476,8 +14483,10 @@ const StarPanel=(()=>{
   const {$,pic,icon,btn,tool,flat,gold,name,days}=U;
   const at=(i,k=0)=>'grid-area:'+(Math.floor(i/3)+2)+' / '+(2+i%3+k);
   const ij=i=>'第'+(Math.floor(i/3)+1)+'排第'+(i%3+1)+'格';
-  const arrow=k=>`<i class="arrow dir${k}" aria-hidden="true">${k<3?'←':'↓'}</i>`;
-  const position=k=>k<3?(k+2)+' / 5':'1 / '+(k-1);
+  // 两个角的像素标记分别指向中心，避免手机把斜向箭头替换成彩色表情。
+  const arrow=k=>k<6?`<i class="arrow dir${k}" aria-hidden="true">${A.arrows[k]}</i>`:
+    `<svg class="slope dir${k}" aria-hidden="true" viewBox="0 0 13 13" fill="currentColor" shape-rendering="crispEdges"><path d="M2 2h2v2h2v2h2v2h1V4h2v7H4V9h4V8H6V6H4V4H2Z"/></svg>`;
+  const position=k=>k<3?(k+2)+' / 5':'1 / '+(k<6?k-1:k===6?1:5);
   const tones=n=>n%2?'blue':'red';
   const number=n=>`<span class="number ${tones(n)}">${n}</span>`;
   const cellName=i=>['左上角','上排中格','右上角','中排左格','中心格','中排右格','左下角','下排中格','右下角'][i];
@@ -14515,7 +14524,7 @@ const StarPanel=(()=>{
     const focus=reveal?'星匣开出':ready?'选一条线':remain===3?'再翻 3 格':'再翻 '+remain+' 格';
     $('caption').innerHTML=`<span class="label">${pic(reveal?'purse':'star')}${focus}</span>${s.day>=3&&k>=0?Q.badge(s,null,k):''}<button class="flat" data-act="awards">点数奖励 ${icon('circle-question',17)}</button>`;
     let html='';
-    for(let j=0;j<6;j++){
+    for(let j=0;j<A.paths.length;j++){
       const tag=k===j?' focus':'';
       const marker=`<button class="compass${tag}${s.day===1&&j===1&&k<0?' tutorial':''}" data-act="line.${j}" aria-label="选${A.names[j]}" aria-pressed="${k===j}" style="grid-area:${position(j)}" ${choosing?'':'disabled'}>${arrow(j)}</button>`;
       html+=marker;
@@ -14537,8 +14546,8 @@ const StarPanel=(()=>{
       description='点暗格翻开，也可以划过几格';
       shelf=`<div class="lucky"><span>已翻开</span><div>${s.open.map(i=>number(cards[i].n)).join('')}${Array.from({length:remain},()=>'<b class="seal">?</b>').join('')}</div><span>${s.open.length} / 4</span></div>`;
     }else if(k<0){
-      note=s.day===1?'先试试 '+gold('中排')+'，能拿到职业装备':'点边上的'+gold('箭头')+'，或横着、竖着划过两格';
-      description=w.anchor>=0?'再点同一条线的另一格':s.day>=3?'同一条线也能在背包里追星，胜利多 200 分':'你能收下这条线上的三件装备';
+      note=s.day===1?'试试'+gold('中排或斜线')+'，都能拿职业装备':'选一条'+gold('横线、竖线或斜线')+'取三件';
+      description=w.anchor>=0?'再点同一条直线上的另一格':'点左上或右上角斜取，也能滑动选线';
       shelf=`<div class="pay-summary"><span>${pic('star')}6 或 24<small>全升银阶</small></span><span>7–9 · 15 · 21–23<small>中间升银阶</small></span><span>其他点数<small>多用一次金器</small></span></div>`;
     }else{
       const p=A.possibilities(s,k),total=reveal?s.reward:p.min===p.max?p.min:p.min+'～'+p.max;
@@ -14669,7 +14678,7 @@ const StarPack=(()=>{
     $('game').dataset.mode=live?'battle':'pack';
     $('caption').innerHTML=`<button data-act="class.${s.hero}" class="bagtitle"><canvas class="crest" data-crest="${s.hero}"></canvas>${h.bag} <i>${score.used}/${b.count}</i></button>`+
       `<button class="bagscore" data-act="explain"><span>亮 <b>${score.hit}</b></span><span>追 <b>${score.cross}</b></span>${live?'':`<strong data-act="tune">调数 ${s.adjust}</strong>`}</button>`;
-    const guide=s.day===1&&s.line===1&&s.slots[n+1]?.id===h.first&&m.ids.length===2&&!live;
+    const guide=s.day===1&&A.paths[s.line]?.[1]===4&&s.slots[n+1]?.id===h.first&&m.ids.length===2&&!live;
     let main='',sub='',key='explain';
     if(live){main='交锋开始';sub='发亮的装备正在出招';key='';}
     else if(rec){
@@ -14734,7 +14743,7 @@ const StarPack=(()=>{
   }
   function blink(s,w,geo,drag,now,reduced){
     const {x,y,u,b}=geo;
-    const index=w.sel>=0?w.sel:A.capacity(s)+1,guide=s.day===1&&s.line===1&&s.slots[index]?.id===A.heroes[s.hero].first&&w.spin===0&&A.move(s,index,A.firstDrop[s.hero]);
+    const index=w.sel>=0?w.sel:A.capacity(s)+1,guide=s.day===1&&A.paths[s.line]?.[1]===4&&s.slots[index]?.id===A.heroes[s.hero].first&&w.spin===0&&A.move(s,index,A.firstDrop[s.hero]);
     paint($('spark'),g=>{
       if(w.idea)return;
       const anchor=drag?.j??(w.over>=0?w.over:guide?A.firstDrop[s.hero]:-1);
@@ -14812,16 +14821,20 @@ const StarTouch=(()=>{
       if(e.button!==0||e.isPrimary===false)return;
       StallSound.enter();quietUntil=0;
       const d=get();
-      // 浏览器可能在刚拖放后省略下一次触控 click。只在原按钮内抬手才撤销。
-      const undo=e.pointerType==='touch'&&e.target?.closest?.('[data-act="undo"]');
-      if(undo&&!undo.disabled&&d?.s.phase==='pack'&&!touch){
-        touch={id:e.pointerId,undo};return;
+      if(!d||touch)return;
+      // 划线或拖动后的下一次轻触，浏览器可能只发送指针事件。手指在原按钮内抬起时响应一次。
+      const button=e.pointerType==='touch'&&e.target?.closest?.('[data-act]');
+      const act=button?.dataset?.act;
+      const key=act?.split('.')[0];
+      if(button&&!button.disabled&&((d.s.phase==='pack'&&act==='undo')||
+          (d.s.phase==='scout'&&['line','also','confirm','suggest','random','peek'].includes(key)))){
+        touch={id:e.pointerId,button,act};return;
       }
       const o=spot(e);
-      if(!d||!o||touch)return;
+      if(!o)return;
       const {s,m,w}=d;
       if(o.type==='star'&&s.phase==='scout'){
-        touch={id:e.pointerId,x:e.clientX,y:e.clientY,st:o.i,stars:[o.i],initial:s.open.length<4};
+        touch={id:e.pointerId,x:e.clientX,y:e.clientY,st:o.i,stars:[o.i],initial:s.open.length<4,tile:button,act};
       }else if(o.type==='gear'&&s.phase==='pack'&&!w.idea){
         const b=A.bag(s),i=o.i>=b.area?o.i:m.owner[o.i];
         if(!s.slots[i])return;
@@ -14857,7 +14870,7 @@ const StarTouch=(()=>{
       }
       if(touch.id!==e.pointerId||!d)return;
       const t=touch;
-      if(t.undo){if(!t.undo.contains(document.elementFromPoint(e.clientX,e.clientY)))t.outside=true;return}
+      if(t.button){if(!t.button.contains(document.elementFromPoint(e.clientX,e.clientY)))t.outside=true;return}
       if(!t.dragging&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<7)return;
       if(!t.dragging){
         t.dragging=true;try{root.setPointerCapture(e.pointerId)}catch{}
@@ -14879,11 +14892,12 @@ const StarTouch=(()=>{
     function release(e,cancel=false){
       const t=touch;
       if(!t||t.id!==e.pointerId)return;
-      if(t.undo){
+      const button=t.button||(!t.dragging&&t.tile);
+      if(button){
         clear();quietUntil=performance.now()+380;
-        if(cancel||!get()||t.undo.disabled||t.outside||!t.undo.contains(document.elementFromPoint(e.clientX,e.clientY)))return;
+        if(cancel||!get()||button.disabled||t.outside||!button.contains(document.elementFromPoint(e.clientX,e.clientY)))return;
         if(e.cancelable)e.preventDefault();
-        callbacks.action('undo');return;
+        callbacks.action(t.act);return;
       }
       if(!cancel&&t.dragging)move(e);
       clear();if(!t.dragging)return;
@@ -14892,9 +14906,7 @@ const StarTouch=(()=>{
       if(cancel||!get()){callbacks.hover(null);return}
       if(t.st!==undefined){
         if(t.initial)return callbacks.flips(t.stars);
-        const a=t.st,b=t.stars.at(-1);
-        const k=a===b?-1:Math.floor(a/3)===Math.floor(b/3)?Math.floor(a/3):a%3===b%3?3+a%3:-1;
-        callbacks.sweep(k);return;
+        callbacks.sweep(A.between(t.st,t.stars.at(-1)));return;
       }
       callbacks.hover(null);
       if(t.drop)callbacks.drop(t.i,t.drop,t.spin);
@@ -14993,9 +15005,9 @@ const StarLobby=(()=>{
         foot=home()+btn('close','继续','primary');break;
       case 'help':case 'explain':
         title=kind==='help'?'七夜怎么玩':'横竖与交点';badge='book-open';
-        body=bit('一　翻星取宝','已亮一格，再翻三格。选一行或一列，三件装备全部带走。','star')+
+        body=bit('一　翻星取宝','再翻三格，选横、竖或斜线带走三件装备。点上方两个角可斜取，也能划线或点同线两格。','star')+
           bit('二　看形状塞进背包','点装备，再点空位。也能拖入、旋转、换位。同名同阶叠在一起会升阶，外观也会变。','blade')+
-          bit('三　看边上的两个数','上面是当前和，下面金色是目标。至少两件、总和相等就亮。长刀在同一行只算一次。','book')+
+          bit('三　看边上的两个数','背包只算横竖。上方是当前和，金色是目标。至少两件合计等于目标就亮，同件在同一条线只算一次。','book')+
           bit('四　把强力装备放在交点','亮一线增强 25%，再亮一线多 5%。一件装备同时点亮横竖，就会追加一次 20% 威力的追击。','crossbow')+
           bit('五　奇数打伤害，偶数加盾','同一行或列有至少三件装备，和为奇数时各件出招附伤，偶数时每轮星脉加盾。','shield')+
           bit('六　七夜里有三场星擂','第 2、4、7 夜击败星兽后，用刚才的阵容满血对战。独立计胜负，不扣重摆。没人时可以先走。','bell')+
@@ -15004,7 +15016,7 @@ const StarLobby=(()=>{
       case 'awards':
         title='翻星奖励';
         body=bit('6 或 24 · 三件全升银阶','翻到极小或极大的和，三件装备同时变形升级。','crown')+
-          bit('7 至 9、15、21 至 23','选中那一行或列的中间一件，升到银阶。','orb')+
+          bit('7 至 9、15、21 至 23','所选线的中间一件升到银阶。斜取时升级正中心那件。','orb')+
           bit('其他点数 · 金器多一次','在候选栏选中装备，再点钥匙改点数。可在 1 至 9 之间加减或翻倍，偶数可以减半。','key')+
           '<p class="dim">银阶概率只根据已翻开的牌计算。每夜的九张牌各有一个不同的点数。</p>';break;
       case 'intro':case 'settings':
@@ -15025,7 +15037,7 @@ const StarLobby=(()=>{
         foot=btn('close','取消')+btn('restartConfirm','开始新一局','primary');break;
       case 'versions':
         title='版本架';badge='book-open';
-        body=bit('星匣对决 · 本版','三只职业背包，二十件异形装备，横竖计分与异步对战。','crossbow')+
+        body=bit('星匣对决 · 本版','横、竖、斜八线取宝，三种背包只按横竖计分。可旋转二十件异形装备，参与异步对战。','crossbow')+
           '<a class="bookline" href="../005/"><span>九宫星匣 · 胡桃木版</span><span>进入 ›</span></a>'+
           '<a class="bookline" href="../005-first/"><span>九宫星匣 · 首版</span><span>进入 ›</span></a>'+
           '<a class="bookline" href="../versions/"><span>所有主要版本与各版特色</span><span>打开 ›</span></a>'+
@@ -15074,7 +15086,7 @@ const StarLobby=(()=>{
       }
       case 'track':{
         const k=A.track(s,s.phase==='scout'?w.line:s.line);
-        title='今夜追星';body=bit(k>=0?'点亮'+m.lines[k].name:'第 3 夜起开放','每夜选择取宝的行或列会在背包里标出一个星标。让至少一件当夜新装备参与点亮它，战胜首领多得 200 分。','star')+
+        title='今夜追星';body=bit(k>=0?'点亮'+m.lines[k].name:'第 3 夜起开放','左上斜线对应背包中间行，右上斜线对应中间列。让至少一件当夜新装备参与点亮星标行或列，战胜首领多得 200 分。','star')+
           bit('不影响过关','追星和星擂胜负各自独立，可以优先追击过关。','shield');break;
       }
       case 'tune':case 'goal':{
@@ -15554,16 +15566,16 @@ const StarOffline=(()=>{
   }
   function line(k){
     if(s?.phase!=='scout'||s.open.length<4)return;
-    if(!A.paths[k])return toast('横着或竖着选一条线');
+    if(!A.paths[k])return toast('横、竖或斜着选一条线');
     w={...initial(),line:k};render();S.play(0,1.18,.18);
   }
   function flip(i){
     if(s.phase==='reveal')return;
     if(s.open.length<4)return flipMany([i]);
     if(w.anchor>=0&&w.anchor!==i){
-      const k=A.through[i].find(k=>A.paths[k].includes(w.anchor));
-      if(k!==undefined)return line(k);
-      toast('两格要在同一行或同一列');
+      const k=A.between(w.anchor,i);
+      if(k>=0)return line(k);
+      toast('请选同一行、同一列或同一条斜线');
     }
     w={...initial(),anchor:i};render();
   }
@@ -15571,7 +15583,7 @@ const StarOffline=(()=>{
     if(s.day===1)return line(1);
     const options=A.paths.map((_,k)=>({k,...A.possibilities(s,k)}));
     line(options.sort((a,b)=>b.odds-a.odds||b.seen-a.seen)[0].k);
-    toast('优先选银阶概率高的横竖线');
+    toast('优先选择升银概率高的线');
   }
   function change(q,note,sel=-1,sub=''){
     if(!q||!ready())return;
