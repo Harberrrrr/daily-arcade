@@ -1348,7 +1348,134 @@ button.entry .glyph{flex:none;width:19px;height:19px}
 #game #slots .tile.rare .part.card-piece{width:70%;left:15%;top:10%;height:60%}
 #game #slots .compass:not(.traced,.focus,.tutorial){opacity:.8}
 #game[data-mode=show] #slots .compass:not(.focus){visibility:hidden}
-#game[data-mode=show] #slots .compass.focus{opacity:1}</style>
+#game[data-mode=show] #slots .compass.focus{opacity:1}
+/* 点数强化 · 金色羽纹覆盖点数边角，保留奇蓝偶红。 */
+.riseDigit{
+  display:inline-grid;place-items:center;position:relative;flex:none;
+  width:23px;height:25px;color:#fff8de;font:26px/.94 Digits,var(--font);
+  background:#962c39;border:2px solid #ec7561;box-shadow:inset 0 -3px #421328,0 2px #070b19;
+  text-shadow:0 2px #260b19;clip-path:polygon(3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px),0 3px)
+}
+.riseDigit.odd{background:#2157a1;border-color:#60b7ed;box-shadow:inset 0 -3px #0e284d,0 2px #070b19}
+.riseChip,.riseRibbon,.riseValues,.riseValues span,.riseGains,.riseGains span,.riseLabel,.riseBoost,.riseCarry,.riseDetail,.riseReceipt,.riseList{display:flex;align-items:center}
+.riseChip{background:#171929;gap:5px;clip-path:var(--cut);padding:2px 7px 2px 2px;white-space:nowrap}
+.riseChip strong,.riseBoost strong{color:#ffdb79;font:26px/1 Digits,var(--font)}
+#game .riseRibbon{gap:5px;white-space:nowrap}
+#game .riseRibbon small{color:#d9cbab;font:var(--small)/1 var(--font)}
+#game .riseRibbon>.riseDigit{width:16px;height:18px;font-size:18px}
+#game .riseRibbon>.riseDigit+.riseDigit{margin-left:-2px}
+#game .riseRibbon .riseDigit{width:18px;height:20px;font-size:21px}
+#game .riseRibbon strong{font-size:23px}
+#sheet .riseBox{font-family:var(--font);line-height:1.2;display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+.riseGains{justify-content:space-evenly;background:#0d2328;padding:6px 2px;clip-path:var(--cut);box-shadow:inset 0 -2px #21534d}
+.riseGains span{gap:5px;font-size:var(--small);color:#dbf8e9;white-space:nowrap}
+.riseGains b{font:24px/.86 Digits,var(--font);color:#7bffcb}
+.riseGains .sigil,.riseValues .sigil{flex:none;width:15px;height:15px}
+.riseLabel{justify-content:space-between;gap:2px;padding:4px 1px;font-size:var(--small);color:#d8c6a9}
+.riseLabel b{font-size:var(--body);color:#ffda79;white-space:nowrap}
+.risePicks{display:grid;grid-template-columns:repeat(var(--choices),minmax(0,1fr));justify-content:center;gap:5px}
+.risePicks button{
+  position:relative;min-width:0;isolation:isolate;display:grid;place-items:center;padding:3px;
+  background:#17233b;box-shadow:inset 0 0 0 2px #516083,inset 0 -5px #0e1525;clip-path:var(--cut);
+  height:clamp(50px,calc(var(--sh)*.083),69px)
+}
+#sheet .risePicks canvas{position:absolute;right:5%;width:78%;height:83%;image-rendering:pixelated;object-fit:contain}
+.risePicks .riseDigit{position:absolute;top:2px;left:2px;z-index:1}
+.risePicks button em{position:absolute;bottom:3px;right:2px;background:#101227;color:#ffdc85;padding:1px 3px;font:11px/1.1 var(--font)}
+.risePicks button[aria-pressed=true]{background:#573142;box-shadow:inset 0 0 0 2px #ffe594,inset 0 -5px #d48337}
+.risePicks button[aria-pressed=true]:after{
+  content:'';position:absolute;bottom:1px;left:50%;width:13px;height:7px;background:#fff2a1;transform:translateX(-50%);
+  clip-path:polygon(0 0,25% 0,25% 33%,75% 33%,75% 0,100% 0,100% 33%,75% 33%,75% 66%,60% 66%,60% 100%,40% 100%,40% 66%,25% 66%,25% 33%,0 33%)
+}
+.risePreview{clip-path:var(--cut);background:#111929;box-shadow:inset 0 -2px #384261;overflow:hidden}
+.riseBoost,.riseCarry{gap:8px;background:#332739;color:#ffe8b1;padding:5px 9px;justify-content:center}
+.riseBoost span{font-size:var(--body)}
+.riseBoost strong{display:flex;align-items:center;gap:9px;color:#ecdfca;margin-left:5px}
+.riseBoost strong b{display:block;font:34px/1 Digits,var(--font);color:#89ffd3}
+.riseBoost i,.riseValues i{color:#dbad5c;font:var(--body)/1 var(--font)}
+.riseLayers{display:grid;grid-template-columns:minmax(0,1fr)}
+.riseItems{display:grid;grid-area:1/1;padding:2px 9px 4px;gap:1px}
+.riseItems[aria-hidden=true]{visibility:hidden;pointer-events:none}
+.riseItems:has(.riseItem:nth-child(3)) .riseItem{min-height:42px}
+.riseItems:has(.riseItem:nth-child(3)) canvas{height:38px;width:41px}
+.riseItems:has(.riseItem:only-child) .riseItem{max-height:95px;align-self:center}
+.riseItems:has(.riseItem:only-child) canvas{height:100%;max-height:58px;min-height:43px;width:56px}
+.riseRing{padding:4px 2px;text-align:center;color:#dbedff;font-size:var(--small);background:#182038;clip-path:var(--cut)}
+#sheet:has(.riseBox) .lineup .action{min-height:39px}
+#curtain[data-kind="result"] #sheet:has(.riseBox){max-height:81%}
+#sheet .riseAction{font:var(--small)/1 var(--font);min-height:39px;color:#efc791;text-shadow:0 2px #100d16}
+#sheet .riseAction:active{color:#fff4b6}
+#sheet .riseLayers:has(.riseItem:nth-child(2)) .riseItems:has(.riseItem:only-child) .riseItem>span{flex-direction:column;align-items:flex-start;justify-content:center;gap:5px}
+#sheet .riseLayers:has(.riseItem:nth-child(2)) .riseItems:has(.riseItem:only-child) .riseItem>span>b{font-size:var(--body)}
+#sheet .riseLayers:has(.riseItem:nth-child(2)) .riseItems:has(.riseItem:only-child) canvas{width:24%;min-height:53px;max-height:73px}
+#sheet .riseItems[aria-hidden=true] canvas{animation:none}
+#sheet .risePicks button:focus:not(:focus-visible){outline:none}
+#sheet .risePicks button[aria-pressed=false] canvas{opacity:.88}
+.riseItem{display:flex;align-items:center;gap:9px;min-height:51px}
+.riseItem+.riseItem{border-top:1px dashed #344568}
+.riseItem canvas{width:49px;height:44px;image-rendering:pixelated;flex:none}
+.riseItem>span{display:flex;align-items:center;justify-content:space-between;gap:1px 6px;flex:1;flex-wrap:wrap}
+.riseItem>span>b{font-size:var(--small);color:#eaf0ff;white-space:nowrap}
+.riseValues{gap:3px 9px;flex-wrap:wrap}
+.riseValues span{color:#ccd5e1;white-space:nowrap;gap:4px;font:23px/1 Digits,var(--font)}
+.riseValues b{font:25px/1 Digits,var(--font);color:#7dfac5}
+#sheet .riseValues small{font:17px/1 Digits,var(--font);color:#f3d490}
+.riseCarry{flex-wrap:wrap;min-height:65px;padding:9px}
+#sheet .riseCarry small{color:#bbbfd2}
+.riseDetail,.riseReceipt{justify-content:center;gap:6px 12px;background:#123033;clip-path:var(--cut);padding:6px 3px;flex-wrap:wrap;font-size:var(--small);color:#b3fada}
+.riseLedger{padding:8px 10px;background:#10182a;clip-path:var(--cut)}
+.riseLedger .riseLabel{padding:0}
+.riseList{flex-wrap:wrap;gap:4px;padding:8px 0;color:#e2e7f9;font-size:var(--small)}
+.riseList .riseChip{background:#26324a}
+#sheet .riseLedger small{display:block;color:#c6d2e5;line-height:1.55}
+#game .raised{position:absolute;left:2px;bottom:3px;z-index:2;font:18px/.96 Digits,var(--font);padding:1px 3px;background:#302236;color:#ffdf87;box-shadow:inset 0 -2px #c78142;white-space:nowrap;pointer-events:none}
+#game #slots .tile .raised{top:1px;bottom:auto;left:27%;font-size:clamp(14px,calc(var(--sw)*.044),21px)}
+#game .forecast-item .raised{top:1px;bottom:auto;left:1px;font-size:16px}
+#game .options .riseUp{color:#7ffaca}
+#game .options .riseDown{color:#ffa68c}
+#curtain[data-kind="result"] #sheet:has(.riseBox) .sheet-body{padding-block:7px}
+#curtain[data-kind="result"] #sheet:has(.riseBox) .sheet-body>*+*{margin-top:6px}
+#curtain[data-kind="result"] #sheet:has(.riseBox) .sheet-top{min-height:44px}
+#curtain[data-kind="result"] #sheet:has(.riseBox) .sheet-foot .action:first-child{flex:0 0 26%}
+#curtain[data-kind="result"] #sheet:has(.riseBox) .sheet-foot .action{padding-inline:2px;white-space:nowrap}
+#curtain[data-kind="result"] #sheet:has(.riseBox) .advice{padding:6px}
+#curtain[data-kind="result"] #sheet:has(.riseBox) .lineup{padding:0}
+#curtain[data-kind="result"] #sheet:has(.riseBox) .dropStrip{padding:4px 7px}
+@media (max-width:355px),(max-height:630px){
+  #sheet .riseItem{min-height:45px;gap:6px}
+  #sheet .riseItem canvas{width:39px;height:37px;min-height:35px}
+  #game .riseRibbon{gap:3px}
+  #game .riseRibbon small{font-size:10px}
+  #game .route .riseChip{gap:2px;padding-right:3px}
+  #game .route .riseChip strong{font-size:19px}
+  #game .route.hard .riseChip{padding-right:3px;gap:2px}
+  #game .route.hard .riseChip strong{font-size:19px}
+  #game .route.hard .riseRibbon>.riseDigit{width:13px;height:17px;font-size:16px;border-width:1px}
+  #sheet .risePicks button{height:46px}
+  #sheet .risePicks .riseDigit{width:18px;height:20px;font-size:20px}
+  .riseValues span,.riseValues b{font-size:20px;gap:2px}
+  #sheet .riseLabel{font-size:11px}
+  #sheet .riseLabel b{font-size:14px}
+  #sheet .riseBox{gap:4px}
+  .riseBoost strong b{font-size:30px}
+}
+/* 窄屏把战报和回放留在题签，三件同点时仍能看到约战按钮。 */
+@media (max-height:790px){
+  #curtain[data-kind="result"] #sheet:has(.riseRing) .sheet-body{padding-block:4px}
+  #curtain[data-kind="result"] #sheet:has(.riseRing) .sheet-body>*+*{margin-top:4px}
+  #sheet:has(.riseRing) .riseBox{gap:4px}
+  #sheet:has(.riseRing) .riseGains{padding:4px 0}
+  #sheet:has(.riseRing) .riseRing{padding:2px;line-height:1.24}
+  #sheet:has(.riseRing) .riseLabel{padding-block:2px}
+  #sheet:has(.riseRing) .risePicks button{max-height:56px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .riseBoost strong b,.riseCarry b{animation:riseCount .30s steps(5) both}
+  .riseItem canvas{animation:riseGear .24s steps(4) both}
+  .riseReceipt .riseChip{animation:riseGear .27s steps(5) both}
+}
+@keyframes riseCount{0%{transform:translateY(4px) scale(.84);color:#fffbd9}60%{transform:translateY(-2px) scale(1.12);color:#fffbd9}100%{transform:none}}
+@keyframes riseGear{0%{transform:translateY(3px);filter:brightness(1.65)}100%{transform:none;filter:none}}</style>
 </head>
 <body>
 <canvas id="horizon" aria-hidden="true" width="1" height="1"></canvas>
@@ -4922,7 +5049,7 @@ var qrcodegen;
 'use strict';
 // 旧战帖的种子只有 32 位。沿用同一个 6 字符字段，高位记录规则和上一局的终夜星匣。
 const StarHunt=(()=>{
-  const size=0x100000000,limit=size*11-1;
+  const size=0x100000000,limit=size*16-1;
   const active=s=>!!s&&s.seed>=size&&s.seed<=limit;
   const id=(s,day=s.day)=>day-1+(active(s)?7*((s.seed>>>(2*(day-1)))&3):0);
   function carry(s){
@@ -4942,10 +5069,26 @@ const StarHunt=(()=>{
   // 0 为最早的背包。1…5 是首批九阶战帖，6…10 记录新器形与新战斗曲线。
   const crafted=s=>active(s)&&s.seed>=6*size;
   const forge=(bits,previous)=>seed(bits,previous)+5*size;
+  // 11…15 对应点数强化版。保留战帖六字符种子、末夜兽种与各旧版发牌顺序。
+  const rising=s=>active(s)&&s.seed>=11*size;
+  const series=s=>rising(s)?3:crafted(s)?2:active(s)?1:0;
+  function rise(bits,previous){
+    if(carry(previous)>=0){
+      // 只有终夜获胜时才预留这四位。下局继承一个点数的一次强化。
+      const n=rising(previous)?previous.past.at(-1).boost:0;
+      bits=(bits&0x0fffffff)|((n>=1&&n<=9?n:0)<<28);
+    }
+    return seed(bits,previous)+10*size;
+  }
+  function heir(s){
+    if(!rising(s)||s.seed<12*size)return 0;
+    const n=s.seed>>>28;
+    return n<=9?n:0;
+  }
   function source(s){
     if(!active(s))return -1;
     if(s.day>1)return id(s,s.day-1);
-    const flag=Math.floor(s.seed/size)-(crafted(s)?5:0);
+    const flag=Math.floor(s.seed/size)-(rising(s)?10:crafted(s)?5:0);
     return flag<2?-1:6+7*(flag-2);
   }
   // 名称、主色、暗部、亮部、招式、血量、攻击、间隔、预告、建议。原七只沿用已存档的战斗参数。
@@ -5052,7 +5195,7 @@ const StarHunt=(()=>{
     }
     return {r,on};
   }
-  return {beasts,relics,rules,effects,active,crafted,forge,id,source,carry,seed,find,pool,apply,limit};
+  return {beasts,relics,rules,effects,active,crafted,forge,rising,rise,heir,series,id,source,carry,seed,find,pool,apply,limit};
 })();
 if(typeof module==='object'&&module.exports)module.exports=StarHunt;
 
@@ -5114,7 +5257,12 @@ const StarAtlas=(()=>{
     {...roles[1],hp:130,growth:2,story:'奇数装备增强 20%，另打 1 伤、回 1 血。'},
     {...roles[2],hp:116,trait:'刻印装备盖住闪电，每段多 2 伤'}
   ];
-  const profile=(s,i=s.hero)=>(hunt.crafted(s)?fitted:roles)[i];
+  const ascended=[
+    {...fitted[0],growth:9,pulse:5},
+    {...fitted[1],hp:125,pulse:2},
+    {...fitted[2],growth:14,pulse:21}
+  ];
+  const profile=(s,i=s.hero)=>(hunt.rising(s)?ascended:hunt.crafted(s)?fitted:roles)[i];
   const straps=[0,1,7,8,72,73,79,80];
   const strapped=(s,z)=>s.hero===0&&hunt.crafted(s)&&straps.includes(z);
   const starts=[[[0,0],[2,1]],[[17,0],[14,0]],[[7,0],[10,0]]];
@@ -5448,6 +5596,31 @@ const StarAtlas=(()=>{
     const pool=Object.keys(gifts).filter(k=>!s.gifts.includes(k));
     return shuffle(pool,random(s.seed+0x3df*Math.pow(2,s.day))).slice(0,3);
   }
+  // 强化记在已领取的胜局上。布阵、装备升阶和撤销都不能复制或销毁它。
+  function ranks(s){
+    const out=[0,0,0,0,0,0,0,0,0,0];
+    if(!hunt.rising(s))return out;
+    const heir=hunt.heir(s);
+    if(heir)out[heir]++;
+    for(const r of s.past||[])if(r.win&&r.day<7&&digits.includes(r.boost))out[r.boost]++;
+    return out;
+  }
+  const multiplier=rank=>1+rank*.5;
+  // 只给已上阵的点数。默认看基础攻防、速度、阶位和亮线，不预演下一夜。
+  function choices(s){
+    if(!hunt.rising(s)||s.phase!=='result'||!s.past.at(-1)?.win)return [];
+    const m=inspect(s),weights=Array(10).fill(0);
+    for(const i of m.ids){
+      const p=s.slots[i],d=defs[p.id],mark=m.marks[i];
+      const shots=p.id==='crossbow'?(mark.hit?3:2):1;
+      const poison=['vial','cauldron','mushroom'].includes(p.id)?6:0;
+      const score=(d.atk*shots+d.ward+d.heal+poison)*(mark.hit?1.25:1)*(mark.cross?1.2:1);
+      weights[p.n]+=score*[0,1,1.86,3.35][p.lv]/period(p);
+    }
+    const first=defs[heroes[s.hero].first].n;
+    if(s.day===7&&weights[first])weights[first]+=100;
+    return digits.filter(n=>weights[n]>0).sort((a,b)=>weights[b]-weights[a]||a-b);
+  }
   function won(s){return s.past.filter(r=>r.win).length}
   // 只比较实际出战的装备、朝向、位置和已激活的行列。
   function formation(s,m=inspect(s)){
@@ -5466,9 +5639,16 @@ const StarAtlas=(()=>{
     if(!record.win)record.formation=formation(s,m);
     return {...s,past:[...s.past,record],phase:'result'};
   }
-  function next(s){
+  function next(s,boost){
     const last=s.past.at(-1);
     if(s.phase!=='result'||!last)return null;
+    if(hunt.rising(s)&&last.win){
+      const options=choices(s),n=boost===undefined?options[0]:boost;
+      if(!options.includes(n))return null;
+      const past=s.past.slice();
+      past[past.length-1]={...last,boost:n};
+      s={...s,past};
+    }else if(boost!==undefined)return null;
     if(!last.win)return s.retry>0?{...s,retry:s.retry-1,phase:'pack'}:{...s,phase:'end'};
     if(s.day===7)return {...s,phase:'end'};
     if(s.day===2||s.day===4||s.day===6)return {...s,phase:'gift'};
@@ -5488,7 +5668,7 @@ const StarAtlas=(()=>{
   return {hunt,fields,landing,openingLine,gearName,seedLimit:hunt.limit,digits,paths,names,arrows,through,between,heroes,canBoost,targets,bags,bag,capacity,lines,firstDrop,firstLine,arenaNights,
     defs,tools,imprint,gifts,random,create,flip,possibilities,award,uncover,offers,take,inspect,newGear,star,track,stars,starPoints,
     piece,turn,shapes,cutouts,profile,period,straps,strapped,footprint,layoutOf,neighbors,leftOf,mergeable,move,rotate,discard,change,temper,tune,align,blessing,
-    won,repeated,formation,settle,next,bless,score};
+    ranks,multiplier,choices,won,repeated,formation,settle,next,bless,score};
 })();
 if(typeof module==='object'&&module.exports)module.exports=StarAtlas;
 
@@ -5512,12 +5692,14 @@ const StarDuel=(()=>{
     [578,23],[893,40],[2918,36],[4192,32],[3868,46],[4539,51],[5079,59],
     [587,27],[1162,34],[1979,41],[3466,35],[5205,48],[5702,46],[5834,61]
   ];
+  // 强化版的七夜生命系数固定。首夜与器形版相同，后面给叠层留出发挥空间。
+  const climb=[1,1.24,1.43,1.63,1.79,1.95,2.08];
   function enemy(s){
     const key=A.hunt.id(s),beast=A.hunt.beasts[key];
     const [name,move,hp,atk,ms,desc,tip]=key<7?foes[key]:
       [beast.name,beast.move,beast.hp,beast.atk,beast.ms,beast.desc,beast.tip];
     if(A.hunt.crafted(s)){
-      const [life,power]=challenge[key],n=s.day-1;
+      const [hp0,power]=challenge[key],n=s.day-1,life=hp0*(A.hunt.rising(s)?climb[n]:1);
       const pierce=[.44,.41,.30,.26,.26,.26,.26][n]+(s.hard?.02:0);
       return {id:key,name,move,ms,desc,tip,pierce,
         hp:Math.round(life*(s.hard?1.075:1)),atk:Math.round(power*(s.hard?1.045:1))};
@@ -5532,9 +5714,16 @@ const StarDuel=(()=>{
       atk:expanded?Math.round(strength*[1,1,1.11,1.14,1.15,1.09,1.10][s.day-1]):strength,pierce,ms,desc,tip};
   }
   const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+  // 点数倍率只放大单次出招的四种面板数值，原始点数、间隔与连击规则不变。
+  function scaled(base,rank){
+    const factor=A.multiplier(rank);
+    return {atk:Math.round(base.atk*factor),def:Math.round(base.def*factor),
+      heal:Math.round(base.heal*factor),tox:Math.round(base.tox*factor)};
+  }
   function build(s){
     const m=A.inspect(s),bag=s.slots.slice(0,A.capacity(s)),buff=k=>s.gifts.includes(k);
     const types=new Set(bag.filter(Boolean).map(p=>p.n)).size;
+    const ranks=A.hunt.rising(s)?A.ranks(s):null;
     const fresh=A.hunt.crafted(s),role=A.profile(s,s.hero);
     const max=role.hp+(s.day-1)*role.growth+(buff('brew')?18:0)+(buff('pulse')?types*6:0);
     const ward=m.even*(buff('fortress')?5:2),extra=buff('witch')?3:1;
@@ -5588,11 +5777,16 @@ const StarDuel=(()=>{
           case 'echo': a.echo+=.25;break;
         }
       }
+      if(ranks){
+        a.rank=ranks[n];
+        a.base={atk:a.atk,def:a.def,heal:a.heal,tox:a.tox};
+        if(a.rank)Object.assign(a,scaled(a.base,a.rank));
+      }
       nodes.push(a);
     }
     for(const a of nodes)if(aura.has(a.i))a.ms=Math.round(a.ms*aura.get(a.i));
     const lit=A.hunt.active(s)&&s.day>=3?m.hit:0;
-    return {...m,max:max+life,nodes,ward:ward+lit,types,runes,pulse:6+s.day*2+power+(fresh?7:8)*lit};
+    return {...m,max:max+life,nodes,ward:ward+lit,types,runes,pulse:8+(s.day-1)*(role.pulse||2)+power+(fresh?7:8)*lit};
   }
   // 固定事件时钟把一次战斗算到底。播放、跳过、重载复盘只读这条时间线。
   function run(s,trace=true){
@@ -5792,6 +5986,14 @@ const StarDuel=(()=>{
   }
   // 星擂重整气血，并按职业在每次星脉上加持。首领战不套用这些加成。
   function ringTrait(s,team=build(s)){
+    if(A.hunt.rising(s)){
+      // 三场星擂单独配平。保留胜局强化，结算页尚未领取的一点不计入这场对战。
+      const k=s.day>=7?2:s.day>=4?1:0;
+      if(s.hero===0)return {name:'铁壁',text:'每条亮线加 1 盾，第四、七夜另加 26、56 伤',ward:team.hit,atk:[0,26,56][k]};
+      if(s.hero===1)return {name:'万象',text:'每种不同点数分别加 2、18、55 伤',ward:0,atk:team.types*[2,18,55][k]};
+      return {name:'过载',text:'加 9 伤，每件刻印再加 4 伤，最多 6 件',ward:0,
+        atk:9+4*Math.min(6,team.nodes.filter(a=>a.p.rune>=0).length)};
+    }
     if(s.hero===0)return {name:'铁壁',text:'每条亮线使星脉多加 1 盾',ward:team.hit,atk:0};
     if(s.hero===1)return {name:'万象',text:'每种点数使星脉多打 '+s.day+' 伤',ward:0,atk:team.types*s.day};
     if(A.hunt.crafted(s)){
@@ -5803,7 +6005,7 @@ const StarDuel=(()=>{
     return {name:'过载',text:'星脉多打 '+base+' 伤，每件刻印再加 8 伤，最多 6 件',ward:0,
       atk:base+8*Math.min(6,team.nodes.filter(a=>a.p.rune>=0).length)};
   }
-  return {enemy,build,run,ringTrait};
+  return {enemy,build,scaled,run,ringTrait};
 })();
 if(typeof module==='object'&&module.exports)module.exports=StarDuel;
 
@@ -11975,7 +12177,7 @@ const StarRingProof=(()=>{
       return (flags?'z'+alphabet[flags+kind]:moves[kind])+alphabet[i%64]+alphabet[j%64];
     },
     settle:()=>'s',
-    next:()=>'n',
+    next:(a,n)=>n===undefined?'n':index(n-1,9)?token('v',n):null,
     bless:(a,k)=>token('g',Object.keys(a.gifts).indexOf(k))
   };
   function record(s,out,op){
@@ -12015,6 +12217,7 @@ const StarRingProof=(()=>{
         if(typeof rules[name]!=='function')continue;
         a[name]=(s,...args)=>{
           const out=rules[name](s,...args);
+          if(name==='next'&&out&&a.hunt.rising(s)&&s.past.at(-1)?.win)args=[out.past.at(-1).boost];
           return out&&typeof s?.trail==='string'?record(s,out,step(rules,...args)):out;
         };
       }
@@ -12056,7 +12259,10 @@ const StarRingProof=(()=>{
       return null;
     }
     if(s.phase==='reveal')return op==='t'&&a.take(s);
-    if(s.phase==='result')return op==='n'&&a.next(s);
+    if(s.phase==='result'){
+      if(a.hunt.rising(s)&&s.past.at(-1)?.win)return tag==='v'&&n>0&&n<=9&&a.next(s,n);
+      return op==='n'&&a.next(s);
+    }
     if(s.phase==='gift'){
       const key=Object.keys(a.gifts)[n];
       return tag==='g'&&key!==undefined&&a.bless(s,key);
@@ -12820,7 +13026,7 @@ const StarSuggest=(()=>{
     const bag=A.bag(s),n=bag.area,{slots}=s;
     const src=(selected===-1?[n,n+1,n+2]:[selected]).filter(i=>Number.isInteger(i)&&i>=0&&i<slots.length&&slots[i]);
     if(!src.length)return null;
-    const before=A.inspect(s),star=A.star(s,before);
+    const before=A.inspect(s),star=A.star(s,before),ranks=A.ranks(s);
     // 只允许填空、原位旋转或同阶合成。入选前再以真实规则复核每步。
     function safe(i,j,spin,k,reason,first=false){
       if(i!==j&&slots[j]&&!A.mergeable(slots[i],slots[j]))return null;
@@ -12890,21 +13096,22 @@ const StarSuggest=(()=>{
           for(let k=-1;k<(canTemper?A.tools.length:0);k++){
             if(i===j&&!r&&k===-1)continue;
             const v=k<0?p.n:A.change(p.n,k);
-            if(!v)continue;
+            if(!v||ranks[v]<ranks[p.n])continue;
             const bonus=specialCell&&A.canBoost(s.hero,v,k<0?p.rune:k);
             if(oldSpecial&&!bonus)continue;
             const add=mask&goal[v]&~lit,all=lit|add,heal=needsHeal&&k===3;
-            if(!add&&!(bonus&&!oldSpecial)&&!heal&&(active||k>=0))continue;
+            const boost=ranks[v]-(active?ranks[p.n]:0);
+            if(!add&&!(bonus&&!oldSpecial)&&!heal&&!boost&&(active||k>=0))continue;
             let extra=Number(cross(mask&all))-Number(cross(old&lit));
             if(add)for(const h of before.ids){
               if(h!==i&&!before.marks[h].cross&&cross(masks[h]&all))extra++;
             }
-            const points=26*extra+17*count(add)+8*Number(bonus&&!oldSpecial)+7*Number(heal)+
+            const points=7*boost+26*extra+17*count(add)+8*Number(bonus&&!oldSpecial)+7*Number(heal)+
               2*(count(mask&pairs)-count(old&pairs))+(s.hero===v%2?1:0)-(k>=0?3:0)+
               (active?0:4+p.lv+cells.length*.1)-(s.hero===0&&p.form&&cells.some(z=>A.straps.includes(z))?3:0);
             if(points<=score)continue;
             const message=extra?'交点触发追击':add?'凑齐行列目标':heal?'回血抵消穿盾':
-              bonus?['盾纹多给 2 盾','沙漏间隔 −25%',p.form?'闪电每段多 2 伤':'闪电每段多 3 伤'][s.hero]:r?'旋转填入空位':'放入空位参战';
+              boost?v+' 点强化 ×'+A.multiplier(ranks[v]):bonus?['盾纹多给 2 盾','沙漏间隔 −25%',p.form?'闪电每段多 2 伤':'闪电每段多 3 伤'][s.hero]:r?'旋转填入空位':'放入空位参战';
             const tip=safe(i,j,r,k,(k<0?'':A.tools[k].name+'·')+message);
             if(tip){best=tip;score=points}
           }
@@ -12916,7 +13123,7 @@ const StarSuggest=(()=>{
   // 只有玩家点灵感且一步放不下时才搜索。限定挪动一件，不能合成、覆盖或消耗金器。
   function room(s,selected=-1){
     if(s?.phase!=='pack')return null;
-    const b=A.bag(s),n=b.area,old=A.inspect(s),star=A.star(s,old);
+    const b=A.bag(s),n=b.area,old=A.inspect(s),star=A.star(s,old),ranks=A.ranks(s);
     const incoming=selected<0?[n,n+1,n+2]:[selected];
     let best=null,score=-Infinity;
     for(const i of incoming){
@@ -12948,7 +13155,7 @@ const StarSuggest=(()=>{
           if(m.ids.length!==old.ids.length+1||m.special<old.special||m.cross<old.cross||
               old.lines.some(l=>l.hit&&!m.lines[l.k].hit)||star&&!A.star(next,m))continue;
           const distance=Math.abs(from%b.w-shift.j%b.w)+Math.abs(Math.floor(from/b.w)-Math.floor(shift.j/b.w));
-          const value=m.cross*300+m.hit*100+Number(A.star(next,m))*50+m.special*18+p.lv*4-
+          const value=m.cross*300+m.hit*100+Number(A.star(next,m))*50+m.special*18+p.lv*4+ranks[p.n]*7-
             Number(!!spin)*6-Number(!!shift.spin)*6-distance*.2;
           if(value<=score)continue;
           score=value;best={i,j,k:-1,spin,shift:{i:from,j:shift.j,spin:shift.spin},
@@ -12993,6 +13200,14 @@ const StarVault=(()=>{
           typeof s.hard!=='boolean'||!['scout','reveal','pack','result','gift','end'].includes(s.phase))return false;
         if(!Array.isArray(s.past)||s.past.length>9||!Array.isArray(s.gifts)||s.gifts.some(g=>!Object.hasOwn(A.gifts,g)))return false;
         if(!Array.isArray(s.open)||s.open.length>4||!s.open.every(n=>Number.isInteger(n)&&n>=0&&n<=8))return false;
+        if(A.hunt.rising(s)){
+          // 结果页仍在选择中，领取后的每场前夜胜局必须恰有一个合法强化。
+          const wins=s.past.filter(r=>r?.win);
+          const rewarded=s.day-1+Number(s.phase==='gift'||s.phase==='end'&&s.past.at(-1)?.win);
+          const pending=Number(s.phase==='result'&&s.past.at(-1)?.win===true);
+          if(wins.length!==rewarded+pending||s.past.some(r=>!r||!r.win&&r.boost!==undefined)||
+            wins.some((r,j)=>r.day!==j+1||(j<rewarded?!A.digits.includes(r.boost):r.boost!==undefined)))return false;
+        }
         const gear=p=>p&&(A.hunt.crafted(s)?p.form===1:p.form===undefined)&&Object.hasOwn(A.defs,p.id)&&[1,2,3].includes(p.lv)&&
           [0,1,2,3].includes(p.rot)&&[-1,0,1,2,3].includes(p.rune)&&A.digits.includes(p.n)&&
           (p.relic===undefined||A.hunt.active(s)&&!!A.hunt.find(p));
@@ -13020,6 +13235,8 @@ const StarVault=(()=>{
         auto:prefs.auto!==false,mute:!!prefs.mute,briefed:prefs.briefed===true},
       wishes:A.hunt.beasts.map((b,i)=>{const key=source.wishes?.[i];return Number.isInteger(key)&&A.hunt.relics[key]?.boss===i?key:null}),
       collection:[...new Set(arr(source.collection).filter(n=>Number.isInteger(n)&&A.hunt.relics[n]))],
+      // 未领取的预选只保存在本地，确认时才把点数写进胜局与战帖。
+      raise:game&&Number.isInteger(source.raise)&&A.choices(game).includes(source.raise)?source.raise:0,
       s:game,history:game?arr(source.history).slice(-32).filter(v=>valid({...game,...v})).map(slots):[],
       rows:arr(source.rows).filter(r=>r&&Number.isInteger(r.score)&&Number.isInteger(r.wins)&&[0,1,2].includes(r.hero)).slice(0,40),
       duels:arr(source.duels).filter(r=>r&&codeOK(r.code)&&A.arenaNights.includes(r.day)&&[0,1,2].includes(r.hero)).slice(0,42),
@@ -13049,7 +13266,7 @@ const StarVault=(()=>{
     }
     function opponent(row,code){
       const a=read(row?.code),b=read(code);
-      return same(a,b)&&A.hunt.crafted(a)===A.hunt.crafted(b)&&row.code!==code?b:null;
+      return same(a,b)&&A.hunt.series(a)===A.hunt.series(b)&&row.code!==code?b:null;
     }
     function receive(invite){
       const sameOwner=data.duels.find(r=>r.code===invite.code);
@@ -15805,7 +16022,19 @@ const StarBagArt=(()=>{
     const a=round(icon.size*u*(single&&hasNumber?.75:low?.99:.94));
     const cx=(icon.x+shift)*u,cy=(icon.y+shift*.7)*u;
     if(!relief(g,p,t,u,o))g.drawImage(GearArt.icon(p.id,p.lv),round(cx-a/2),round(cy-a/2),a,a);
-    if(hasNumber)badge(g,n,first.x*u,0,size);
+    if(hasNumber){
+      const x=first.x*u;
+      badge(g,n,x,0,size);
+      // 在点数下叠一道金色羽纹。顶角的阶位和尾部的刻印保留各自的位置。
+      if(o.ranks?.[n]&&!low){
+        const y=size-1,h=round(size/2);
+        for(let dx=0;dx<size;dx++){
+          const dy=round((h-Math.abs(dx-h))*.49);
+          box(g,ink,x+dx,y+dy-1,1,5);
+          box(g,dx<h?'#fff0a0':'#ef9d37',x+dx,y+dy,1,3);
+        }
+      }
+    }
     if(p.lv>1){
       const r=low?max(2,min(4,floor(u*.17))):max(5,min(8,round(u*.16)));
       tier(g,p.lv,(top.x+1)*u-r-1,r,r);
@@ -15848,6 +16077,7 @@ const StarBagArt=(()=>{
         if(!mini){const c=X+round(k*.47);box(g,'#e59251',c-2,at-1,q+2,q+3);box(g,'#441c27',c,at+1,q-2,q-1)}
       }
     }
+    const gearOptions=A.hunt.rising(s)?{...options,ranks:A.ranks(s)}:options;
     for(const line of m.lines){
       if(line!==focus&&!line.hit)continue;
       const r=line===focus,q=r?'#ffe397':'#5fffe3';
@@ -15872,7 +16102,7 @@ const StarBagArt=(()=>{
       if(options.lift===i)continue;
       const p=s.slots[i],t=A.piece(p);
       g.save();g.translate((i%b.w-t.ox)*k,floor(i/b.w)*k);
-      tokenArt(g,p,t,k,options,m.marks[i],b,i);
+      tokenArt(g,p,t,k,gearOptions,m.marks[i],b,i);
       if(focus&&!focus.ids.includes(i)&&options.selected!==i)band(g,recipe(t).tiles,k,0,1,'#090f23ad');
       g.restore();
     }
@@ -17052,6 +17282,33 @@ const StarPackFx=(()=>{
     }
     path.closePath();return path;
   }
+  // 在占格内部寻找完整矩形，给点数、刻印、交点和冷却条留出原位。只有尺寸改变时计算。
+  function locate(ranges,rail,k,rank){
+    // 单格同时带四角标记时，把乘号放低两行，右侧保留小数点。
+    if(!rank||k<22)return null;
+    const text='×'+StarAtlas.multiplier(rank),cols=text.includes('.')?13:7;
+    let best=null,score=-Infinity;
+    for(const {x,y,tl,tr,bl,br,star} of ranges){
+      const end=rail.y>=y&&rail.y<y+k&&x+k>rail.x&&x<rail.x+rail.length?rail.y-y-1:k-1;
+      for(const h of [10,8,7,6,5]){
+        for(let t=end-h;t>=1;t--){
+          const left=max(2,t<11?star:0,t<tl?tl:0,t+h>k-bl?bl:0);
+          const right=k-max(2,t<tr?tr:0,t+h>k-br?br:0);
+          const w=min(cols*2,right-left);
+          if(w<cols)continue;
+          const l=x+left+floor((right-left-w)/2);
+          const value=w*h-abs(rail.y-y-t-h-2)*.07-abs(l+w/2-rail.x-rail.length/2)*.025;
+          if(value>score){score=value;best={x:l,y:y+t,w,h,text,cols}}
+        }
+      }
+    }
+    if(!best&&ranges.length===1&&k>=24&&cols===13){
+      const {tl,tr,bl,br}=ranges[0],x=k-14,y=k-br-5,offset=max(0,tl-y-1);
+      if(x>=bl&&x+4>=tl&&x+3<=k-br&&y>=max(tr,11)&&y+offset+4<=rail.y-1)
+        best={x,y,w:13,h:5,text,cols,offset};
+    }
+    return best;
+  }
   function fit(a,b,k){
     const {p,shape:t}=a,{corners,bottom,icon,perimeter}=trace(t),low=k<27;
     const badge=low?max(9,min(13,round(k*.64))):max(13,min(19,round(k*.39)));
@@ -17059,13 +17316,14 @@ const StarPackFx=(()=>{
     const stamp=p.rune>=0?low?8:2*max(5,min(7,round(k*.13)))+2:0;
     const gem=2*(low?2:round(k*.105))+4;
     const top=t.cells.filter(c=>!c[1]).at(-1),tail=t.h===1?t.cells.at(-1):t.cells.find(c=>c[1]===t.h-1);
-    const safe=new Path2D(),free=[];
+    const safe=new Path2D(),free=[],ranges=[];
     // 每格扣掉四角铭牌，只让出招图层经过空白织面。数字即使缩到最小也完整保留。
     for(const cell of t.cells){
       const [i,j]=cell,x=i*k,y=j*k,first=!j&&i===t.ox;
       const tl=first?badge+1:0,tr=cell===top?tier:0,bl=cell===tail?stamp:0;
       const br=a.special.includes((a.y+j)*b.w+a.x+i)?gem:0;
       const star=first&&a.n.mark.cross&&!low?min(k,badge+9):0;
+      if(a.n.rank)ranges.push({x,y,tl,tr,bl,br,star});
       const ys=[0,tl,tr,k-bl,k-br,k,star?11:0].sort((x,y)=>x-y);
       for(let n=1;n<ys.length;n++){
         const y0=ys[n-1],y1=ys[n];
@@ -17087,9 +17345,10 @@ const StarPackFx=(()=>{
     if(rail.right-rail.start<6)rail={start:tail[0]*k+3,right:(tail[0]+1)*k-3,row:tail[1]};
     const length=rail.right-rail.start;
     const cut=low?2:4;
+    const railBox={x:rail.start,y:(rail.row+1)*k-h-(k<23?2:3),length,h};
     return {x:a.x*k,y:a.y*k,cx:round(icon.x*k),cy:round(icon.y*k),size:round(icon.size*k),
       mask:outline(corners,k,1,cut),rim:outline(corners,k,low?2:3,cut-1),perimeter:perimeter*k,
-      safe,rail:{x:rail.start,y:(rail.row+1)*k-h-(k<23?2:3),length,h}};
+      safe,rail:railBox,label:locate(ranges,railBox,k,a.n.rank)};
   }
 
   function contact(a,source,k){
@@ -17116,6 +17375,31 @@ const StarPackFx=(()=>{
         g.fillRect(u,v-2*d,1,4*d);
       }
     }
+  }
+  // 首次出招只亮一次倍率，在窄格上收紧字距，避免挡住其他物件。
+  const glyphs={
+    '×':[0,5,2,5,0],'.':[0,0,0,0,1],
+    1:[2,6,2,2,7],2:[7,1,7,4,7],3:[7,1,7,1,7],4:[5,5,7,1,1],5:[7,4,7,1,7]
+  };
+  function liftLabel(g,a,b,k,elapsed,reduce){
+    if(reduce||!b.label||!a.casts.length)return;
+    const age=elapsed-a.casts[0].time;
+    if(age<0||age>=950)return;
+    const {x,y,w,h,text,cols,offset=0}=b.label;
+    g.save();g.clip(b.mask);g.clip(b.safe);
+    g.globalAlpha*=min(1,(950-age)/230);
+    g.fillStyle='#160f20';g.fillRect(x-2,y-2,w+4,h+3);
+    g.fillStyle=age<170?'#fffbe2':'#ffda71';
+    let left=0;
+    for(const c of text){
+      const width=c==='.'?1:3,shape=glyphs[c];
+      for(let j=0;j<5;j++)for(let i=0;i<width;i++)if(shape[j]&(1<<(width-1-i))){
+        const dx=floor((left+i)*w/cols),dy=floor(j*h/5);
+        g.fillRect(x+dx,y+dy+(left===0?offset:0),floor((left+i+1)*w/cols)-dx,floor((j+1)*h/5)-dy);
+      }
+      left+=width+1;
+    }
+    g.restore();
   }
   function meter(g,bar,s,tint,reduce){
     const {x,y,length:w,h}=bar,filled=round(w*s.charge);
@@ -17242,6 +17526,7 @@ const StarPackFx=(()=>{
         pulse(g,a,k,q,plan.bySlot[q.spark.from]);
         g.restore();
       }
+      liftLabel(g,a,b,k,elapsed,reduce);
       meter(g,b.rail,q,a.tint,reduce);
       g.restore();
     }
@@ -17264,7 +17549,7 @@ const StarUI=(()=>{
   const sound=p=>tool('sound',p.mute?'开启声音':'关闭声音',p.mute?'volume-x':'volume-3');
   const dot='<i class="quad" aria-hidden="true"></i>';
   function order(hero){return [(hero+2)%3,hero,(hero+1)%3]}
-  function home(s,p,fresh,pending,count){
+  function home(s,p,fresh,pending,count,invited){
     const active=s&&s.phase!=='end'&&!fresh;
     const hero=active?s.hero:p.hero,h=A.heroes[hero],line=order(hero);
     const label=i=>(active||i===hero?'查看':'选择')+A.heroes[i].name;
@@ -17278,12 +17563,12 @@ const StarUI=(()=>{
     const details=`<button class="heroName" data-act="pick.${hero}" aria-label="${h.name}，查看${h.bag}"><canvas class="crest" data-crest="${hero}" aria-hidden="true"></canvas><span>${h.name}</span>${icon('circle-question',17)}</button>`;
     const lineUp=active?details:side(line[0])+details+side(line[2]);
     const marks=active?(s.hard?'星蚀':'常夜')+' · '+days(s.day):A.heroes.map((_,i)=>`<i class="${i===hero?'lit':''}"></i>`).join('');
-    const mode=active?flat('fresh',A.hunt.active(s)?'新一局':'新局 9×9','repeat'):`<button data-act="difficulty" aria-label="切换难度，当前${p.hard?'星蚀 · 强敌':'常夜 · 普通'}" class="flat${p.hard?' hard':''}" aria-pressed="${p.hard}">${icon('repeat',20)}${p.hard?'星蚀':'常夜'}</button>`;
+    const mode=invited?flat('home','返回','undo'):active?flat('fresh',A.hunt.active(s)?'新一局':'新局 9×9','repeat'):`<button data-act="difficulty" aria-label="切换难度，当前${p.hard?'星蚀 · 强敌':'常夜 · 普通'}" class="flat${p.hard?' hard':''}" aria-pressed="${p.hard}">${icon('repeat',20)}${p.hard?'星蚀':'常夜'}</button>`;
     const alerts=(pending?'，有好友邀战':'')+(count?'，有'+count+'份新战报':'');
     const records=`<button class="flat" data-act="records" aria-label="星擂${alerts}">${icon('trophy',22)}星擂${alerts?'<b class="unread" aria-hidden="true">'+(count||'')+'</b>':''}</button>`;
     $('dock').innerHTML=`<div class="heroLine"><div class="roster" aria-live="polite">${lineUp}</div><div class="marks">${marks}</div></div>
-      ${btn(active?'resume':'new',icon('play',26)+(active?'继续冒险':A.hunt.carry(s)>=0?'开启终夜星匣':'开启星匣'),'primary playNow')}
-      <div class="quick">${mode}${fresh&&s&&s.phase!=='end'?flat('cancelFresh','返回存档','undo'):records}${flat('more','更多','menu')}</div>`;
+      ${btn(active?'resume':'new',icon('play',26)+(active?'继续冒险':invited?(A.hunt.rising(invited)?'应战':'旧版应战')+' · '+(invited.hard?'星蚀':'常夜'):A.hunt.carry(s)>=0?'开启终夜星匣':'开启星匣'),'primary playNow')}
+      <div class="quick">${mode}${!invited&&fresh&&s&&s.phase!=='end'?flat('cancelFresh','返回存档','undo'):records}${flat('more','更多','menu')}</div>`;
     return hero;
   }
   function fit(c,w=c.clientWidth,h=c.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1)){
@@ -18897,6 +19182,99 @@ const StarEcho=(()=>{
 })();
 
 'use strict';
+// 数字的战力和凑线的点数分开显示。预览与出招共用同一套取整。
+const StarRise=(()=>{
+  const A=StarAtlas,B=StarDuel,H=A.hunt,U=StarUI,G=StarSignals;
+  const times=r=>'×'+A.multiplier(r);
+  const color=n=>n%2?'odd':'even';
+  const digit=n=>`<b class="riseDigit ${color(n)}">${n}</b>`;
+  const token=p=>`<canvas aria-hidden="true" data-token="${p.id}" data-form="${p.form||0}" data-rank="${p.lv}"${H.find(p)?' data-relic="'+p.relic+'"':''}></canvas>`;
+  const chip=(n,rank)=>`<span class="riseChip">${digit(n)}<strong>${times(rank)}</strong></span>`;
+  const choice=(s,d,list=A.choices(s))=>list.includes(d.raise)?d.raise:list[0];
+  const names=[['atk','atk','伤害'],['def','ward','护盾'],['heal','heal','回复'],['tox','tox','施毒']];
+  const marker=r=>r?`<span class="raised" aria-label="强化${times(r)}">${times(r)}</span>`:'';
+  function effects(node,from,to){
+    return names.filter(([key])=>to[key]>0).map(([key,k,label])=>{
+      const mult=key==='atk'&&node.shots>1?'×'+node.shots:'';
+      return `<span aria-label="${label} ${from[key]} 到 ${to[key]}${mult}">${G.icon(k)}${from[key]}<i>→</i><b>${to[key]}</b>${mult?'<small>'+mult+'</small>':''}</span>`;
+    }).join('');
+  }
+  function impact(u){
+    const next=B.scaled(u.base,u.rank+1);
+    return `<div class="riseItem" data-rise-uid="${u.uid}">${token(u.p)}<span><b>${U.name(u.p)}</b><span class="riseValues">${effects(u,u,next)}</span></span></div>`;
+  }
+  const confirmed=s=>H.rising(s)&&s.past.at(-1)?.boost;
+  function gains(s){
+    const h=A.profile(s);
+    return `<div class="riseGains"><span>${G.icon('heal')}生命上限 <b>+${h.growth}</b></span><span>${G.icon('hit')}星脉 <b>+${h.pulse}</b></span></div>`;
+  }
+  function headline(last,n,rank){
+    return last?`<div class="riseCarry"><b>下局</b>${chip(n,1)}<small>带入一层，整局有效</small></div>`:
+      `<div class="riseBoost">${digit(n)}<span>点装备</span><strong>${times(rank)}<i>→</i><b>${times(rank+1)}</b></strong></div>`;
+  }
+  function select(s,n){
+    const box=U.$('sheet').querySelector('.riseBox'),preview=box.querySelector('.risePreview');
+    if(+preview.dataset.rise===n)return;
+    // 只更新预览，不重建战报、重绘头像或改变键盘焦点。
+    for(const b of box.querySelectorAll('[data-act]'))b.setAttribute('aria-pressed',b.dataset.act==='raise.'+n);
+    for(const panel of box.querySelectorAll('.riseItems'))panel.setAttribute('aria-hidden',+panel.dataset.group!==n);
+    preview.dataset.rise=n;
+    preview.firstElementChild.outerHTML=headline(s.day===7,n,A.ranks(s)[n]);
+    U.$('sheet').querySelector('[data-choice]').textContent=n;
+  }
+  function result(s,team,n){
+    const last=s.day===7,all=A.choices(s).sort((a,b)=>a-b);
+    const units=k=>team.nodes.filter(q=>q.n===k);
+    const rank=units(n)[0].rank;
+    const cols=all.length>5?Math.ceil(all.length/2):all.length;
+    const picks=all.map(k=>{
+      const items=units(k),first=items[0],r=first.rank;
+      return `<button data-act="raise.${k}" aria-pressed="${n===k}" aria-label="${k} 点，${items.length} 件，${last?'下局 '+times(1):times(r)+' 升到 '+times(r+1)}">${token(first.p)}${digit(k)}${!last&&items.length>1?'<em>'+items.length+'件</em>':''}</button>`;
+    }).join('');
+    // 所有选项的明细占用同一个格子。来回看收益时，点数按钮不会跟着列表长度上下跳。
+    const details=headline(last,n,rank)+(last?'':'<div class="riseLayers">'+all.map(k=>
+      `<div class="riseItems" data-group="${k}" aria-hidden="${k!==n}">${units(k).map(impact).join('')}</div>`).join('')+'</div>');
+    return `<section class="riseBox${last?' finalRise':''}">
+      ${last?'':gains(s)}
+      <div class="riseLabel"><b>${last?'选一个数字传给下局':'选一个数字强化'}</b><span>${last?'终夜传承':'同点共享 · 凑数不变'}</span></div>
+      <div class="risePicks" style="--choices:${cols}">${picks}</div>
+      <div class="risePreview" aria-live="polite" data-rise="${n}">${details}</div>
+    </section>`;
+  }
+  function ribbon(s){
+    if(!H.rising(s))return '';
+    const ranks=A.ranks(s),ids=A.digits.filter(n=>ranks[n]);
+    if(!ids.length)return '';
+    const n=s.past.slice().reverse().find(r=>r.boost&&r.day<7)?.boost||ids[0];
+    const more=ids.filter(k=>k!==n);
+    const rest=more.length===1?chip(more[0],ranks[more[0]]):more.length>3?'<small>查看全部</small>':more.map(digit).join('');
+    return `<span class="riseRibbon" aria-label="强化一览">${chip(n,ranks[n])}${rest}</span>`;
+  }
+  function summary(s){
+    if(!H.rising(s))return '';
+    const ranks=A.ranks(s),ids=A.digits.filter(n=>ranks[n]);
+    return `<section class="riseLedger"><div class="riseLabel"><b>本局点数强化</b><span>击破一次 · 倍率加 0.5</span></div>
+      <div class="riseList">${ids.length?ids.map(n=>chip(n,ranks[n])).join(''):'击败第一只星兽后选一个数字'}</div>
+      <small>同点装备共享，换上新装备也生效。只增强伤害、护盾、回复和施毒，凑线仍用原来的数字。</small></section>`;
+  }
+  function receipt(s){
+    const n=confirmed(s);
+    if(!n)return '';
+    const final=s.day===7;
+    return `<div class="riseReceipt">${chip(n,final?1:A.ranks(s)[n])}<span>${final?'下局继承一层强化':'同点装备已强化'}</span></div>`;
+  }
+  function detail(p,r,node){
+    if(!r)return '';
+    return `<div class="riseDetail">${chip(p.n,r)}${node?.base?'<span class="riseValues">'+effects(node,node.base,node)+'</span>':'同点装备上阵后生效'}</div>`;
+  }
+  function tools(ranks,old,n){
+    if(!n||ranks[old]===ranks[n])return '';
+    return `<small class="${ranks[old]>ranks[n]?'riseDown':'riseUp'}">${times(ranks[old])} → ${times(ranks[n])}</small>`;
+  }
+  return {choice,select,result,ribbon,summary,receipt,marker,times,detail,tools};
+})();
+
+'use strict';
 const StarPanel=(()=>{
   const U=StarUI,A=StarAtlas,B=StarDuel,Q={intro:(s,k)=>A.lines(s)[A.track(s,k)].name+'可追星',badge:(s,b,k)=>'<button data-act="track" class="flat gold">★ '+A.lines(s)[A.track(s,k)].name+'</button>'};
   const {$,pic,icon,btn,tool,flat,gold,name,days}=U;
@@ -18916,7 +19294,7 @@ const StarPanel=(()=>{
     $('game').classList.toggle('fighting',!!live);
     $('game').toggleAttribute('data-loot',!!echo&&!echo.port);
     $('hud').innerHTML=tool('menu','菜单','menu')+
-      `<button class="route${hard?' hard':''}" data-act="road"><span class="gold">${hard?'星蚀 · ':''}${days(day)}</span><span class="journey" aria-hidden="true">${Array.from({length:7},(_,i)=>`<i class="${i===day-1?'now':i<day?'done':''}${A.arenaNights.includes(i+1)?' match-stop':''}"></i>`).join('')}</span></button>`+
+      `<button class="route${hard?' hard':''}" data-act="road"><span class="gold">${hard?'星蚀 · ':''}${days(day)}</span>${StarRise.ribbon(s)||`<span class="journey" aria-hidden="true">${Array.from({length:7},(_,i)=>`<i class="${i===day-1?'now':i<day?'done':''}${A.arenaNights.includes(i+1)?' match-stop':''}"></i>`).join('')}</span>`}</button>`+
       U.sound(p)+tool('help','玩法说明','circle-question');
     const gauge=StarSignals.meter;
     if(echo?.port){
@@ -18954,7 +19332,7 @@ const StarPanel=(()=>{
     const path=A.paths[k]||[],cards=s.cards,offer=reveal?A.offers(s):[];
     const remain=4-s.open.length,choosing=ready&&!reveal;
     const source=A.hunt.source(s),beast=A.hunt.beasts[source];
-    const pin=StarDraft.wish(d,source);
+    const pin=StarDraft.wish(d,source),ranks=A.ranks(s);
     const invitation=beast?'<button class="poolTag'+(pin?' wanted':'')+'" data-act="hunt.'+source+'" aria-label="查看'+beast.name+'的五件专属">'+
       (pin?'<canvas data-token="'+pin.id+'" data-relic="'+pin.key+'"></canvas>★ '+pin.name:'<canvas data-beast="'+source+'"></canvas>'+beast.name+' · 战利品')+'</button>':'';
     const visible=i=>reveal||s.open.includes(i);
@@ -18970,10 +19348,11 @@ const StarPanel=(()=>{
     }
     html+=cards.map((p,i)=>{
       const slot=path.indexOf(i),on=slot>=0,face=visible(i),item=on&&reveal?offer[slot]:p;
-      const label=ij(i)+(face?'，'+title(item):'，暗格');
+      const rank=face?ranks[item.n]:0;
+      const label=ij(i)+(face?'，'+title(item)+(rank?'，已强化 '+StarRise.times(rank):''):'，暗格');
       const pinned=face&&pin&&item.relic===pin.key;
       const cls=[pinned?'pinned':'',face?'front':'back',face&&A.hunt.find(item)?'rare':'',on?'chosen':'',!on&&reveal?'dimmed':'',w.anchor===i?'anchor':'',reveal&&on?'rank'+item.lv:''].join(' ');
-      const art=face?gear(item,null,pinned?'<i class="wishPin" aria-label="心愿">★</i>':''):on?'<span class="unknown">?</span>':'';
+      const art=face?gear(item,null,StarRise.marker(rank)+(pinned?'<i class="wishPin" aria-label="心愿">★</i>':'')):on?'<span class="unknown">?</span>':'';
       return `<button class="tile ${cls}" style="${at(i)}" data-act="flip.${i}" data-star="${i}" aria-label="${label}" aria-pressed="${on}">${StarScreens.turn(s,i,face,art)}</button>`;
     }).join('');
     $('slots').innerHTML=html;StarScreens.panels(s);
@@ -18995,7 +19374,7 @@ const StarPanel=(()=>{
       }
       shelf=`<div class="forecast">${path.map((idx,i)=>{
         const p=reveal?offer[i]:cards[idx];
-        return visible(idx)?`<button data-act="${A.hunt.find(p)?'treasure.'+p.relic:'look.'+p.id}" aria-label="查看${title(p)}" class="forecast-item rank${p.lv} ${A.hunt.find(p)?'rare':''}"><canvas class="sample" data-offer="${idx}" aria-hidden="true"></canvas><span>${name(p)} · ${A.piece(p).cells.length} 格</span></button>`:'<div class="forecast-item hidden-loot"><b>?</b><span>未揭晓</span></div>';
+        return visible(idx)?`<button data-act="${A.hunt.find(p)?'treasure.'+p.relic:'look.'+p.id}" aria-label="查看${title(p)}" class="forecast-item rank${p.lv} ${A.hunt.find(p)?'rare':''}"><canvas class="sample" data-offer="${idx}" aria-hidden="true"></canvas>${StarRise.marker(ranks[p.n])}<span>${name(p)} · ${A.piece(p).cells.length} 格</span></button>`:'<div class="forecast-item hidden-loot"><b>?</b><span>未揭晓</span></div>';
       }).join('')}</div>`;
     }
     if(choosing&&k>=0&&beast){
@@ -19200,7 +19579,7 @@ const StarPack=(()=>{
   }
   function field(s,m,w,count,live=false){
     const b=A.bag(s),h=A.heroes[s.hero],n=b.area,rec=w.idea,sel=w.sel,p=s.slots[sel],o=B.enemy(s);
-    const score=rec?A.inspect(rec.next):m,prize=A.hunt.find(p);
+    const score=rec?A.inspect(rec.next):m,prize=A.hunt.find(p),ranks=A.ranks(s);
     $('game').dataset.mode=live?'battle':'pack';
     if(live){
       $('caption').innerHTML='';$('message').innerHTML='';$('shelf').innerHTML='';
@@ -19226,6 +19605,7 @@ const StarPack=(()=>{
         sub=(node?(node.prize?.on?'已生效　':'未激活　'):'')+prize.tag+' ›';
       }
       if(node?.mark.bound)main=gold(p.n)+'　'+name(p)+' · 皮带 +25% 间隔';
+      if(ranks[p.n])main=gold(p.n+' 点 '+StarRise.times(ranks[p.n]))+'　'+name(p)+' · '+preview.cells.length+' 格';
       key='item.'+sel;
     }else if(w.note){main=w.note;sub=w.sub||''}
     else if(guide){main='把 '+gold(name(s.slots[n+1]))+' 放进'+A.lines(s)[A.openingLine(s)].name+'的亮框'}
@@ -19238,13 +19618,13 @@ const StarPack=(()=>{
     $('message').innerHTML=`<button class="info pressInfo ${spun?'turning':''} ${p&&!w.note&&!rec?(prize?'relicRead':'readout'):''}" id="note" ${key?'data-act="'+key+'"':'disabled'}>${turn}<strong>${main}</strong><small>${sub}</small></button>`;
     const hand=[n,n+1,n+2].map((i,j)=>{
       const a=s.slots[i];
-      return `<button class="offer ${A.hunt.find(a)?'rare':''} ${i===rec?.i?'lifted':''} ${i===sel?'chosen':''} ${guide&&j===1?'tip':''} rank${a?.lv||0}" data-act="hand.${i}" data-hand="${i}" aria-label="候选第 ${j+1} 件，${a?P.title(a):'空位'}" aria-pressed="${i===sel}" ${rec?'disabled':''}>${a?`<canvas data-token="${i}" data-spin="${i===sel?w.spin:0}"></canvas>${P.number(a.n)}${a.lv>1?'<em>'+tier(a.lv)+'</em>':''}`:'<i aria-hidden="true">+</i>'}</button>`;
+      return `<button class="offer ${A.hunt.find(a)?'rare':''} ${i===rec?.i?'lifted':''} ${i===sel?'chosen':''} ${guide&&j===1?'tip':''} rank${a?.lv||0}" data-act="hand.${i}" data-hand="${i}" aria-label="候选第 ${j+1} 件，${a?P.title(a):'空位'}" aria-pressed="${i===sel}" ${rec?'disabled':''}>${a?`<canvas data-token="${i}" data-spin="${i===sel?w.spin:0}"></canvas>${P.number(a.n)}${StarRise.marker(ranks[a.n])}${a.lv>1?'<em>'+tier(a.lv)+'</em>':''}`:'<i aria-hidden="true">+</i>'}</button>`;
     }).join('');
     const disabled=c=>c?'disabled':'';
     const rotate=btn('rotate',icon('repeat',16)+'旋转','',disabled(!p||!!rec||w.tools));
     const tools=`<div class="benchTools">${rotate}${btn('tools',pic('key')+' '+s.charges,'',disabled(!p||!s.charges||!!rec))}</div>`;
     $('shelf').innerHTML=w.tools&&p?`<div class="options">${rotate}${A.tools.map((f,k)=>{
-      const r=A.change(p.n,k);return `<button data-act="temper.${k}" class="offer" ${disabled(!r||!s.charges)}>${pic(f.id)} <strong>${f.op} ${r?'→ '+r:'—'}</strong><small>${A.imprint(s,k).tag.replace('每次','').replace('每段','')}</small></button>`;
+      const r=A.change(p.n,k);return `<button data-act="temper.${k}" class="offer" ${disabled(!r||!s.charges)}>${pic(f.id)} <strong>${f.op} ${r?'→ '+r:'—'}</strong>${StarRise.tools(ranks,p.n,r)||'<small>'+A.imprint(s,k).tag.replace('每次','').replace('每段','')+'</small>'}</button>`;
     }).join('')}</div>`:`<div class="offers">${hand}${tools}</div>`;
     $('actions').innerHTML=rec?btn('dismiss','返回')+btn('apply',icon('confirm',19)+'这样摆','aqua'):
       w.tools?btn('tools','返回背包')+btn('item.'+sel,'装备详情','aqua'):
@@ -19673,12 +20053,12 @@ const StarLobby=(()=>{
     return row([['占格',m.used],['亮线',m.hit],['追击',m.cross],['特格',m.special]].map(([a,b])=>`<span>${a} <b>${b}</b></span>`).join(''));
   }
   function showClass(i,d,era){
-    const s=A.create(era===0?1024:era===1?A.hunt.seed(1024):A.hunt.forge(1024),i);
+    const s=A.create(era===0?1024:era===1?A.hunt.seed(1024):era===3?A.hunt.rise(1024):A.hunt.forge(1024),i);
     const b=A.bag(s),t=B.ringTrait(s),h=A.profile(s);
     const content=`<div class="portrait"><canvas data-crest="${i}"></canvas><div><b style="color:${h.color}">${h.bag} · ${b.count} 格</b><small>${h.story}</small><small>${h.trait}。</small></div></div>`;
     return content+`<canvas class="singleBag" data-mini="${d.push(s)-1}"></canvas>`+
       bit('开局 · '+h.start.map(x=>A.defs[x].name).join(' 和 '),'第一夜选中排能拿到'+A.defs[h.first].name+'。',h.first)+
-      bit('星擂独有 · '+t.name,i===1?'每种点数给星脉增加等于夜数的伤害。':i===2?era===2?'星脉附伤 5 加夜数的 5 倍，刻印每件再加 7 伤，最多 6 件。':'星脉附伤 12 加夜数的 5 倍，刻印每件再加 8 伤，最多 6 件。':t.text+'。','star');
+      bit('星擂独有 · '+t.name,era===3?'第 2、4、7 夜星脉'+t.text+'。':i===1?'每种点数给星脉增加等于夜数的伤害。':i===2?era===2?'星脉附伤 5 加夜数的 5 倍，刻印每件再加 7 伤，最多 6 件。':'星脉附伤 12 加夜数的 5 倍，刻印每件再加 8 伤，最多 6 件。':t.text+'。','star');
   }
   const ownBadge=(s,d,small='singleBag')=>`<canvas class="${small}" data-mini="${d.push(s)-1}"></canvas>`;
   const H=A.hunt;
@@ -19729,9 +20109,10 @@ const StarLobby=(()=>{
   }
   function records(data){
     const {duels,rows,pending}=data;
-    const normal=rows.filter(r=>!r.hard&&A.hunt.crafted(r)),clear=normal.filter(r=>r.wins===7);
+    const current=rows.some(r=>!r.hard&&H.rising(r));
+    const normal=rows.filter(r=>!r.hard&&(current?H.rising(r):H.crafted(r))),clear=normal.filter(r=>r.wins===7);
     const local=normal.length?'<div class="runRate">'+bit('本机常夜 · '+clear.length+' / '+normal.length+' 局通关',
-      '通关率 '+Math.round(clear.length*100/normal.length)+'%　重摆后通关 '+clear.filter(r=>r.retries>0).length+' 局<br>统计最近 40 局结算中的新版常夜','crown')+'</div>':'';
+      '通关率 '+Math.round(clear.length*100/normal.length)+'%　重摆后通关 '+clear.filter(r=>r.retries>0).length+' 局<br>统计最近 40 局结算中的'+(current?'点数强化版':'器形版')+'常夜','crown')+'</div>':'';
     const recent=duels.slice(0,42).map((r,i)=>{
       const q=r.opponent?'对手已到':r.friends?.length?'好友对战':r.expires<Date.now()?'已到期':r.state==='waiting'?'待匹配':'已保存';
       return call('report.'+i,where(r)+' · '+role(r),q);
@@ -19744,7 +20125,7 @@ const StarLobby=(()=>{
   function page(kind,arg,ctx){
     const {s,w,db,fight,last,modeName,fresh,activeRow,status}=ctx;
     const d=db.data,h=s&&A.profile(s),prefs=d.prefs;
-    const era=!s||fresh||s.phase==='end'||H.crafted(s)?2:H.active(s)?1:0,form=Number(era===2);
+    const era=ctx.invited?H.series(ctx.invited):!s||fresh||s.phase==='end'?3:H.series(s),form=Number(era>=2);
     const activeBeast=H.active(s)?StarEcho.picking(s)?Math.max(0,H.source(s)):H.id(s):0;
     const z=Number(arg),minis=[],i=Number.isInteger(z)?z:0,base=m=>ownBadge(m,minis);
     const m=s&&A.inspect(s),e=s&&B.enemy(s);
@@ -19782,6 +20163,7 @@ const StarLobby=(()=>{
       case 'help':case 'explain':
         title=kind==='help'?'七夜怎么玩':'横竖与交点';badge='book-open';
         body=bit('一　翻星取宝','再翻三格，选横、竖或斜线带走三件装备。点上方两个角可斜取，也能划线或点同线两格。','star')+
+          (era===3?bit('击败星兽 · 强化一个点数','选一个上阵数字，所有同点装备的伤害、护盾、回复和施毒倍率加 0.5。换装也有效，凑线用原点数。第七夜选一个数字传给下一局，带入一层。','orb'):'')+
           (!s||H.active(s)?bit('击败星兽 · 下一盘翻专属','下一盘有这只星兽的 5 件专属和 4 件普通装备，仍然只拿所选一线。终夜专属在下一局的首盘出现。','crown'):'')+
           bit('二　看形状塞进背包','点装备，再点空位。也能拖入、旋转、换位。同名同阶叠在一起会升阶，外观也会变。','blade')+
           bit('三　看边上的两个数','背包只算横竖。上方是当前和，金色是目标。至少两件合计等于目标就亮，同件在同一条线只算一次。','book')+
@@ -19821,11 +20203,11 @@ const StarLobby=(()=>{
         title='撤回留阵';body='<p>关闭自动匹配，撤回此浏览器提交的所有在线阵容。对手已存下的战报、你发出的链接与本机存档会保留。</p>';
         foot=btn('close','取消')+btn('forget','撤回留阵','danger');break;
       case 'restart':
-        title='开始新一局';body='<p>当前是'+where(s)+'，开启新一局会替换本局进度。已保存的战帖、历史成绩和旧版存档会留下。</p>';
+        title='开始新一局';body='<p>开启新一局会替换当前的'+where(s)+'进度。战帖和历史成绩保留。</p>';
         foot=btn('close','取消')+btn('restartConfirm','开始新一局','primary');break;
       case 'versions':
         title='版本架';badge='book-open';
-        body=bit('星匣对决 · 本版','横、竖、斜八线取宝，三种背包只按横竖计分。新局按器形占格，刃卫角落有皮带。每夜首领都能掉落 5 件专属中的装备。','crossbow')+
+        body=bit('星匣对决 · 点数强化版','击破星兽可强化上阵数字，同点装备都受益。横竖凑数和斜线取宝不变。旧进度沿用原规则，新局生效。','crossbow')+
           '<a class="bookline" href="../005/"><span>九宫星匣 · 胡桃木版</span><span>进入 ›</span></a>'+
           '<a class="bookline" href="../005-first/"><span>九宫星匣 · 首版</span><span>进入 ›</span></a>'+
           '<a class="bookline" href="../versions/"><span>所有主要版本与各版特色</span><span>打开 ›</span></a>'+
@@ -19840,6 +20222,7 @@ const StarLobby=(()=>{
             bit(h.bag,h.story+h.trait+'。','star');
           foot=btn('close','回到战斗','primary');
         }
+        if(modeName==='game'&&n===s?.hero&&!fight)body=StarRise.summary(s)+body;
         if(modeName==='home'&&(fresh||!s||s.phase==='end'))foot=btn('close','返回')+btn('choose.'+n,'选用这个背包','primary');
         break;
       }
@@ -19847,7 +20230,7 @@ const StarLobby=(()=>{
         title=h.bag+' · '+A.bag(s).count+' 格';body=base(s)+stamps(m)+call('class.'+s.hero,h.name,h.tag)+
           '<p class="dim">同一件装备经过一条线的多格，只计一次点数。</p>';break;
       case 'road':
-        title='七夜星路';body=Array.from({length:7},(_,k)=>{
+        title='七夜星路';body=StarRise.summary(s)+Array.from({length:7},(_,k)=>{
           if(StarEcho.picking(s)&&k>=s.day-1)return '<div class="bookline"><b>'+days(k+1)+'</b><span>未启程</span></div>';
           const foe=B.enemy({...s,day:k+1});
           return `<div class="bookline ${k===s.day-1?'highlight':''}"><b>${days(k+1)} · ${foe.name}</b><span>${A.arenaNights.includes(k+1)?'星擂 ':''}${A.won(s)>k?'已胜':s.day===k+1?'此夜':foe.move}</span></div>`;
@@ -19897,7 +20280,7 @@ const StarLobby=(()=>{
         title=name(p);badge='backpack';
         const secs=ms=>(Math.ceil(ms/100)/10).toFixed(1)+' 秒';
         const tags=[node.mark.hit?node.mark.hit+' 条亮线':'',node.mark.cross?'交点追击':'',node.mark.special?'职业格':'',node.mark.bound?'皮带 · 间隔 +25%':''];
-        body=item(p.id,p.lv,p,true)+trophy(p,node)+`<div class="currentStats">${StarSignals.stats(node)}</div>`+
+        body=item(p.id,p.lv,p,true)+trophy(p,node)+StarRise.detail(p,node.rank,node)+`<div class="currentStats">${StarSignals.stats(node)}</div>`+
           `<div class="signalsDetail"><b>${StarSignals.icon('cooldown')}下次出手　${secs(remaining)}</b>`+
           (ice?`<span>${StarSignals.icon('frost')}冰冻　${secs(ice)}</span>`:'')+
           `<span>已出手 ${casts} 次${echoes?' · 含 '+echoes+' 次追击':''}</span></div>`+
@@ -19906,7 +20289,7 @@ const StarLobby=(()=>{
       }
       case 'item':{
         const p=s.slots[i],node=B.build(s).nodes.find(v=>v.i===i);
-        title='装备详情';body=item(p.id,p.lv,p)+trophy(p,node);
+        title='装备详情';body=item(p.id,p.lv,p)+trophy(p,node)+StarRise.detail(p,A.ranks(s)[p.n],node);
         if(node){
           body+=row(`<span>每段伤害 ${node.atk}</span><span>加盾 ${node.def}</span><span>回血 ${node.heal}</span>`)+
             '<p>'+[U.seconds(node.ms)+' 出手',node.shots>1?node.shots+' 连射':'',node.tox?'毒 '+node.tox:'',
@@ -19945,7 +20328,7 @@ const StarLobby=(()=>{
         foot=btn('close','再摆摆','aqua')+btn('force','直接迎战','primary');break;
       case 'gift':
         title='选一道祝福';locked=true;badge='gift';
-        body=A.blessing(s).map(g=>{
+        body=StarRise.receipt(s)+A.blessing(s).map(g=>{
           const [name,text,id]=A.gifts[g];
           return `<button class="boon" data-act="bless.${g}">${bit(name,text,id)}${icon('arrow-right',18)}</button>`;
         }).join('')+'<p class="dim">效果会持续到本局结束。</p>';foot=home();break;
@@ -19953,11 +20336,14 @@ const StarLobby=(()=>{
         const r=s.past.at(-1),win=r.win,run=ctx.boss||B.run(s),rowData=activeRow;
         title=e.name+(win?' · 击破':' · 未击破');locked=true;badge=win?'victory':'shield';
         body=row(`<span>用时 <b>${U.seconds(r.ms)}</b></span><span>${win?'余血':'敌余'} <b>${win?r.hp:r.left}</b></span><span>追击 <b>${r.cross}</b></span>`);
+        const n=win?StarRise.choice(s,d):0;
+        if(n)body=StarRise.result(s,run.team,n);
         if(win&&H.active(s))body+=prizeRow(s);
         if(win&&A.arenaNights.includes(s.day)){
           const pending=rowData&&db.pending(rowData);
           const message=pending?'好友战帖已经就绪':!rowData?'战帖未完成核验，仍可继续冒险':notice(status||rowData.state);
-          body+=bit('星擂 · '+message,'使用刚才的背包满血出战，胜负不影响本局进度。','crossbow');
+          body+=n?'<div class="riseRing">星擂 · '+message+'</div>':
+            bit('星擂 · '+message,'使用刚才的背包满血出战，胜负不影响本局进度。','crossbow');
           if(rowData){
             const ready=db.opponent(rowData,rowData.opponent);
             const idx=d.duels.indexOf(rowData);
@@ -19965,15 +20351,17 @@ const StarLobby=(()=>{
               btn('lookup.'+idx,status==='checking'?'匹配中…':status==='waiting'?'查找对手':'试试匹配','aqua',status==='checking'?'disabled':''))+
               btn('challenge.'+idx,'约好友'));
           }
-        }else if(win)body+=bit(r.star?'追星成功 · 加 200 分':'背包留到下一夜',s.day===6?'选完祝福，挑战最后一只星兽。':'新的一夜可以多调 1 点目标。',r.star?'star':'purse');
-        else body+=bit('败因 · '+run.reason,e.tip,'shield')+'<p>剩余 '+s.retry+' 次重摆。'+(s.retry?'重摆会保留当前装备，换个布阵试试。':'重摆次数已经用完。')+'</p>';
-        body+=row(btn('bossLog','出招统计')+btn('bossReplay','重看战斗'));
+        }else if(win&&!n)body+=bit(r.star?'追星成功 · 加 200 分':'背包留到下一夜',s.day===6?'选完祝福，挑战最后一只星兽。':'新的一夜可以多调 1 点目标。',r.star?'star':'purse');
+        else if(!win)body+=bit('败因 · '+run.reason,e.tip,'shield')+'<p>剩余 '+s.retry+' 次重摆。'+(s.retry?'重摆会保留当前装备，换个布阵试试。':'重摆次数已经用完。')+'</p>';
+        if(!n)body+=row(btn('bossLog','出招统计')+btn('bossReplay','重看战斗'));
         const next=win?(s.day===7?'七夜结算':[2,4,6].includes(s.day)?'选择祝福':H.active(s)?'去翻牌':'下一夜'):s.retry?'重摆再战':'结算';
-        foot=home()+btn('advance',next+icon('arrow-right',17),'primary');break;
+        const number='<span data-choice>'+n+'</span>';
+        const label=n?(s.day===7?'传承 '+number+' 点 · 结算':'强化 '+number+' 点 · '+next):next;
+        foot=home()+btn('advance',(n?'<span>'+label+'</span>':label)+icon('arrow-right',17),'primary');break;
       }
       case 'bossLog':{
         const run=ctx.boss||B.run(s);
-        title='出招统计';body=lineup(s,run)+
+        title='出招统计';body=(H.rising(s)&&run.win?row(`<span>用时 <b>${U.seconds(run.ms)}</b></span><span>余血 <b>${run.hp}</b></span><span>追击 <b>${m.cross}</b></span>`)+(s.past.at(-1).star?'<p class="gold">追星成功 · 加 200 分</p>':''):'')+lineup(s,run)+
           '<p>另计伤害　毒 '+run.poisonDmg+'　星脉 '+run.heroDmg+'　反弹 '+run.reflection+'</p>';break;
       }
       case 'end':{
@@ -19981,7 +20369,7 @@ const StarLobby=(()=>{
         title=wins===7?'七夜全胜':'守过 '+wins+' 夜';badge=wins===7?'victory':'trophy';locked=true;
         body=`<div class="finishScore">${score} <small>分</small></div>`+stamps(m)+base(s)+
           '<p>'+h.bag+' · '+mode(s)+' · 摘星 '+stars+' 次</p>'+call('records','我的战帖与战绩')+call('share','发给朋友');
-        if(H.carry(s)>=0)body=prizeRow(s)+body;
+        if(H.carry(s)>=0)body=StarRise.receipt(s)+prizeRow(s)+body;
         foot=home()+btn('fresh',H.carry(s)>=0?'下局抽专属':'再开一局','primary');break;
       }
       case 'records':
@@ -20008,7 +20396,7 @@ const StarLobby=(()=>{
         body=bit(where(inv)+' · '+role(o),idx>=0?'已找到同夜同难度的通关阵容，双方将满血对决。':'战帖已保存在本机。用同版同难度打过'+days(inv.day)+'首领后，就能回应。',A.heroes[o.hero].first)+
           base(o)+stamps(A.inspect(o));
         if(inv.to&&idx<0)body+='<p class="gold">这是回传战帖，请用发起邀战的浏览器打开。</p>';
-        const canContinue=s&&s.phase!=='end'&&s.hard===inv.hard&&s.day<=inv.day;
+        const canContinue=s&&s.phase!=='end'&&s.hard===inv.hard&&s.day<=inv.day&&H.series(s)===H.series(o);
         foot=btn('unpin','取消邀战')+(idx>=0?btn('takeFriend.'+idx,'立即应战','primary'):inv.to?back():
           btn('pursue',canContinue?'继续冒险':'准备挑战','primary'));break;
       }
@@ -20065,7 +20453,11 @@ const StarLobby=(()=>{
   function mount(q,s){
     const el=$('curtain'),card=$('sheet');
     el.dataset.kind=q.kind;el.hidden=false;
-    card.innerHTML=`<header class="sheet-top">${icon(q.badge==='star'?'astrolabe':q.badge,24)}<h2 id="sheet-title">${q.title}</h2>${q.locked?'<span></span>':tool('close','关闭','close')}</header>
+    const rising=q.kind==='result'&&H.rising(s)&&s.past.at(-1)?.win;
+    const header=rising?
+      `<button data-act="bossLog" class="riseAction" aria-label="出招统计">战报</button><h2 id="sheet-title">${q.title}</h2><button data-act="bossReplay" class="riseAction" aria-label="重看战斗">回放</button>`:
+      `${icon(q.badge==='star'?'astrolabe':q.badge,24)}<h2 id="sheet-title">${q.title}</h2>${q.locked?'<span></span>':tool('close','关闭','close')}`;
+    card.innerHTML=`<header class="sheet-top">${header}</header>
       <div class="sheet-body">${q.body}</div>${q.foot?`<footer class="sheet-foot">${q.foot}</footer>`:''}`;
     $('main').inert=true;
     drawCard(q,s);card.focus({preventScroll:true});
@@ -20230,7 +20622,8 @@ const StarOffline=(()=>{
   let s=d.s,w=initial(),m,geo,modeName='home',hero=prefs.hero,fresh=false,popup=null,focusFrom=null;
   let echo=null,drag=null,glory=null,fight=null,last=null,boss=null,activeRow=null,duelReturn=null;
   let toastId,dirty=true,clock=0,lastTick=0,lastPaint=-1,flap=0,visibilityPause=false,skipAuto=false;
-  let resizeId,resetGesture=()=>{};
+  let resizeId,resetGesture=()=>{},targetCode='';
+  const invited=()=>targetCode&&targetCode===d.pending?.code?db.read(targetCode):null;
   function toast(text,delay=1950){
     clearTimeout(toastId);$('toast').textContent=text;$('toast').hidden=false;
     toastId=setTimeout(()=>$('toast').hidden=true,delay);
@@ -20242,7 +20635,7 @@ const StarOffline=(()=>{
   function redraw(){dirty=true}
   function popContext(kind,arg){
     const entry=kind==='report'?d.duels[+arg]:activeRow;
-    return {s,w,db,fight,last,modeName,fresh,boss,activeRow:entry,status:responses.get(entry?.code)};
+    return {s,w,db,fight,last,modeName,fresh,invited:invited(),boss,activeRow:entry,status:responses.get(entry?.code)};
   }
   const openFrom=(kind,arg)=>({kind,arg});
   function mount(state,restore=0){
@@ -20280,7 +20673,7 @@ const StarOffline=(()=>{
     $('home').hidden=!home;$('game').hidden=home;U.fitScreen();
     if(home){
       const count=d.duels.filter(r=>r.opponent&&!r.watched).length;
-      hero=U.home(s,prefs,fresh,d.pending,count);K.decor(s);
+      hero=U.home(s,prefs,fresh,d.pending,count,invited());K.decor(s);
     }else{
       const st=fight?.left||s;
       $('packPaint').hidden=ring||['scout','reveal'].includes(st.phase);
@@ -20328,7 +20721,8 @@ const StarOffline=(()=>{
     if(step&&fight&&fight.t>=fight.until)finish();
     requestAnimationFrame(frame);
   }
-  function home(f=false){
+  function home(f=false,target=''){
+    targetCode=target;
     resetGesture();hide();fresh=f;modeName='home';fight=null;last=null;boss=null;activeRow=null;
     w=initial();drag=null;glory=null;flap=clock;render();
     if(!f)refreshRecords();
@@ -20336,7 +20730,12 @@ const StarOffline=(()=>{
   function start(){
     const seed=crypto.getRandomValues(new Uint32Array(1))[0];
     const carried=A.hunt.carry(s)>=0&&StarEcho.capture(s);
-    s=A.create(A.hunt.forge(seed,s),prefs.hero,prefs.hard);d.history=[];modeName='game';fresh=false;last=null;boss=null;
+    const prev=A.hunt.rising(s)&&s.phase==='result'&&A.hunt.carry(s)>=0?A.next(s,StarRise.choice(s,d)):s;
+    // 只有点过对应战帖的“准备挑战”才进入旧规则。平常开局永远使用点数强化版。
+    const rival=invited(),version=rival?A.hunt.series(rival):3;
+    const launch=[x=>x,A.hunt.seed,A.hunt.forge,A.hunt.rise][version];
+    s=A.create(launch(seed,prev),prefs.hero,rival?.hard??prefs.hard);
+    targetCode='';d.history=[];d.raise=0;modeName='game';fresh=false;last=null;boss=null;
     d.victory=carried?{...carried,next:s.seed}:null;
     progress(s);
   }
@@ -20543,7 +20942,7 @@ const StarOffline=(()=>{
       show('versusResult');return;
     }
     boss=f.run;
-    if(!f.replay){s=A.settle(s,boss);d.victory=StarEcho.capture(s);persist()}
+    if(!f.replay){d.raise=0;s=A.settle(s,boss);d.victory=StarEcho.capture(s);persist()}
     S.play(boss.win?4:3,boss.win?1:.7,.34);w=initial();render();
     afterBoss(!f.replay);
   }
@@ -20695,8 +21094,17 @@ const StarOffline=(()=>{
       prefs.speed=prefs.speed%3+1;P.controls(fight.paused,prefs.speed);persist();return;
     }
     if(a==='finish')return finish();
+    if(a==='raise'){
+      if(popup?.kind!=='result'||!A.choices(s).includes(i))return;
+      skipAuto=true;d.raise=i;persist();StarRise.select(s,i);
+      return;
+    }
     if(a==='advance'){
-      const next=A.next(s);return progress(next,next?.phase==='pack');
+      if(popup?.kind!=='result')return;
+      const n=StarRise.choice(s,d),next=A.next(s,n);
+      if(!next)return;
+      if(n)S.play(4,1.07,.24);
+      d.raise=0;return progress(next,next.phase==='pack');
     }
     if(a==='bless'){S.play(4,1.15,.27);return progress(A.bless(s,arg))}
     if(a==='lookup')return lookup(d.duels[i],false,true);
@@ -20708,10 +21116,12 @@ const StarOffline=(()=>{
     }
     if(a==='versusReplay')return versus(last.row,last.peer,last.source,true);
     if(a==='afterDuel')return afterDuel();
-    if(a==='unpin'){d.pending=null;persist();close();render();return}
+    if(a==='unpin'){targetCode='';d.pending=null;persist();close();render();return}
     if(a==='pursue'&&d.pending){
-      if(live()&&s.hard===d.pending.hard&&s.day<=d.pending.day)return resume();
-      prefs.hard=d.pending.hard;persist();home(true);toast('难度已对齐，选职业后开启星匣');return;
+      const rival=db.read(d.pending.code);
+      if(!rival)return show('invalidInvite');
+      if(live()&&s.hard===rival.hard&&s.day<=rival.day&&A.hunt.series(s)===A.hunt.series(rival))return resume();
+      home(true,d.pending.code);toast('已对齐好友的规则和难度');return;
     }
     if(a==='copy'||a==='send')return L.send(popup.info,a==='send',toast);
     if(a==='offline'){
