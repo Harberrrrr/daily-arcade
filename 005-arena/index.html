@@ -14811,7 +14811,13 @@ const StarTouch=(()=>{
     function press(e){
       if(e.button!==0||e.isPrimary===false)return;
       StallSound.enter();quietUntil=0;
-      const d=get(),o=spot(e);
+      const d=get();
+      // 浏览器可能在刚拖放后省略下一次触控 click。只在原按钮内抬手才撤销。
+      const undo=e.pointerType==='touch'&&e.target?.closest?.('[data-act="undo"]');
+      if(undo&&!undo.disabled&&d?.s.phase==='pack'&&!touch){
+        touch={id:e.pointerId,undo};return;
+      }
+      const o=spot(e);
       if(!d||!o||touch)return;
       const {s,m,w}=d;
       if(o.type==='star'&&s.phase==='scout'){
@@ -14851,6 +14857,7 @@ const StarTouch=(()=>{
       }
       if(touch.id!==e.pointerId||!d)return;
       const t=touch;
+      if(t.undo){if(!t.undo.contains(document.elementFromPoint(e.clientX,e.clientY)))t.outside=true;return}
       if(!t.dragging&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<7)return;
       if(!t.dragging){
         t.dragging=true;try{root.setPointerCapture(e.pointerId)}catch{}
@@ -14872,6 +14879,12 @@ const StarTouch=(()=>{
     function release(e,cancel=false){
       const t=touch;
       if(!t||t.id!==e.pointerId)return;
+      if(t.undo){
+        clear();quietUntil=performance.now()+380;
+        if(cancel||!get()||t.undo.disabled||t.outside||!t.undo.contains(document.elementFromPoint(e.clientX,e.clientY)))return;
+        if(e.cancelable)e.preventDefault();
+        callbacks.action('undo');return;
+      }
       if(!cancel&&t.dragging)move(e);
       clear();if(!t.dragging)return;
       quietUntil=performance.now()+380;
