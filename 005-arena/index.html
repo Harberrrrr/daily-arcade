@@ -14642,6 +14642,27 @@ const StarPack=(()=>{
     paint($('packPaint'),g=>StarBagArt.draw(g,show,result,x,y,u,{selected:future&&selection<b.area?selection:-1,focus,mini:false}));
     return geo;
   }
+  // 围住同一格的两条边必须属于同一件装备。直边贴靠、斜角相接和跨行首尾都不算嵌合。
+  function interlock(before,s,m){
+    const b=A.bag(s),moved=i=>before.slots[i]?.uid!==s.slots[i].uid||before.slots[i]?.rot!==s.slots[i].rot;
+    let reverse='';
+    for(const i of m.ids){
+      for(const z of m.parts[i]){
+        const x=z%b.w,around=[z-b.w,z+b.w,x>0?z-1:-1,x+1<b.w?z+1:-1];
+        const seen=new Set();
+        for(const cell of around){
+          const j=m.owner[cell];
+          if(!(j>=0)||i===j)continue;
+          if(!seen.has(j)){seen.add(j);continue}
+          if(!moved(i)&&!moved(j))continue;
+          const cue=name(s.slots[i])+'嵌入'+name(s.slots[j])+'的缺口';
+          if(moved(i))return cue;
+          reverse=cue;
+        }
+      }
+    }
+    return reverse;
+  }
   function field(s,m,w,count,live=false){
     const b=A.bag(s),h=A.heroes[s.hero],n=b.area,rec=w.idea,sel=w.sel,p=s.slots[sel],o=B.enemy(s);
     const score=rec?A.inspect(rec.next):m;
@@ -14742,7 +14763,7 @@ const StarPack=(()=>{
       g.globalAlpha=1;
     });
   }
-  return {paint,xy,coord,minis,layout,frame,board,field,decor,blink,predict};
+  return {paint,xy,coord,minis,layout,frame,board,field,decor,blink,predict,interlock};
 })();
 
 'use strict';
@@ -15544,12 +15565,19 @@ const StarOffline=(()=>{
     const old=A.inspect(s),next=A.inspect(q);
     d.history.push(V.slots(s));if(d.history.length>32)d.history.shift();
     const merged=q.slots.find(p=>p&&s.slots.some(x=>x?.uid===p.uid&&x.lv<p.lv));
-    const gain=next.hit-old.hit;
-    const announce=next.cross>old.cross?'横竖交点 · 追击就绪':gain>0?'点亮 '+gain+' 条新线':'';
-    s=q;w={...initial(),sel,note:note||announce,sub:sub||announce};drag=null;
+    const lit=next.lines.filter(l=>l.hit&&!old.lines[l.k].hit),line=lit[0];
+    const seam=K.interlock(s,q,next);
+    const sum=line?line.values.join('+')+'='+line.sum:'';
+    const announce=next.cross>old.cross?'横竖交点 · 追击就绪':lit.length>1?'点亮 '+lit.length+' 条新线':
+      line?'点亮'+line.name+' · '+(line.count<=4?sum:line.sum+' 点'):'';
+    const title=merged?'升阶 · '+name(merged):note||announce||(seam?'轮廓吻合 · 还剩 '+(A.bag(q).count-next.used)+' 格':'');
+    const effect=line&&(line.even?'偶数成线 · 每轮星脉加盾':line.odd?'奇数成线 · 装备出招附伤':'横竖都亮时，交点装备会追击');
+    const detail=sub||(announce&&title!==announce?announce:seam)||
+      (line&&(lit.length>1||next.cross>old.cross||line.count>4)?line.name+'　'+sum:effect||'');
+    s=q;w={...initial(),sel,note:title,sub:detail};drag=null;
     if(merged){
       glory={kind:'merge',state:s,id:merged.id,lv:merged.lv,start:clock};
-      w.note='升阶 · '+name(merged);S.play(4,1.07,.32);
+      S.play(4,1.07,.32);
     }else if(announce)S.play(4,1.16,.25);else S.play(0,1.07,.2);
     persist();render();
   }
