@@ -2,9 +2,9 @@
 // 只在玩家主动保存后安装。构建时写入网页和本期七项静态资源的清单。
 const scope=self.registration.scope;
 const prefix='stars-arena-v1-'+new URL(scope).pathname+':';
-const version=prefix+'jySGSYJfhOK7QdpFp22PUfi1bhfNSUCfOROr+LSZSi0=';
+const version=prefix+'URUFvAwnY9KcBiBz6GGJLZAUrFWlVgjbY1st7SUS+mk=';
 const digests={
-  "index.html": "Obv9WTpm9xE6sreD5G7DQE/gZgg+sGW9tPztR6+cbpA=",
+  "index.html": "JK8zb3X9WQBm7xOlKYK/Em73PWZC0A8xHGenuhaGA50=",
   "arcade.webmanifest": "1fxA0Fe7B8R1xz8h+UeT7tZMl4JOuhMrQAQvSZpTQfc=",
   "../005/star-192.png": "SgqILlQfVsuo3Evg7XMAzePY+oQ38bMqiK8ogzbmIBs=",
   "../005/star-512.png": "h3MbkM2BlUcMEkWE24XUSEVAgDMizlOi5bU50EzjI7s=",

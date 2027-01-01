@@ -843,6 +843,7 @@ button.entry .glyph{flex:none;width:19px;height:19px}
   transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 0 1px #15433f,0 0 6px #4ac49b;opacity:.86;
 }
 #slots .can-merge:after{background:#ffe97f;box-shadow:0 0 0 2px #763922,0 0 14px #ffc95f;width:8px;height:8px}
+#slots .bonus-cell.can-place:after{top:82%}
 #slots .goal.gain{outline:2px solid #aaffdf;outline-offset:-2px}
 #slots .goal.loss{--bg:var(--art-red);color:white}
 #slots .goal.loss b{color:white}
@@ -1017,6 +1018,7 @@ button.entry .glyph{flex:none;width:19px;height:19px}
 #game[data-mode] #message{border-image:none;background:#141d34;color:#d9e3f3;clip-path:var(--cut)}
 #app #game[data-mode] #message #note{gap:1px;line-height:1.06;text-shadow:0 1px #0a0c22}
 #app #game #note strong{font-size:clamp(12px,calc(var(--sw)*.036),16px);color:#f9e3af}
+#app #game #note strong.boosted{color:#87ffce}
 #app #game #note small{font:clamp(11px,calc(var(--sw)*.0315),14px)/1.1 var(--font);color:#aec7e5}
 #app #game #note small:empty{display:none}
 #app #game #note .gold{color:#ffdc77}
@@ -4724,10 +4726,12 @@ const StarAtlas=(()=>{
   const between=(a,b)=>a===b?-1:(through[a]?.find(j=>paths[j].includes(b))??-1);
   const arrows=['←','←','←','↓','↓','↓','↘','↙'];
   const heroes=[
-    {name:'刃卫',color:'#ffa280',tag:'偶数护体',story:'偶数装备增强 20%，每次再加 1 盾。',bag:'赤铜战匣',trait:'偶数压住铆钉，每次多 2 盾',start:['claw','blade'],first:'crossbow',hp:108},
-    {name:'星术师',color:'#8fe5ff',tag:'奇数连星',story:'奇数装备增强 20%，另打 1 伤、回 2 血。',bag:'月轮法囊',trait:'奇数压住月石，间隔缩短 25%',start:['vial','book'],first:'wand',hp:108},
-    {name:'机巧师',color:'#ffd06c',tag:'金器巧造',story:'金器多 1 次，刻印增强 50%，初盾带分月。',bag:'齿轮匣',trait:'刻印压住齿轮，每段多 3 伤',start:['shield','bell'],first:'armor',hp:112}
+    {name:'刃卫',color:'#ffa280',tag:'偶数护体',story:'偶数装备增强 20%，每次再加 1 盾。',bag:'赤铜战匣',trait:'偶数装备盖住盾纹，每次多 2 盾',start:['claw','blade'],first:'crossbow',hp:108},
+    {name:'星术师',color:'#8fe5ff',tag:'奇数连星',story:'奇数装备增强 20%，另打 1 伤、回 2 血。',bag:'月轮法囊',trait:'奇数装备盖住沙漏，间隔缩短 25%',start:['vial','book'],first:'wand',hp:108},
+    {name:'机巧师',color:'#ffd06c',tag:'金器巧造',story:'金器多 1 次，刻印增强 50%，初盾带分月。',bag:'齿轮匣',trait:'刻印装备盖住闪电，每段多 3 伤',start:['shield','bell'],first:'armor',hp:112}
   ];
+  // 摆放预览、灵感和战斗共用职业格判定。覆盖多格仍只加成一次。
+  const canBoost=(hero,n,rune)=>hero===2?rune>=0:n%2===hero;
   const targets=[
     [12,10,14,16,9,13, 10,13,12,16,11,14],
     [8,11,9,15,13,12,7, 7,12,13,15,14,11,8],
@@ -4976,7 +4980,7 @@ const StarAtlas=(()=>{
     for(const i of layout.ids){
       const m=marks[i],p=s.slots[i];
       m.cross=!!m.row&&!!m.col;
-      m.special=layout.parts[i].some(z=>b.special[z])&&(s.hero===2?p.rune>=0:p.n%2===s.hero);
+      m.special=layout.parts[i].some(z=>b.special[z])&&canBoost(s.hero,p.n,p.rune);
     }
     const n=key=>result.filter(l=>l[key]).length;
     return {...layout,lines:result,marks,hit:n('hit'),even:n('even'),odd:n('odd'),full:n('full'),
@@ -5093,7 +5097,7 @@ const StarAtlas=(()=>{
   function score(s){
     return s.past.reduce((n,x)=>n+(x.win?(x.star?starPoints:0)+150*x.day+x.hit*50+x.cross*75+Math.ceil(x.hp/2)+Math.max(0,100-Math.floor(x.ms/150)):0),0);
   }
-  return {digits,paths,names,arrows,through,between,heroes,targets,bags,bag,capacity,lines,firstDrop,firstLine,arenaNights,
+  return {digits,paths,names,arrows,through,between,heroes,canBoost,targets,bags,bag,capacity,lines,firstDrop,firstLine,arenaNights,
     defs,tools,imprint,gifts,random,create,flip,possibilities,award,uncover,offers,take,inspect,newGear,star,track,stars,starPoints,
     piece,turn,shapes,footprint,layoutOf,neighbors,leftOf,mergeable,move,rotate,discard,change,temper,tune,align,blessing,
     won,repeated,formation,settle,next,bless,score};
@@ -11731,7 +11735,7 @@ const StarSuggest=(()=>{
             if(i===j&&!r&&k===-1)continue;
             const v=k<0?p.n:A.change(p.n,k);
             if(!v)continue;
-            const bonus=specialCell&&(s.hero===2?p.rune>=0||k>=0:s.hero===v%2);
+            const bonus=specialCell&&A.canBoost(s.hero,v,k<0?p.rune:k);
             if(oldSpecial&&!bonus)continue;
             const add=mask&goal[v]&~lit,all=lit|add,heal=needsHeal&&k===3;
             if(!add&&!(bonus&&!oldSpecial)&&!heal&&(active||k>=0))continue;
@@ -11744,7 +11748,7 @@ const StarSuggest=(()=>{
               (active?0:4+p.lv+cells.length*.1);
             if(points<=score)continue;
             const message=extra?'交点触发追击':add?'凑齐行列目标':heal?'回血抵消穿盾':
-              bonus?['铆钉强化护盾','月石加快出手','齿轮强化刻印'][s.hero]:r?'旋转填入空位':'放入空位参战';
+              bonus?['盾纹多给 2 盾','沙漏间隔 −25%','闪电每段多 3 伤'][s.hero]:r?'旋转填入空位':'放入空位参战';
             const tip=safe(i,j,r,k,(k<0?'':A.tools[k].name+'·')+message);
             if(tip){best=tip;score=points}
           }
@@ -13051,28 +13055,85 @@ const StarBagArt=(()=>{
     }
     disk(g,t,x,y,round(.84*r));disk(g,c,x,y-1,round(.78*r));
   }
-  function socket(g,hero,x,y,r){
-    const p=cloth[hero],s=i=>max(1,round(i*r/12));
-    disk(g,ink,x,y,r);disk(g,p[4],x,y,r-1);
-    if(hero===0){
-      const R=r-1;
-      for(let j=-R;j<=R;j++){
-        const u=min(s(8),R-abs(j)+s(5));
-        box(g,j<0?'#a6a2ac':'#65617a',x-u,y+j,2*u+1);
-      }
-      disk(g,'#42273a',x,y,s(8));disk(g,p[5],x,y,s(7));disk(g,p[6],x,y-1,s(6));
-      jewel(g,x,y,s(5),'#bf3124','#70212c','#f65732');shine(g,ivory,x-1,y-1,s(2));
-    }else if(hero===1){
-      disk(g,'#182853',x,y,r-2);arc(g,p[6],x,y,r-1);
-      disk(g,'#5785ed',x,y,s(8));disk(g,'#c5f5ff',x,y-1,s(7));
-      disk(g,'#253273',x+s(3),y-s(3),s(6));
-      shine(g,'#91ffff',x+s(4),y-s(3),s(3));box(g,'#fff',x+s(4),y-s(3));
-      for(const d of [-1,1])jewel(g,x+d*r,y,s(2),p[7],p[5],p[6]);
-    }else{
-      disk(g,'#10262a',x,y,r-1);cog(g,x,y,r,p[6],p[5]);
-      disk(g,p[4],x,y,s(6));disk(g,'#123d3f',x,y,s(5));
-      jewel(g,x,y,s(4),'#51e3ae','#0c8265','#b9ffe0');
-      arc(g,ivory,x,y,s(9),3.4,4.8);
+  // 职业格用嵌在底布里的线刻，留出四角和轮廓。缩略图单独用九像素字模。
+  const sockets=[
+    {
+      ink:['#ab6950','#d39369'],lit:['#ff9742','#fff2a5'],
+      art:[
+        '......+++......',
+        '...++++#++++...',
+        '.++###...###++.',
+        '.##....+....##.',
+        '.##....+....##.',
+        '.##..+++++..##.',
+        '.##....+....##.',
+        '.##....+....##.',
+        '..##.......##..',
+        '..##.......##..',
+        '...##.....##...',
+        '....##...##....',
+        '.....##.##.....',
+        '......###......',
+        '.......#.......'
+      ],
+      mini:['...+++...','.++...++.','.#..+..#.','.#.+++.#.','.#..+..#.','..#...#..','..#...#..','...#.#...','....#....']
+    },{
+      ink:['#7384ba','#a1bce8'],lit:['#67cdff','#d7ffff'],
+      art:[
+        '..+++++++++++..',
+        '..###########..',
+        '...#.......#...',
+        '...#.+++++.#...',
+        '...##.###.##...',
+        '....##.#.##....',
+        '.....##.##.....',
+        '......+++......',
+        '.....##.##.....',
+        '....##.+.##....',
+        '...##.....##...',
+        '...#..+++..#...',
+        '...#.+++++.#...',
+        '..###########..',
+        '..+++++++++++..'
+      ],
+      mini:['.+++++++.','..#...#..','..#.+.#..','...#.#...','....+....','...#.#...','..#.+.#..','..#+++#..','.#######.']
+    },{
+      ink:['#509985','#86c6a4'],lit:['#3aefb7','#e6ffb1'],
+      art:[
+        '........+++....',
+        '.......+++.....',
+        '......+++#.....',
+        '......++#......',
+        '.....+++#......',
+        '....+++#.......',
+        '...++++++++++..',
+        '..##########...',
+        '.......#++#....',
+        '......#++#.....',
+        '......#++......',
+        '.....#++.......',
+        '.....#+........',
+        '....++.........',
+        '....+..........'
+      ],
+      mini:['.....++..','....++...','...++....','..++.....','.#######.','.....++..','....++...','...++....','..+......']
+    }
+  ];
+  function socket(g,hero,x,y,u,lit){
+    const mark=sockets[hero],small=u<25,rows=small?mark.mini:mark.art;
+    const [a,b]=lit?mark.lit:mark.ink,side=max(rows.length,round(u*.46));
+    const base=floor((u-side)/2),glyph=surface(rows.length,rows.length);
+    rows.forEach((line,j)=>{
+      for(let i=0;i<line.length;i++)if(line[i]!=='.')box(glyph,line[i]==='+'?b:a,i,j);
+    });
+    if(lit)box(g,a+'21',x+2,y+2,u-4,u-4);
+    g.drawImage(glyph.canvas,x+base,y+base,side,side);
+    if(small)return;
+    const inset=round(u*.12),arm=max(3,round(u*.13)),w=lit?2:1;
+    for(const dx of [-1,1])for(const dy of [-1,1]){
+      const i=x+(dx<0?inset:u-inset-w),j=y+(dy<0?inset:u-inset-w);
+      box(g,lit?b:a,i+(dx<0?0:w-arm),j,arm,w);
+      box(g,lit?b:a,i,j+(dy<0?0:w-arm),w,arm);
     }
   }
   // 大底纹有意跨格，空包能看见整幅暗花。装好装备后缝线仍指示可落点。
@@ -13147,8 +13208,8 @@ const StarBagArt=(()=>{
     g.restore();
   }
   const frames=new Map();
-  function frame(hero,b,u,mini){
-    const key=[hero,u,mini].join('/');
+  function frame(hero,b,u,mini,lit){
+    const key=[hero,u,mini,lit].join('/');
     if(frames.has(key))return frames.get(key);
     const w=b.w*u,h=b.h*u,p=cloth[hero],g=surface(w+6,h+6);
     g.translate(3,3);g.save();g.beginPath();
@@ -13179,7 +13240,7 @@ const StarBagArt=(()=>{
       }
       box(g,ink,x,y,u);box(g,ink,x,y,1,u);
       box(g,p[3],x,y+u-1,u);box(g,p[3],x+u-1,y,1,u);
-      if(b.special[i])socket(g,hero,x+m,y+m,max(4,round(u*.315)));
+      if(b.special[i])socket(g,hero,x,y,u,lit);
       else if(!low){
         const v=max(2,round(u*.069));shine(g,p[2],x+m,y+m+1,v);
         shine(g,p[3],x+m,y+m,v);box(g,p[1],x+m,y+m);
@@ -13407,7 +13468,8 @@ const StarBagArt=(()=>{
     const b=A.bag(s),k=max(14,min(72,round(u))),mini=!!options.mini,focus=m.lines[options.focus??-1];
     g.save();g.imageSmoothingEnabled=false;
     g.translate(x,y);g.scale(u/k,u/k);
-    g.drawImage(frame(s.hero,b,k,mini),-3,-3);
+    const held=s.slots[options.lift??options.held];
+    g.drawImage(frame(s.hero,b,k,mini,!!held&&A.canBoost(s.hero,held.n,held.rune)),-3,-3);
     for(const line of m.lines){
       if(line!==focus&&!line.hit)continue;
       const r=line===focus,q=r?'#ffe397':'#5fffe3';
@@ -14695,6 +14757,15 @@ const StarPack=(()=>{
   const {$,pic,icon,btn,tool,name,tier,gold}=U;
   const xy=(b,z)=>[z%b.w,Math.floor(z/b.w)];
   const coord=(b,z)=>{const [x,y]=xy(b,z);return (y+1)+' 行 '+(x+1)+' 列'};
+  const boosts=[
+    {mark:'盾纹',need:'需偶数',gain:'护盾 +2'},
+    {mark:'沙漏',need:'需奇数',gain:'间隔 −25%'},
+    {mark:'闪电',need:'需刻印',gain:'伤害 +3'}
+  ];
+  function bonusTip(hero,p){
+    const {mark,need,gain}=boosts[hero];
+    return A.canBoost(hero,p.n,p.rune)?'盖住'+mark+' · '+gain:mark+need;
+  }
   const paint=(c,fn,dpr=2)=>{
     const a=U.fit(c,c.clientWidth,c.clientHeight,Math.min(devicePixelRatio||1,dpr));
     if(!a)return;
@@ -14798,10 +14869,10 @@ const StarPack=(()=>{
     }
     let buttons='';
     for(const z of b.each){
-      const [c,r]=xy(b,z),i=m.owner[z],p=s.slots[i],label=coord(b,z)+'，'+(p?P.title(p):b.special[z]?'职业特格':'空位');
+      const [c,r]=xy(b,z),i=m.owner[z],p=s.slots[i],label=coord(b,z)+'，'+(p?P.title(p):b.special[z]?A.heroes[s.hero].trait:'空位');
       const placeable=!w.idea&&selection>=0&&i===-1&&A.move(s,selection,z,false,w.spin);
       const merge=!w.idea&&selection>=0&&selection!==i&&i===z&&A.mergeable(s.slots[selection],p);
-      buttons+=`<button class="cell ${placeable?'can-place':merge?'can-merge':''}" aria-label="${label}${placeable?'，可以摆放':merge?'，可合成':''}" data-act="cell.${z}" data-cell="${z}" style="${rect(x+u*c,y+u*r,u,u)}" ${w.idea?'disabled':''}></button>`;
+      buttons+=`<button class="cell ${placeable?'can-place':merge?'can-merge':''}${b.special[z]?' bonus-cell':''}" aria-label="${label}${placeable?'，可以摆放':merge?'，可合成':''}" data-act="cell.${z}" data-cell="${z}" style="${rect(x+u*c,y+u*r,u,u)}" ${w.idea?'disabled':''}></button>`;
     }
     for(const l of result.lines){
       const {k,row,idx,hit,full,sum,target}=l,lit=hit&&!m.lines[k].hit;
@@ -14812,7 +14883,7 @@ const StarPack=(()=>{
     }
     buttons+=`<button class="key-label" data-act="explain" style="${rect(x+b.w*u+4,y-top-3,right,top)}"><span>和</span><b>标</b></button>`;
     const area=$('slots');area.className='bag';delete area.dataset.preview;area.style.setProperty('--unit',u+'px');area.innerHTML=buttons;
-    paint($('packPaint'),g=>StarBagArt.draw(g,show,result,x,y,u,{selected:future&&selection<b.area?selection:-1,focus,mini:false}));
+    paint($('packPaint'),g=>StarBagArt.draw(g,show,result,x,y,u,{selected:future&&selection<b.area?selection:-1,held:w.idea?-1:selection,focus}));
     return geo;
   }
   // 围住同一格的两条边必须属于同一件装备。直边贴靠、斜角相接和跨行首尾都不算嵌合。
@@ -14856,8 +14927,9 @@ const StarPack=(()=>{
       sub=(rec.shift?'':(rec.k>=0?A.tools[rec.k].op+'  ':'')+rec.reason)+'　亮线 '+m.hit+' → '+score.hit+'　追击 '+m.cross+' → '+score.cross;key='';
     }else if(p){
       const preview=A.piece(p,w.spin),node=m.nodes?.find(q=>q.i===sel);
-      main=`${gold(p.n)}　${name(p)} · ${preview.cells.length} 格`;
-      sub=w.note||(node?sig.stats(node):'拖入背包 · 点此看详情')+' ›';
+      const effect=node?.mark.special?gold(boosts[s.hero].gain):preview.cells.length+' 格';
+      main=`${gold(p.n)}　${name(p)} · ${effect}`;
+      sub=w.note||(node?sig.stats(node):bonusTip(s.hero,p))+' ›';
       key='item.'+sel;
     }else if(w.note){main=w.note;sub=w.sub||''}
     else if(guide){main='把 '+gold(name(s.slots[n+1]))+' 放进'+A.lines(s)[A.firstLine[s.hero]].name+'的亮框'}
@@ -14913,12 +14985,13 @@ const StarPack=(()=>{
   function lift(s,m,geo,i,spin){
     const holder=$('slots'),{x,y,u,b}=geo,p=s.slots[i];
     holder.classList.add('moving');
-    if(i<b.area)paint($('packPaint'),g=>StarBagArt.draw(g,s,m,x,y,u,{lift:i}));
-    else $('shelf').querySelector('[data-hand="'+i+'"]')?.classList.add('lifted');
+    paint($('packPaint'),g=>StarBagArt.draw(g,s,m,x,y,u,{lift:i}));
+    if(i>=b.area)$('shelf').querySelector('[data-hand="'+i+'"]')?.classList.add('lifted');
     const info=$('note');
     info.classList.remove('turning');info.classList.add('readout');info.querySelector('.turnPreview')?.remove();
-    info.querySelector('strong').textContent=name(p)+' · '+A.piece(p,spin).cells.length+' 格';
-    return {i,spin};
+    const title=name(p)+' · '+A.piece(p,spin).cells.length+' 格';
+    info.querySelector('strong').textContent=title;
+    return {i,spin,title};
   }
   // 只在落点或方向变动时重画下方轮廓。手边的装备由手势控制。
   function predict(s,m,geo,drag,drop){
@@ -14941,10 +15014,17 @@ const StarPack=(()=>{
       if(el.firstElementChild.textContent!==String(l.sum))el.firstElementChild.textContent=l.sum;
     }
     const rest=i===j&&!spin;
-    const note=!drop||rest?'拖到空位':merged?'松手合成 · '+name(out.slots[j]):
+    const note=!drop||rest?bonusTip(s.hero,s.slots[i]):merged?'松手合成 · '+name(out.slots[j]):
       out&&s.slots[j]&&i!==j?'松手换位':out&&hand?'放回候选栏':
       out?StarSignals.stats(after.nodes.find(q=>q.i===j)):spaceHint(s,m,drag);
-    const summary=$('note').querySelector('small');
+    const info=$('note'),summary=info.querySelector('small');
+    const covered=out&&!hand&&after.parts[j]?.some(z=>b.special[z]);
+    const bonus=boosts[s.hero],active=covered&&after.marks[j].special;
+    const title=covered?name(out.slots[j])+' · '+(active?bonus.gain:bonus.need):drag.title;
+    if(drag.lastTitle!==title){
+      const strong=info.querySelector('strong');
+      strong.textContent=title;strong.classList.toggle('boosted',!!active);drag.lastTitle=title;
+    }
     if(drag.lastNote!==note){summary.innerHTML=note;drag.lastNote=note}
     const score=$('caption').querySelector('.bagscore');
     if(after.hit!==drag.hit||after.cross!==drag.cross){
@@ -16302,7 +16382,7 @@ const StarOffline=(()=>{
       lift:(i,spin)=>{drag=K.lift(s,m,geo,i,spin)},
       hover:(r,spin)=>{
         if(!drag||!ready())return;
-        if(drag.spin!==spin)drag={i:drag.i,spin};
+        if(drag.spin!==spin){drag.spin=spin;drag.hint=''}
         K.predict(s,m,geo,drag,r);
       },
       finish:finishDrag
