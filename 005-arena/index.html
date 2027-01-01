@@ -901,6 +901,19 @@ button.entry .glyph{flex:none;width:19px;height:19px}
 #game[data-mode] #actions button:not(.primary){font-size:var(--body)}
 #game[data-mode] #actions .primary{font-size:var(--btn)}
 #game .benchTools [data-act=tools]:enabled{color:#a3ffe4;background:#123e46;box-shadow:inset 0 2px #377770,inset 0 -3px #101326,inset 0 -4px #236068}
+#shelf [data-act=rotate]{touch-action:none}
+#shelf .options [data-act=rotate]:not(.in-hand),
+#shelf .benchTools .in-hand + button,
+#shelf .options .in-hand ~ .offer:last-child{display:none}
+#game #shelf [data-act=rotate].in-hand{
+  grid-row:1 / -1;grid-column:-2 / -1;z-index:10;min-height:0;gap:3px;padding:1px;
+  color:#c2fff1;font-size:var(--body);border-image:none;clip-path:var(--cut);
+  background:#10534e;box-shadow:inset 0 2px #92ffe2,inset 0 -4px #0c2c3b,inset 0 0 0 2px #3da995;
+}
+#game #shelf [data-act=rotate].in-hand.pressed{
+  color:#0c2730;background:#91ffdf;box-shadow:inset 0 3px #338f81,inset 0 -2px #3cb49f;
+}
+#game #shelf .in-hand.pressed .glyph{transform:rotate(90deg)}
 
 /* 斜纹蓝带与生命分层。毒和灼烧在生命末端预告下一跳，蓄力线在下方。 */
 #app #game[data-mode] #gauge{
@@ -1153,12 +1166,12 @@ button.entry .glyph{flex:none;width:19px;height:19px}
       <div id="message" aria-live="polite"></div>
       <div id="shelf"></div>
       <div id="actions"></div>
+      <canvas id="dragGear" aria-hidden="true" hidden></canvas>
     </section>
   </main>
   <div id="curtain" hidden>
     <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1"></section>
   </div>
-  <canvas id="dragGear" aria-hidden="true" hidden></canvas>
   <div id="toast" role="status" hidden></div>
 </div>
 <script>(function(module,require){
@@ -14860,8 +14873,9 @@ const StarPack=(()=>{
       return `<button class="offer ${i===rec?.i?'lifted':''} ${i===sel?'chosen':''} ${guide&&j===1?'tip':''} rank${a?.lv||0}" data-act="hand.${i}" data-hand="${i}" aria-label="候选第 ${j+1} 件，${a?P.title(a):'空位'}" aria-pressed="${i===sel}" ${rec?'disabled':''}>${a?`<canvas data-token="${i}" data-spin="${i===sel?w.spin:0}"></canvas>${P.number(a.n)}${a.lv>1?'<em>'+tier(a.lv)+'</em>':''}`:'<i aria-hidden="true">+</i>'}</button>`;
     }).join('');
     const disabled=c=>c?'disabled':'';
-    const tools=`<div class="benchTools">${btn('rotate',icon('repeat',16)+'旋转','',disabled(!p||!!rec))}${btn('tools',pic('key')+' '+s.charges,'',disabled(!p||!s.charges||!!rec))}</div>`;
-    $('shelf').innerHTML=w.tools&&p?`<div class="options">${A.tools.map((f,k)=>{
+    const rotate=btn('rotate',icon('repeat',16)+'旋转','',disabled(!p||!!rec||w.tools));
+    const tools=`<div class="benchTools">${rotate}${btn('tools',pic('key')+' '+s.charges,'',disabled(!p||!s.charges||!!rec))}</div>`;
+    $('shelf').innerHTML=w.tools&&p?`<div class="options">${rotate}${A.tools.map((f,k)=>{
       const r=A.change(p.n,k);return `<button data-act="temper.${k}" class="offer" ${disabled(!r||!s.charges)}>${pic(f.id)} <strong>${f.op} ${r?'→ '+r:'—'}</strong><small>${A.imprint(s,k).tag.replace('每次','').replace('每段','')}</small></button>`;
     }).join('')}</div>`:`<div class="offers">${hand}${tools}</div>`;
     $('actions').innerHTML=rec?btn('dismiss','返回')+btn('apply',icon('confirm',19)+'这样摆','aqua'):
@@ -14906,7 +14920,7 @@ const StarPack=(()=>{
     info.querySelector('strong').textContent=name(p)+' · '+A.piece(p,spin).cells.length+' 格';
     return {i,spin};
   }
-  // 只在落点变动时画下方轮廓。被提起的原画只绘制一次，由手势控制它移动。
+  // 只在落点或方向变动时重画下方轮廓。手边的装备由手势控制。
   function predict(s,m,geo,drag,drop){
     const holder=$('slots'),{x,y,u,b}=geo,{i,spin}=drag;
     const j=drop?.j??-1,out=drop?.out,hand=j>=b.area;
@@ -15034,8 +15048,13 @@ const StarTouch=(()=>{
   function bind(get,callbacks){
     const root=U.$('app'),ghost=U.$('dragGear');
     let touch=null,quietUntil=0;
+    const extras=new Set();
     const clear=()=>{
       if(touch?.st!==undefined&&touch.dragging)callbacks.trace?.(null);
+      if(touch?.turn){
+        touch.turn.classList.remove('in-hand','pressed');
+        touch.turn.disabled=touch.wasDisabled;
+      }
       touch=null;ghost.hidden=true;
     };
     function spot(e){
@@ -15046,10 +15065,21 @@ const StarTouch=(()=>{
       return {type:'gear',i:+(v.cell??v.hand)};
     }
     function press(e){
+      // 拿起装备的手指始终拥有拖放权。副指只在按下旋转键的那一刻转一次。
+      if(touch){
+        const t=touch;
+        if(!t.turn||e.pointerType!=='touch'||e.pointerId===t.id||extras.has(e.pointerId))return;
+        if(e.cancelable)e.preventDefault();
+        extras.add(e.pointerId);
+        if(extras.size!==1||!t.turn.contains(e.target))return;
+        const d=get();
+        if(d?.s.phase!=='pack'||d.w.idea||!d.s.slots[t.i])return;
+        t.turnId=e.pointerId;t.turn.classList.add('pressed');
+        rotateHeld(t,d);return;
+      }
       if(e.button!==0||e.isPrimary===false)return;
-      StallSound.enter();quietUntil=0;
+      extras.clear();StallSound.enter();quietUntil=0;
       const d=get();
-      if(touch)return;
       // 滑动后的下一次轻触可能只有指针事件。手指在原按钮内抬起才响应，过滤跟随的点击。
       const button=e.pointerType==='touch'&&e.target?.closest?.('[data-act]');
       const act=button?.dataset?.act;
@@ -15077,11 +15107,18 @@ const StarTouch=(()=>{
           return;
         }
         const spin=w.sel===i?w.spin:0;
-        touch={id:e.pointerId,x:e.clientX,y:e.clientY,i,spin,tile:button,act};
+        const turn=e.pointerType==='touch'&&U.$('shelf').querySelector('[data-act="rotate"]');
+        touch={id:e.pointerId,x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,i,spin,tile:button,act,turn};
+        if(turn){
+          touch.wasDisabled=turn.disabled;
+          turn.disabled=false;turn.classList.add('in-hand');
+        }
       }
     }
     // 起拖时一次性量出屏幕上的格距；即使横屏整体缩放，之后也只使用视口坐标。
     function lift(t,d){
+      t.dragging=true;try{root.setPointerCapture(t.id)}catch{}
+      if(t.i===undefined)return;
       const {s}=d,b=A.bag(s),p=s.slots[t.i],piece=A.piece(p,t.spin);
       const grid=U.$('slots').querySelector('[data-cell]'),cell=grid.getBoundingClientRect();
       const [cx,cy]=K.xy(b,+grid.dataset.cell),u=cell.width;
@@ -15105,16 +15142,29 @@ const StarTouch=(()=>{
         gx=(t.x-x)/u-col+old.ox;gy=(t.y-y)/u-row;
         for(let r=0;r<t.spin;r++)[gx,gy]=[A.piece(p,r).h-gy,gx];
       }
-      const w=u*piece.w,h=u*piece.h;
-      t.view={x,y,u,b,piece,gx,gy,hands,dx:base.left+gx*u,dy:base.top+gy*u};
-      ghost.style.width=w+'px';ghost.style.height=h+'px';ghost.hidden=false;
-      K.paint(ghost,(g,w,h)=>StarBagArt.token(g,p,0,0,w,h,{spin:t.spin}));
+      t.view={x,y,u,b,piece,gx,gy,hands,base};
       callbacks.lift(t.i,t.spin);
     }
+    function drawHeld(t,d){
+      const v=t.view,{u,piece,gx,gy,base}=v;
+      v.dx=base.left+gx*u;v.dy=base.top+gy*u;
+      ghost.style.width=u*piece.w+'px';ghost.style.height=u*piece.h+'px';ghost.hidden=false;
+      K.paint(ghost,(g,w,h)=>StarBagArt.token(g,d.s.slots[t.i],0,0,w,h,{spin:t.spin}));
+    }
+    function rotateHeld(t,d){
+      if(!t.dragging)lift(t,d);
+      const v=t.view;
+      // 抓点是装备局部的连续坐标。顺时针旋转后，让同一处仍落在主指下面。
+      [v.gx,v.gy]=[v.piece.h-v.gy,v.gx];
+      t.spin=(t.spin+1)%4;
+      v.piece=A.piece(d.s.slots[t.i],t.spin);
+      t.key=t.left=t.top=undefined;
+      drawHeld(t,d);follow(t,d);
+    }
     // 不让放置失败触发按分数换位。拖动只吸附到抓点最近的格，点按仍允许自动找位置。
-    function follow(e,t,d){
+    function follow(t,d){
       const {s,m}=d,{x,y,u,b,piece,gx,gy,hands,dx,dy}=t.view;
-      const px=e.clientX,py=e.clientY;
+      const {px,py}=t;
       ghost.style.transform='translate3d('+(px-dx)+'px,'+(py-dy)+'px,0)';
       const hand=hands.find(({rect:r})=>px>=r.left&&px<r.right&&py>=r.top&&py<r.bottom);
       const col=(px-x)/u,row=(py-y)/u;
@@ -15132,7 +15182,7 @@ const StarTouch=(()=>{
       t.drop=inside||hand?{j,out,left,top,hand:!!hand}:null;
       const state=out?'ready':inside?'blocked':'free';
       if(ghost.dataset.state!==state)ghost.dataset.state=state;
-      callbacks.hover(t.drop);
+      callbacks.hover(t.drop,t.spin);
     }
     function move(e){
       const d=get();
@@ -15147,10 +15197,11 @@ const StarTouch=(()=>{
       const t=touch;
       if(t.button){if(!t.button.contains(document.elementFromPoint(e.clientX,e.clientY)))t.outside=true;return}
       if(!d||t.home)return;
+      t.px=e.clientX;t.py=e.clientY;
       if(!t.dragging&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<(t.i===undefined?7:4))return;
       if(!t.dragging){
-        t.dragging=true;try{root.setPointerCapture(e.pointerId)}catch{}
-        if(t.i!==undefined)lift(t,d);
+        lift(t,d);
+        if(t.view)drawHeld(t,d);
       }
       if(e.cancelable)e.preventDefault();
       if(t.st!==undefined){
@@ -15160,10 +15211,16 @@ const StarTouch=(()=>{
           if(!t.stars.includes(o.i))t.stars.push(o.i);
           callbacks.trace?.(t,d.s);
         }
-      }else follow(e,t,d);
+      }else follow(t,d);
     }
     function release(e,cancel=false){
       const t=touch;
+      if(extras.delete(e.pointerId)){
+        if(t?.turnId===e.pointerId){t.turn.classList.remove('pressed');t.turnId=null}
+        quietUntil=performance.now()+380;
+        if(e.cancelable)e.preventDefault();
+        return;
+      }
       if(!t||t.id!==e.pointerId)return;
       if(t.home){
         const dx=e.clientX-t.x,dy=Math.abs(e.clientY-t.y);
@@ -15197,7 +15254,9 @@ const StarTouch=(()=>{
       }
     }
     const interrupt=()=>{
-      const t=touch;clear();
+      const t=touch;
+      if(t?.turn)quietUntil=performance.now()+380;
+      extras.clear();clear();
       if(t?.dragging&&t.i!==undefined)callbacks.finish(t.i,null,t.spin,true);
     };
     root.addEventListener('pointerdown',press);
@@ -15206,7 +15265,7 @@ const StarTouch=(()=>{
     window.addEventListener('pointercancel',e=>release(e,true));
     root.addEventListener('click',e=>{
       const button=e.target.closest('[data-act]');
-      if(e.detail!==0&&performance.now()<quietUntil){e.preventDefault();return}
+      if(touch?.turn||extras.size||e.detail!==0&&performance.now()<quietUntil){e.preventDefault();return}
       // 触屏打开弹层后，浏览器补发的点击可能落在新遮罩上，须先经过同一重放检查。
       if(e.target===U.$('curtain'))return callbacks.close();
       if(!button||button.disabled||button.closest('[inert]'))return;
@@ -16241,7 +16300,11 @@ const StarOffline=(()=>{
     resetGesture=T.bind(()=>popup||fight||modeName==='home'?null:{s,m,w,geo},{
       action,cycle,close,flips:flipMany,sweep:line,trace:P.trace,redraw,
       lift:(i,spin)=>{drag=K.lift(s,m,geo,i,spin)},
-      hover:r=>{if(drag&&ready())K.predict(s,m,geo,drag,r)},
+      hover:(r,spin)=>{
+        if(!drag||!ready())return;
+        if(drag.spin!==spin)drag={i:drag.i,spin};
+        K.predict(s,m,geo,drag,r);
+      },
       finish:finishDrag
     });
     document.addEventListener('keydown',hotkeys);
