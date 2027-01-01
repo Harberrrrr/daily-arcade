@@ -20358,7 +20358,7 @@ const StarOffline=(()=>{
     hide();fresh=false;modeName='game';fight=null;w=initial();render();
     if(s.phase==='result'){boss=B.run(s);afterBoss(false)}
     if(s.phase==='gift')show('gift');
-    if(s.phase==='pack'&&A.repeated(s))toast('保留了原有装备，调整后再战');
+    if(s.phase==='pack'&&A.repeated(s))packTip('保留原装备，换位再战','点选一件，再试灵感');
   }
   function begin(){
     hide();
@@ -20419,9 +20419,13 @@ const StarOffline=(()=>{
     }else if(announce)S.play(4,1.16,.25);else S.play(0,1.07,.2);
     persist();render();
   }
-  function select(i,spin=0){
+  function packTip(note,sub=''){
+    if(!ready())return;
+    w.note=note;w.sub=sub;render();
+  }
+  function select(i,spin=0,note=''){
     if(!ready()||!s.slots[i])return;
-    w={...initial(),sel:i,spin};drag=null;render();
+    w={...initial(),sel:i,spin,note};drag=null;render();
   }
   function finishDrag(i,r,spin,cancel){
     const prev=drag;
@@ -20438,7 +20442,7 @@ const StarOffline=(()=>{
     if(!ready()||!r||!s.slots[i])return;
     drag=null;
     if(!r.out){
-      if(r.j!==i||spin)toast('这里放不下，转个方向或换个位置');
+      if(r.j!==i||spin)return packTip('这里放不下，换个位置或旋转');
       redraw();return;
     }
     const swap=!!s.slots[r.j]&&r.j!==i&&!A.mergeable(s.slots[i],s.slots[r.j]);
@@ -20450,12 +20454,12 @@ const StarOffline=(()=>{
     if(i<0){
       if(owner>=0)return select(owner);
       if(b.special[cell]||A.strapped(s,cell))return show('class',s.hero);
-      return toast('先选装备，再点要放的位置');
+      return packTip('先选装备，再点要放的位置');
     }
     if(owner===i&&!w.spin)return show('item',i);
     if(owner===i&&w.spin&&cell===i)return drop(i,{j:i,out:A.move(s,i,i,false,w.spin)},w.spin);
     const r=T.anchor(s,i,cell,w.spin);
-    if(!r.out&&owner>=0&&owner!==i){select(owner);toast('换位放不下，已选中'+name(s.slots[owner]));return}
+    if(!r.out&&owner>=0&&owner!==i)return select(owner,0,'换位放不下，已改选这件');
     drop(i,r,w.spin);
   }
   function rotate(){
@@ -20468,14 +20472,19 @@ const StarOffline=(()=>{
   }
   function hint(){
     const op=StarSuggest.next(s,w.sel)||StarSuggest.room(s,w.sel);
-    if(!op)return toast(w.sel<0?'没有无损放法，试着先旋转或调数':'这件暂时没有更好的无损摆法');
+    if(!op){
+      if(w.sel>=0)return packTip('这件可以试试换位或旋转');
+      if(A.repeated(s))return packTip('换个摆法再战','点选一件，再试灵感');
+      if(!s.slots.slice(A.capacity(s)).some(Boolean))return packTip('装备已全部放入','点选一件，再试灵感');
+      return packTip('试试旋转或先挪一件');
+    }
     if(op.shift){
       w={...initial(),sel:op.i,spin:op.spin,idea:op};render();return;
     }
     const {i,j,k,spin}=op;
     let next=k>=0?A.temper(s,i,k):s;
     if(next&&(i!==j||spin))next=A.move(next,i,j,false,spin);
-    if(!next||next===s)return toast('换一件装备试试');
+    if(!next||next===s)return packTip('换一件装备试试');
     w={...initial(),sel:i,spin,idea:{...op,next}};render();
   }
   function undo(){
