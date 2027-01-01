@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#181640">
+<title>月亮打捞局 · 每日游乐场 001</title>
+<meta name="description" content="对准海上的漂流扭蛋，点一下落爪。30 秒内连抓 3 次，看看金蛋里藏着谁。">
+<meta property="og:title" content="月亮打捞局 · 30 秒抓盲盒">
+<meta property="og:description" content="连抓三次，金蛋就会浮出海面。你能集齐八只小家伙吗？">
+<meta property="og:image" content="https://moondock-arcade-7h2.effervescentspoon256.chatgpt.site/001/cover.jpg">
+<meta name="twitter:image" content="https://moondock-arcade-7h2.effervescentspoon256.chatgpt.site/001/cover.jpg">
+<meta name="twitter:image:alt" content="月亮打捞局，月牙兔、浪花鲸与星云狐在星光下等你来抓。">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M31 2A19 19 0 1 0 38 30Q7 32 31 2' fill='%23ffd56c'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#171840;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#world,#stage{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#stage{touch-action:none}
+#targets{position:absolute;inset:0;pointer-events:none}
+#targets button{position:absolute;background:transparent;border:none;cursor:pointer;pointer-events:auto;touch-action:none;color:transparent;border-radius:24px;font-size:16px}
+#targets button:focus-visible{outline:3px solid white;outline-offset:2px}
+#announce{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#safe{position:fixed;pointer-events:none;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom)}
+</style>
+</head><body>
+<div id="safe"></div>
+<canvas id="world" aria-hidden="true"></canvas>
+<canvas id="stage" aria-label="月亮打捞局。等抓爪对准扭蛋，点屏幕或按空格下爪，连续抓到三颗就会出现金蛋。按 P 暂停。"></canvas>
+<div id="targets"></div>
+<div id="announce" aria-live="polite"></div>
+<script src="harbor.js"></script>
+<script src="plush.js"></script>
+<script src="game.js"></script>
+</body></html>

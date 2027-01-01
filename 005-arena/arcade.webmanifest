@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "九宫星匣 · 星匣对决",
+  "short_name": "星匣对决",
+  "description": "拼背包，亮横竖，战七夜。",
+  "lang": "zh-Hans",
+  "display": "standalone",
+  "start_url": "./",
+  "scope": "./",
+  "background_color": "#0b1025",
+  "theme_color": "#0b1025",
+  "icons": [
+    {
+      "src": "../005/star-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../005/star-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
