@@ -13275,6 +13275,7 @@ const StarVault=(()=>{
   const codeOK=x=>typeof x==='string'&&/^R[0-5][0-9a-zA-Z_-]{12,1998}$/.test(x);
   const same=(a,b)=>!!a&&!!b&&a.day===b.day&&!!a.hard===!!b.hard;
   const tag=code=>code.slice(0,8)+code.slice(-4);
+  const final=s=>s?.day===7&&s.phase==='result'&&s.past?.at(-1)?.win===true;
   function create(A,B,proof,store,send){
     const memo=new Map(),jobs=new Map();
     function read(code){
@@ -13287,7 +13288,7 @@ const StarVault=(()=>{
     function decode(hash){
       const q=new URLSearchParams(hash.replace(/^#/,''));
       const code=q.get('duel'),v=read(code),to=q.get('to');
-      if(!v)return null;
+      if(!final(v))return null;
       return {code,to:/^[A-Za-z0-9_-]{12}$/.test(to||'')?to:'',day:v.day,hero:v.hero,hard:v.hard};
     }
     function valid(s){
@@ -13366,6 +13367,7 @@ const StarVault=(()=>{
       return same(a,b)&&A.hunt.series(a)===A.hunt.series(b)&&row.code!==code?b:null;
     }
     function receive(invite){
+      if(!final(read(invite?.code)))return {own:null,entry:null};
       const sameOwner=data.duels.find(r=>r.code===invite.code);
       if(sameOwner)return {own:sameOwner,entry:null};
       data.pending=invite;save();
@@ -13374,7 +13376,7 @@ const StarVault=(()=>{
       return {own:null,entry};
     }
     function accept(entry,code){
-      if(!opponent(entry,code))return false;
+      if(!final(opponent(entry,code)))return false;
       entry.friends=[code,...arr(entry.friends).filter(c=>c!==code)].slice(0,5);
       if(data.pending?.code===code)data.pending=null;
       save();return true;
@@ -13422,13 +13424,21 @@ const StarVault=(()=>{
       save();return true;
     }
     return {data,save,read,draw,forget,decode,opponent,receive,remember,accept,record,limited:()=>lost,
-      pending:row=>!!data.pending&&same(row,data.pending)&&!!opponent(row,data.pending.code)&&
+      pending:row=>row?.day===7&&!!data.pending&&same(row,data.pending)&&!!opponent(row,data.pending.code)&&
         (!data.pending.to||tag(row.code)===data.pending.to)};
   }
   function link(code,reply){
-    return base+(codeOK(code)?'#duel='+code+(codeOK(reply)?'&to='+tag(reply):''):'');
+    if(!codeOK(code))return base;
+    const proof=typeof StarRingProof!=='undefined'?StarRingProof:require('./ring-proof.js');
+    const mine=proof.replay(code);
+    if(!final(mine))return base;
+    if(reply){
+      const peer=codeOK(reply)&&proof.replay(reply);
+      if(!same(mine,peer)||code===reply)return base;
+    }
+    return base+'#duel='+code+(reply?'&to='+tag(reply):'');
   }
-  return {create,key,deviceKey,base,api,link,slots,same};
+  return {create,key,deviceKey,base,api,link,slots,same,final};
 })();
 if(typeof module!=='undefined')module.exports=StarVault;
 
@@ -20216,8 +20226,8 @@ const StarLobby=(()=>{
   }
   function notice(state){
     return ({
-      local:'只保存在本机 · 可约好友',checking:'正在寻找同夜的玩家…',waiting:'暂时没人 · 已留下阵容',paired:'已配到玩家阵容',retired:'留阵已结束 · 仍可约好友',
-      offline:'匹配服务连不上 · 可重试或约好友',invalid:'战帖未通过核验，可继续冒险',busy:'此记录暂不能入池，可约好友'
+      local:'只保存在本机',checking:'正在寻找同夜的玩家…',waiting:'暂时没人 · 已留下阵容',paired:'已配到玩家阵容',retired:'留阵已结束',
+      offline:'连不上匹配服务 · 可重试',invalid:'战帖未通过核验，可继续冒险',busy:'匹配繁忙 · 稍后再试'
     })[state]||'仅本机';
   }
   function records(data){
@@ -20227,12 +20237,12 @@ const StarLobby=(()=>{
     const local=normal.length?'<div class="runRate">'+bit('本机常夜 · '+clear.length+' / '+normal.length+' 局通关',
       '通关率 '+Math.round(clear.length*100/normal.length)+'%　重摆后通关 '+clear.filter(r=>r.retries>0).length+' 局<br>统计最近 40 局结算中的'+(current?'点数强化版':'器形版')+'常夜','crown')+'</div>':'';
     const recent=duels.slice(0,42).map((r,i)=>{
-      const q=r.opponent?'对手已到':r.friends?.length?'好友对战':r.expires<Date.now()?'已到期':r.state==='waiting'?'待匹配':'已保存';
+      const q=r.opponent?'对手已到':r.day===7&&r.friends?.length?'好友对战':r.expires<Date.now()?'已到期':r.state==='waiting'?'待匹配':'已保存';
       return call('report.'+i,where(r)+' · '+role(r),q);
     }).join('');
     const best=[...rows].sort((a,b)=>b.score-a.score).slice(0,6).map(r=>`<div class="bookline"><span>${mode(r)} · ${role(r)}　${r.wins} 胜</span><b class="gold">${r.score} 分</b></div>`).join('');
     return (pending?call('invite','好友邀战',where(pending)):'')+local+
-      (duels.length?'<p class="sectionTitle">我的战帖</p>'+recent:bit('下一场 · 第二夜','击败第二夜的星兽后会保存你的阵容。可以自动匹配同夜玩家，也能发链接给好友。','bell'))+
+      (duels.length?'<p class="sectionTitle">我的战帖</p>'+recent:bit('下一场 · 第二夜','击败第二夜的星兽后会保存你的阵容，可以匹配同夜玩家。','bell'))+
       (rows.length?'<p class="sectionTitle">七夜最高分</p>'+best:'');
   }
   function page(kind,arg,ctx){
@@ -20245,9 +20255,9 @@ const StarLobby=(()=>{
     let title='',body='',foot=back(),badge='star',locked=false,url='';
     const share=(r,reply='')=>{
       url=V.link(r?.code,reply);
-      title=r?reply?'回传战帖':'邀好友约战':'分享星匣对决';
+      title=r?reply?'回传战帖':'终局邀战':'分享星匣对决';
       body=bit(r?role(r)+' · '+where(r):'拼背包 · 亮横竖 · 战七夜',
-        r?'链接里包含本次闯关操作。好友用同版、同夜同难度的战帖应战，双方无需同时在线。':'把游戏入口发给朋友，不含个人存档。','purse')+
+        r?'链接包含本次闯关操作。好友用同版、同难度的第七夜通关阵容应战，双方无需同时在线。':'把游戏入口发给朋友，不含个人存档。','purse')+
         '<canvas id="qr"></canvas><input aria-label="分享链接" id="link" type="text" readonly>'+
         '<p class="dim">也可以截下二维码，发给好友扫码打开。</p>';
       foot=btn('copy','复制链接','aqua')+btn('send',icon('share',18)+'分享','primary');
@@ -20258,7 +20268,7 @@ const StarLobby=(()=>{
         const link=(key,text,glyph,sub='')=>call(key,icon(glyph,22)+' '+text,sub);
         body=link('hunt.'+activeBeast,'星兽图鉴','astrolabe',d.collection.length+' / 140')+
           link('book','装备图鉴','book-open')+
-          link('settings','匹配设置','shield',prefs.briefed?(prefs.auto?'自动匹配':'仅约好友'):'未选择')+
+          link('settings','匹配设置','shield',prefs.briefed?(prefs.auto?'自动匹配':'仅本机'):'未选择')+
           link('share','分享游戏','share')+link('versions','版本架','backpack');
         const offline=StarOffline.option();
         if(offline)body+=row(offline);
@@ -20284,7 +20294,7 @@ const StarLobby=(()=>{
           ((!s||A.hunt.active(s))?bit('第三夜起 · 星脉','每条亮线还会让每轮星脉多打 '+(form?7:8)+' 伤、多加 1 盾。','orb'):'')+
           bit('五　奇数打伤害，偶数加盾','同一行或列有至少三件装备，和为奇数时各件出招附伤，偶数时每轮星脉加盾。','shield')+
           bit('六　七夜里有三场星擂','第 2、4、7 夜击败星兽后，用刚才的阵容满血对战。独立计胜负，不扣重摆。没人时可以先走。','bell')+
-          call('awards','取宝点数奖励')+call('settings','自动匹配和好友战帖');
+          call('awards','取宝点数奖励')+call('settings','星擂设置');
         break;
       case 'awards':
         title='翻星奖励';
@@ -20297,7 +20307,7 @@ const StarLobby=(()=>{
         const choice=(key,glyph,label,info)=>`<button class="bookline matchChoice" data-act="${key}">
           ${icon(glyph,26)}<span><b>${label}</b><small>${info}</small></span>${icon('arrow-right',18)}</button>`;
         body='<p>第 2、4、7 夜击败首领后对战，胜负不影响闯关。</p>'+
-          choice('localStart','share','仅约好友','自己发战帖，不自动上传。')+
+          choice('localStart','backpack','仅本机','保存阵容，不自动上传。')+
           choice('autoStart','trophy','自动匹配','上传本局操作和匿名设备标识，阵容公开 7 天，其他玩家可回看。')+
           '<p class="dim">只核验操作，不核实身份。可在「更多」里更改。</p>';
         break;
@@ -20306,10 +20316,10 @@ const StarLobby=(()=>{
         title='星擂设置';badge='shield';
         body=bit('第 2、4、7 夜 · 击败首领后','双方使用同版、同夜、同难度通关阵容，恢复满血自动对战。输赢只记星擂，不影响过关。','crossbow')+
           bit('自动匹配 · 匿名留阵','开启后上传本局操作和匿名设备标识。留阵有效 7 天，其他玩家可复看阵容。没对手时可以先走。','bell')+
-          bit('仅约好友 · 自己发战帖','不自动上传。用链接或二维码约朋友，好友可以把战帖发回来。','purse')+
+          bit('仅本机','阵容保存在这台设备上，不自动上传。','purse')+
           '<p class="dim">匹配会验证通关操作，无法核实玩家身份。用同一浏览器随时可以切换。</p>'+
           call('forgetAsk','撤回本机的在线留阵');
-        foot=btn('localOnly',(prefs.briefed&&!prefs.auto?'✓ ':'')+'仅约好友')+
+        foot=btn('localOnly',(prefs.briefed&&!prefs.auto?'✓ ':'')+'仅本机')+
           btn('autoOn',(prefs.briefed&&prefs.auto?'✓ ':'')+'自动匹配','primary');
         break;
       case 'forgetAsk':
@@ -20462,7 +20472,7 @@ const StarLobby=(()=>{
             const idx=d.duels.indexOf(rowData);
             body+=row((pending?btn('takeFriend.'+idx,'应战好友','aqua'):ready?btn('versus.'+idx,'查看对决','aqua'):
               btn('lookup.'+idx,status==='checking'?'匹配中…':status==='waiting'?'查找对手':'试试匹配','aqua',status==='checking'?'disabled':''))+
-              btn('challenge.'+idx,'约好友'));
+              (V.final(s)?btn('challenge.'+idx,'终局邀战'):''));
           }
         }else if(win&&!n)body+=bit(r.star?'追星成功 · 加 200 分':'背包留到下一夜',s.day===6?'选完祝福，挑战最后一只星兽。':'新的一夜可以多调 1 点目标。',r.star?'star':'purse');
         else if(!win)body+=bit('败因 · '+run.reason,e.tip,'shield')+'<p>剩余 '+s.retry+' 次重摆。'+(s.retry?'重摆会保留当前装备，换个布阵试试。':'重摆次数已经用完。')+'</p>';
@@ -20483,13 +20493,17 @@ const StarLobby=(()=>{
         body=`<div class="finishScore">${score} <small>分</small></div>`+stamps(m)+base(s)+
           '<p>'+h.bag+' · '+mode(s)+' · 摘星 '+stars+' 次</p>'+call('records','我的战帖与战绩')+call('share','发给朋友');
         if(H.carry(s)>=0)body=StarRise.receipt(s)+prizeRow(s)+body;
+        if(wins===7){
+          const k=d.duels.findIndex(r=>r.day===7&&db.read(r.code)?.seed===s.seed&&r.hero===s.hero&&r.hard===s.hard);
+          if(k>=0)body=call('challenge.'+k,'用终局阵容约战','第七夜')+body;
+        }
         foot=home()+btn('fresh',H.carry(s)>=0?'下局抽专属':'再开一局','primary');break;
       }
       case 'records':
         title='星擂 · 战帖匣';body=records(d);badge='trophy';
         foot=btn('settings','匹配设置')+back();break;
       case 'report':{
-        const r=d.duels[i],mine=db.read(r.code),vs=db.opponent(r,r.opponent),friends=(r.friends||[]).filter(v=>db.opponent(r,v));
+        const r=d.duels[i],mine=db.read(r.code),vs=db.opponent(r,r.opponent),friends=V.final(mine)?(r.friends||[]).filter(v=>db.opponent(r,v)):[];
         title=where(r)+' · '+role(r);badge='trophy';
         if(!mine){body='<p>战帖不完整，无法复演。你的冒险进度不受影响。</p>';break}
         body=base(mine)+stamps(A.inspect(mine))+
@@ -20497,7 +20511,7 @@ const StarLobby=(()=>{
           (vs?call('versus.'+i,'对手 · '+role(vs),verdict(mine,vs)):'')+
           (db.pending(r)?call('takeFriend.'+i,'收到好友战帖','应战'):'')+
           friends.map((c,j)=>call('again.'+i+'-'+j,'好友 · '+role(db.read(c)),verdict(mine,db.read(c)))).join('');
-        foot=btn('challenge.'+i,'约好友')+(vs?btn('versus.'+i,'看对决','primary'):
+        foot=(V.final(mine)?btn('challenge.'+i,'终局邀战'):'')+(vs?btn('versus.'+i,'看对决','primary'):
           btn('lookup.'+i,status==='checking'?'正在匹配':'匹配玩家','primary',status==='checking'||r.expires<Date.now()||r.state==='retired'?'disabled':''));
         break;
       }
@@ -20513,6 +20527,8 @@ const StarLobby=(()=>{
         foot=btn('unpin','取消邀战')+(idx>=0?btn('takeFriend.'+idx,'立即应战','primary'):inv.to?back():
           btn('pursue',canContinue?'继续冒险':'准备挑战','primary'));break;
       }
+      case 'earlyInvite':
+        title='请使用终局战帖';body='<p>好友战只开放第七夜通关阵容。这份旧战帖不会替换当前进度。</p>';break;
       case 'invalidInvite':
         title='战帖读不出来';body='<p>链接可能没有复制完整，或和这一版的通关规则不一致。请好友从星擂重新分享战帖。</p>';break;
       case 'rival':{
@@ -20534,7 +20550,7 @@ const StarLobby=(()=>{
               ${ownBadge(side,minis,'smallBag')}<span>剩余 ${run.hp[n]} 血</span><small>直伤最高</small>
               <b>${pic(best.id,'',best.lv)}${name(best)} · ${best.damage}</b><small>查看所有出招 ›</small></button>`;
           }).join('')+'</div><p class="dim">星擂独立结算，双方冒险进度不受影响。20 秒后星蚀会持续扣血。</p>';
-        foot=btn('versusReplay','重播')+btn('reply',source==='friend'?'回战帖':'约好友','aqua')+btn('afterDuel','继续','primary');break;
+        foot=btn('versusReplay','重播')+(V.final(left)?btn('reply',source==='friend'?'回战帖':'终局邀战','aqua'):'')+btn('afterDuel','继续','primary');break;
       }
       case 'share':share();break;
       case 'challenge':share(d.duels[i]);break;
@@ -21034,6 +21050,7 @@ const StarOffline=(()=>{
   function versus(row,code,source='pool',again=false){
     if(fight)return;
     const opponent=db.opponent(row,code),left=db.read(row?.code);
+    if(source==='friend'&&(!V.final(left)||!V.final(opponent)))return toast('好友战只用第七夜通关阵容');
     if(!opponent||!left)return toast('战帖需要同一版规则、同夜、同难度');
     const f=M.make(left,opponent,source);
     if(!again){
@@ -21118,7 +21135,10 @@ const StarOffline=(()=>{
     if(!hash.startsWith('#duel='))return;
     const inv=db.decode(hash);
     try{window.history.replaceState(null,'',location.pathname+location.search)}catch{}
-    if(!inv){show('invalidInvite');return}
+    if(!inv){
+      const old=db.read(new URLSearchParams(hash.slice(1)).get('duel'));
+      show(old?'earlyInvite':'invalidInvite');return;
+    }
     const {own}=db.receive(inv);
     if(!own&&modeName==='home'&&!fight)render();
     if(own)show('report',d.duels.indexOf(own));else show('invite');
@@ -21222,6 +21242,7 @@ const StarOffline=(()=>{
     }
     if(a==='bless'){S.play(4,1.15,.27);return progress(A.bless(s,arg))}
     if(a==='lookup')return lookup(d.duels[i],false,true);
+    if(a==='challenge'&&!V.final(db.read(d.duels[i]?.code))||a==='reply'&&!V.final(last?.left))return;
     if(a==='versus')return versus(d.duels[i],d.duels[i].opponent);
     if(a==='takeFriend')return versus(d.duels[i],d.pending?.code,'friend');
     if(a==='again'){
