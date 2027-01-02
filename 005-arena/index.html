@@ -903,6 +903,15 @@ button.entry .glyph{flex:none;width:19px;height:19px}
 #game[data-mode] #actions .primary{font-size:var(--btn)}
 #game .benchTools [data-act=tools]:enabled{color:#a3ffe4;background:#123e46;box-shadow:inset 0 2px #377770,inset 0 -3px #101326,inset 0 -4px #236068}
 #shelf [data-act=rotate]{touch-action:none}
+#shelf [data-act=rotate] kbd{display:none}
+@media (any-hover:hover) and (any-pointer:fine){
+  #shelf [data-act=rotate] kbd{
+    display:grid;place-items:center;flex:none;margin-left:2px;width:1.35em;height:1.4em;
+    font:inherit;font-size:13px;line-height:1;color:var(--gold);background:#10182e;
+    border:1px solid #7489a9;border-bottom-width:2px;border-radius:3px;text-shadow:none;
+  }
+  #app:is([data-small="2"],[data-small="3"]) #shelf [data-act=rotate] .glyph{display:none}
+}
 #shelf .options [data-act=rotate]:not(.in-hand),
 #shelf .benchTools .in-hand + button,
 #shelf .options .in-hand ~ .offer:last-child{display:none}
@@ -19621,7 +19630,8 @@ const StarPack=(()=>{
       return `<button class="offer ${A.hunt.find(a)?'rare':''} ${i===rec?.i?'lifted':''} ${i===sel?'chosen':''} ${guide&&j===1?'tip':''} rank${a?.lv||0}" data-act="hand.${i}" data-hand="${i}" aria-label="候选第 ${j+1} 件，${a?P.title(a):'空位'}" aria-pressed="${i===sel}" ${rec?'disabled':''}>${a?`<canvas data-token="${i}" data-spin="${i===sel?w.spin:0}"></canvas>${P.number(a.n)}${StarRise.marker(ranks[a.n])}${a.lv>1?'<em>'+tier(a.lv)+'</em>':''}`:'<i aria-hidden="true">+</i>'}</button>`;
     }).join('');
     const disabled=c=>c?'disabled':'';
-    const rotate=btn('rotate',icon('repeat',16)+'旋转','',disabled(!p||!!rec||w.tools));
+    const rotate=btn('rotate',icon('repeat',16)+'旋转<kbd aria-hidden="true">R</kbd>','',
+      'aria-keyshortcuts="R" title="按 R 顺时针旋转，拖动时也能用" '+disabled(!p||!!rec||w.tools));
     const tools=`<div class="benchTools">${rotate}${btn('tools',pic('key')+' '+s.charges,'',disabled(!p||!s.charges||!!rec))}</div>`;
     $('shelf').innerHTML=w.tools&&p?`<div class="options">${rotate}${A.tools.map((f,k)=>{
       const r=A.change(p.n,k);return `<button data-act="temper.${k}" class="offer" ${disabled(!r||!s.charges)}>${pic(f.id)} <strong>${f.op} ${r?'→ '+r:'—'}</strong>${StarRise.tools(ranks,p.n,r)||'<small>'+A.imprint(s,k).tag.replace('每次','').replace('每段','')+'</small>'}</button>`;
@@ -19831,10 +19841,8 @@ const StarTouch=(()=>{
         if(e.cancelable)e.preventDefault();
         extras.add(e.pointerId);
         if(extras.size!==1||!t.turn.contains(e.target))return;
-        const d=get();
-        if(d?.s.phase!=='pack'||d.w.idea||!d.s.slots[t.i])return;
         t.turnId=e.pointerId;t.turn.classList.add('pressed');
-        rotateHeld(t,d);return;
+        rotateHeld();return;
       }
       if(e.button!==0||e.isPrimary===false)return;
       extras.clear();StallSound.enter();quietUntil=0;
@@ -19866,11 +19874,12 @@ const StarTouch=(()=>{
           return;
         }
         const spin=w.sel===i?w.spin:0;
-        const turn=e.pointerType==='touch'&&U.$('shelf').querySelector('[data-act="rotate"]');
+        const turn=U.$('shelf').querySelector('[data-act="rotate"]');
         touch={id:e.pointerId,x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,i,spin,tile:button,act,turn};
         if(turn){
           touch.wasDisabled=turn.disabled;
-          turn.disabled=false;turn.classList.add('in-hand');
+          turn.disabled=false;
+          if(e.pointerType==='touch')turn.classList.add('in-hand');
         }
       }
     }
@@ -19878,6 +19887,7 @@ const StarTouch=(()=>{
     function lift(t,d){
       t.dragging=true;try{root.setPointerCapture(t.id)}catch{}
       if(t.i===undefined)return;
+      t.turn?.classList.add('in-hand');
       const {s}=d,b=A.bag(s),p=s.slots[t.i],piece=A.piece(p,t.spin);
       const grid=U.$('slots').querySelector('[data-cell]'),cell=grid.getBoundingClientRect();
       const [cx,cy]=K.xy(b,+grid.dataset.cell),u=cell.width;
@@ -19910,10 +19920,13 @@ const StarTouch=(()=>{
       ghost.style.width=u*piece.w+'px';ghost.style.height=u*piece.h+'px';ghost.hidden=false;
       K.paint(ghost,(g,w,h)=>StarBagArt.token(g,d.s.slots[t.i],0,0,w,h,{spin:t.spin}));
     }
-    function rotateHeld(t,d){
+    // 键盘和副指共享抓点。按下后即使还没移动，也先拿起当前这件，松手才落地。
+    function rotateHeld(){
+      const t=touch,d=get();
+      if(t?.i===undefined||d?.s.phase!=='pack'||d.w.idea||!d.s.slots[t.i])return;
       if(!t.dragging)lift(t,d);
       const v=t.view;
-      // 抓点是装备局部的连续坐标。顺时针旋转后，让同一处仍落在主指下面。
+      // 抓点是装备局部的连续坐标。顺时针旋转后，让同一处仍落在指针下面。
       [v.gx,v.gy]=[v.piece.h-v.gy,v.gx];
       t.spin=(t.spin+1)%4;
       v.piece=A.piece(d.s.slots[t.i],t.spin);
@@ -20032,7 +20045,7 @@ const StarTouch=(()=>{
     });
     root.addEventListener('lostpointercapture',e=>{if(e.target===root&&touch?.id===e.pointerId)release(e,true)});
     window.addEventListener('blur',interrupt);
-    return interrupt;
+    return {interrupt,rotateHeld,get holding(){return touch?.i!==undefined}};
   }
   return {bind,anchor};
 })();
@@ -20622,7 +20635,7 @@ const StarOffline=(()=>{
   let s=d.s,w=initial(),m,geo,modeName='home',hero=prefs.hero,fresh=false,popup=null,focusFrom=null;
   let echo=null,drag=null,glory=null,fight=null,last=null,boss=null,activeRow=null,duelReturn=null;
   let toastId,dirty=true,clock=0,lastTick=0,lastPaint=-1,flap=0,visibilityPause=false,skipAuto=false;
-  let resizeId,resetGesture=()=>{},targetCode='';
+  let resizeId,gestures,targetCode='';
   const invited=()=>targetCode&&targetCode===d.pending?.code?db.read(targetCode):null;
   function toast(text,delay=1950){
     clearTimeout(toastId);$('toast').textContent=text;$('toast').hidden=false;
@@ -20723,7 +20736,7 @@ const StarOffline=(()=>{
   }
   function home(f=false,target=''){
     targetCode=target;
-    resetGesture();hide();fresh=f;modeName='home';fight=null;last=null;boss=null;activeRow=null;
+    gestures.interrupt();hide();fresh=f;modeName='home';fight=null;last=null;boss=null;activeRow=null;
     w=initial();drag=null;glory=null;flap=clock;render();
     if(!f)refreshRecords();
   }
@@ -20745,7 +20758,7 @@ const StarOffline=(()=>{
       const drawn=A.offers(s).map(p=>p.relic).filter(Number.isInteger);
       d.collection=[...new Set([...d.collection,...drawn])];
     }
-    resetGesture();hide();s=next;w=initial();drag=null;fight=null;glory=null;
+    gestures.interrupt();hide();s=next;w=initial();drag=null;fight=null;glory=null;
     if(!retry)d.history=[];
     if(!['result','gift'].includes(s.phase)){activeRow=null;boss=null}
     if(s.phase==='end')db.record(s);
@@ -20914,7 +20927,7 @@ const StarOffline=(()=>{
       if(!ready()||!m.ids.length||A.repeated(s))return;
       if(!force&&canAdd())return show('warn');
     }
-    resetGesture();hide();w=initial();glory=null;drag=null;skipAuto=false;
+    gestures.interrupt();hide();w=initial();glory=null;drag=null;skipAuto=false;
     fight=M.make(s);fight.replay=replay;lastTick=0;
     S.play(2,.86,.3);render();
   }
@@ -20928,7 +20941,7 @@ const StarOffline=(()=>{
       duelReturn={modeName,fresh,index:d.duels.indexOf(row),view,result:modeName==='game'&&s?.phase==='result'&&activeRow===row};
     }
     if(source==='friend')db.accept(row,code);else{row.watched=true;persist()}
-    skipAuto=true;resetGesture();hide();drag=null;glory=null;lastTick=0;fight=f;
+    skipAuto=true;gestures.interrupt();hide();drag=null;glory=null;lastTick=0;fight=f;
     f.row=row;f.peer=code;S.play(2,1.1,.32);render();
   }
   function finish(){
@@ -21147,10 +21160,11 @@ const StarOffline=(()=>{
     action('pick.'+((hero+step+3)%3));
   }
   function hotkeys(e){
-    if(e.target.tagName==='INPUT')return;
+    if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.target.isContentEditable||e.target.closest?.('input,textarea,select'))return;
     if(e.key==='Escape'){
       e.preventDefault();
       if(popup)return close();
+      if(gestures.holding)return gestures.interrupt();
       if(w.idea||w.tools||w.sel>=0){w=initial();render();return}
       if(fight||modeName==='game')show('menu');
     }
@@ -21171,17 +21185,23 @@ const StarOffline=(()=>{
       }
       return;
     }
-    if(ready()&&!drag&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
-      if(e.key.toLowerCase()==='r')rotate();
-      if(e.key.toLowerCase()==='z')undo();
+    if(ready()&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+      const key=e.key.toLowerCase();
+      if(key==='r'||e.code==='KeyR'){
+        if(!gestures.holding&&(w.sel<0||w.tools||w.idea))return;
+        e.preventDefault();
+        if(!e.repeat)gestures.holding?gestures.rotateHeld():rotate();
+        return;
+      }
+      if(!gestures.holding&&key==='z')undo();
     }
   }
   function resize(){
     cancelAnimationFrame(resizeId);
-    resizeId=requestAnimationFrame(()=>{drag=null;resetGesture();render();if(popup)L.drawCard(popup.info,s)});
+    resizeId=requestAnimationFrame(()=>{drag=null;gestures.interrupt();render();if(popup)L.drawCard(popup.info,s)});
   }
   try{
-    resetGesture=T.bind(()=>popup||fight||modeName==='home'?null:{s,m,w,geo},{
+    gestures=T.bind(()=>popup||fight||modeName==='home'?null:{s,m,w,geo},{
       action,cycle,close,flips:flipMany,sweep:line,trace:P.trace,redraw,
       lift:(i,spin)=>{drag=K.lift(s,m,geo,i,spin)},
       hover:(r,spin)=>{
@@ -21196,7 +21216,7 @@ const StarOffline=(()=>{
     window.visualViewport?.addEventListener('resize',resize);
     document.addEventListener('visibilitychange',()=>{
       lastTick=0;S.visibility();
-      if(document.hidden){resetGesture();drag=null;if(fight&&!fight.paused){fight.paused=true;visibilityPause=true}}
+      if(document.hidden){gestures.interrupt();drag=null;if(fight&&!fight.paused){fight.paused=true;visibilityPause=true}}
       else if(fight&&visibilityPause){visibilityPause=false;P.controls(true,prefs.speed)}
       redraw();
     });
