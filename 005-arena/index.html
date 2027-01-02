@@ -1484,7 +1484,45 @@ button.entry .glyph{flex:none;width:19px;height:19px}
   .riseReceipt .riseChip{animation:riseGear .27s steps(5) both}
 }
 @keyframes riseCount{0%{transform:translateY(4px) scale(.84);color:#fffbd9}60%{transform:translateY(-2px) scale(1.12);color:#fffbd9}100%{transform:none}}
-@keyframes riseGear{0%{transform:translateY(3px);filter:brightness(1.65)}100%{transform:none;filter:none}}</style>
+@keyframes riseGear{0%{transform:translateY(3px);filter:brightness(1.65)}100%{transform:none;filter:none}}
+
+.riseTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.riseTabs button{
+  min-width:0;min-height:42px;display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:4px 3px;clip-path:var(--cut);font-size:var(--small);
+  color:#ffe1a4;background:#302335;box-shadow:inset 0 0 0 2px #92614a,inset 0 -4px #171526
+}
+#sheet .riseTabs button>b:not(.riseDigit){font:23px/.95 Digits,var(--font);color:#ffda79}
+.riseTabs button[aria-pressed=true]{background:#5c3333;box-shadow:inset 0 0 0 2px #ffcf77,inset 0 -4px #a26936}
+#sheet .riseTabs button+button>b:not(.riseDigit),.riseTabs button+button{color:#82ffdd}
+.riseTabs button+button{background:#123238;box-shadow:inset 0 0 0 2px #357073,inset 0 -4px #111a2c}
+.riseTabs button+button[aria-pressed=true],.extraFocus .risePicks button[aria-pressed=true]{background:#18514e;box-shadow:inset 0 0 0 2px #84ffda,inset 0 -5px #389379}
+.risePicks .partner:not([aria-pressed=true]){box-shadow:inset 0 0 0 2px #65c5ad,inset 0 -4px #206e65}
+.extraFocus .risePicks .partner{box-shadow:inset 0 0 0 2px #da984c,inset 0 -4px #8d5631}
+.extraFocus .risePicks button[aria-pressed=true]:after{background:#a0ffe1}
+.extraFocus .riseBoost{background:#143843}
+.riseRing.earned,.duelWon{color:#91ffdb;background:#113337}
+#sheet .duelWon{padding:10px;text-align:center;clip-path:var(--cut);box-shadow:inset 0 2px #3fa08c,inset 0 -2px #26646a}
+#sheet .duelWon b{font-size:var(--body)}
+#sheet .duelWon small{display:block;margin-top:4px;color:#deded0}
+#sheet .riseTabs button:focus-visible{outline:2px solid #fff9d8;outline-offset:-4px}
+#curtain[data-kind="result"] #sheet:has(.riseTabs){max-height:87%}
+@media (max-height:720px){
+ #sheet .riseTabs button{min-height:38px;gap:4px}
+ #sheet .riseTabs+.risePicks button{max-height:50px}
+ #sheet .riseTabs~.risePreview .riseCarry{min-height:44px;padding:4px}
+ #sheet:has(.riseTabs) .riseRing.earned{display:none}
+ #sheet:has(.riseTabs) .riseItems:has(.riseItem:nth-child(3)) .riseItem{min-height:38px}
+}
+@media (max-height:630px){
+ #curtain[data-kind="result"] #sheet:has(.riseTabs){max-height:93%}
+ #sheet .riseTabs+.risePicks button{height:42px}
+ #sheet:has(.riseTabs) .riseItem,#sheet:has(.riseTabs) .riseItems:has(.riseItem:nth-child(3)) .riseItem{min-height:32px;gap:4px}
+ #sheet:has(.riseTabs) .riseItem canvas{min-height:30px;height:30px;width:31px}
+ #sheet:has(.riseTabs) .riseValues{gap:2px 5px}
+ #sheet:has(.riseTabs) .riseBoost{padding-block:2px}
+ #sheet:has(.riseTabs) .riseItems{padding:1px 5px}
+}</style>
 </head>
 <body>
 <canvas id="horizon" aria-hidden="true" width="1" height="1"></canvas>
@@ -5171,16 +5209,38 @@ const StarHunt=(()=>{
   const series=s=>rising(s)?3:crafted(s)?2:active(s)?1:0;
   function rise(bits,previous){
     if(carry(previous)>=0){
-      // 只有终夜获胜时才预留这四位。下局继承一个点数的一次强化。
-      const n=rising(previous)?previous.past.at(-1).boost:0;
-      bits=(bits&0x0fffffff)|((n>=1&&n<=9?n:0)<<28);
+      // 原来 0…9 的传承格式不变。仅在双传承时用保留值 15 和后两位记录两个数字。
+      const win=rising(previous)&&previous.past.at(-1),n=win?.boost,k=win?.duelBoost;
+      bits=n>=1&&n<=9&&k>=1&&k<=9?(bits&0xfffff)|0xf0000000|(n<<24)|(k<<20):
+        (bits&0x0fffffff)|((n>=1&&n<=9?n:0)<<28);
     }
     return seed(bits,previous)+10*size;
   }
   function heir(s){
     if(!rising(s)||s.seed<12*size)return 0;
-    const n=s.seed>>>28;
+    const n=(s.seed>>>28)===15?(s.seed>>>24)&15:s.seed>>>28;
     return n<=9?n:0;
+  }
+  function duelHeir(s){
+    // 双强化版无终夜传承时，ff 只用于标记跨夜才收到的首胜。旧局不解释此标记。
+    if(s?.league&&rising(s)&&s.seed<12*size&&(s.seed>>>24)===255){
+      const k=(s.seed>>>20)&15;return k<=9?k:0;
+    }
+    if(!heir(s)||(s.seed>>>28)!==15)return 0;
+    const n=(s.seed>>>20)&15;
+    return n<=9?n:0;
+  }
+  function journey(bits,previous,late=0){
+    if(carry(previous)>=0){
+      const last=previous.past.at(-1);
+      if(late&&last.boost&&!last.duelBoost){
+        return rise(bits,{...previous,past:[...previous.past.slice(0,-1),{...last,duelBoost:late}]});
+      }
+      return rise(bits,previous);
+    }
+    if(late)bits=(bits&0xfffff)|0xff000000|(late<<20);
+    else if((bits>>>24)===255)bits^=0x01000000;
+    return rise(bits,previous);
   }
   function source(s){
     if(!active(s))return -1;
@@ -5292,7 +5352,7 @@ const StarHunt=(()=>{
     }
     return {r,on};
   }
-  return {beasts,relics,rules,effects,active,crafted,forge,rising,rise,heir,series,id,source,carry,seed,find,pool,apply,limit};
+  return {beasts,relics,rules,effects,active,crafted,forge,rising,rise,journey,heir,duelHeir,series,id,source,carry,seed,find,pool,apply,limit};
 })();
 if(typeof module==='object'&&module.exports)module.exports=StarHunt;
 
@@ -5545,13 +5605,14 @@ const StarAtlas=(()=>{
     });
     return {...s,cards,open:[first],line:-1,phase:'scout',reward:0};
   }
-  function create(seed=1,hero=0,hard=false){
+  function create(seed=1,hero=0,hard=false,league=false){
     if(!integer(hero,0,2)||!integer(seed,0,hunt.limit))return null;
+    if(league&&!hunt.rising({seed}))return null;
     const extended=hunt.active({seed}),opening=(hunt.crafted({seed})?openings:extended?starts9:starts)[hero];
     const slots=Array(capacity({hero,seed})+3).fill(null);
     opening.forEach(([i,rot],k)=>slots[i]=item({seed},heroes[hero].start[k],k+1,1,rot));
     if(hero===2)slots[opening[0][0]].rune=3;
-    return deal({v:2,seed,hero,hard:!!hard,day:1,slots,goals:(extended?goals9:targets)[hero].slice(),adjust:0,gifts:[],past:[],retry:hard?1:2});
+    return deal({v:2,seed,hero,hard:!!hard,...(league?{league:true}:{}),day:1,slots,goals:(extended?goals9:targets)[hero].slice(),adjust:0,gifts:[],past:[],retry:hard?1:2});
   }
   function flip(s,i){
     if(s.phase!=='scout'||s.open.length>=4||!integer(i,0,8)||s.open.includes(i))return null;
@@ -5694,15 +5755,21 @@ const StarAtlas=(()=>{
     return shuffle(pool,random(s.seed+0x3df*Math.pow(2,s.day))).slice(0,3);
   }
   // 强化记在已领取的胜局上。布阵、装备升阶和撤销都不能复制或销毁它。
+  // 一层首领强化提高 0.5，星擂胜场提高 0.2，统一按十分位显示和取整。
+  const duelStep=.2,duelRank=duelStep*2;
   function ranks(s){
     const out=[0,0,0,0,0,0,0,0,0,0];
     if(!hunt.rising(s))return out;
-    const heir=hunt.heir(s);
+    const heir=hunt.heir(s),bonus=hunt.duelHeir(s);
     if(heir)out[heir]++;
-    for(const r of s.past||[])if(r.win&&r.day<7&&digits.includes(r.boost))out[r.boost]++;
+    if(bonus)out[bonus]+=duelRank;
+    for(const r of s.past||[])if(r.win&&r.day<7&&digits.includes(r.boost)){
+      out[r.boost]++;
+      if(arenaNights.includes(r.day)&&digits.includes(r.duelBoost))out[r.duelBoost]+=duelRank;
+    }
     return out;
   }
-  const multiplier=rank=>1+rank*.5;
+  const multiplier=rank=>Math.round(10+rank*5)/10;
   // 只给已上阵的点数。默认看基础攻防、速度、阶位和亮线，不预演下一夜。
   function choices(s){
     if(!hunt.rising(s)||s.phase!=='result'||!s.past.at(-1)?.win)return [];
@@ -5717,6 +5784,12 @@ const StarAtlas=(()=>{
     const first=defs[heroes[s.hero].first].n;
     if(s.day===7&&weights[first])weights[first]+=100;
     return digits.filter(n=>weights[n]>0).sort((a,b)=>weights[b]-weights[a]||a-b);
+  }
+  // 胜场额外强化另一个上阵数字。优先照顾低层数，只有全背包同点时才允许重合。
+  function duelChoices(s,boost,options=choices(s)){
+    if(!arenaNights.includes(s.day)||!options.includes(boost))return [];
+    const power=ranks(s);
+    return options.length===1?[boost]:options.filter(n=>n!==boost).sort((a,b)=>power[a]-power[b]);
   }
   function won(s){return s.past.filter(r=>r.win).length}
   // 只比较实际出战的装备、朝向、位置和已激活的行列。
@@ -5736,16 +5809,16 @@ const StarAtlas=(()=>{
     if(!record.win)record.formation=formation(s,m);
     return {...s,past:[...s.past,record],phase:'result'};
   }
-  function next(s,boost){
+  function next(s,boost,extra){
     const last=s.past.at(-1);
     if(s.phase!=='result'||!last)return null;
     if(hunt.rising(s)&&last.win){
       const options=choices(s),n=boost===undefined?options[0]:boost;
-      if(!options.includes(n))return null;
+      if(!options.includes(n)||extra!==undefined&&!duelChoices(s,n,options).includes(extra))return null;
       const past=s.past.slice();
-      past[past.length-1]={...last,boost:n};
+      past[past.length-1]={...last,boost:n,...(extra!==undefined?{duelBoost:extra}:{})};
       s={...s,past};
-    }else if(boost!==undefined)return null;
+    }else if(boost!==undefined||extra!==undefined)return null;
     if(!last.win)return s.retry>0?{...s,retry:s.retry-1,phase:'pack'}:{...s,phase:'end'};
     if(s.day===7)return {...s,phase:'end'};
     if(s.day===2||s.day===4||s.day===6)return {...s,phase:'gift'};
@@ -5765,7 +5838,7 @@ const StarAtlas=(()=>{
   return {hunt,fields,landing,openingLine,gearName,seedLimit:hunt.limit,digits,paths,names,arrows,through,between,heroes,canBoost,targets,bags,bag,capacity,lines,firstDrop,firstLine,arenaNights,
     defs,tools,imprint,gifts,random,create,flip,possibilities,award,uncover,offers,take,inspect,newGear,star,track,stars,starPoints,
     piece,turn,shapes,cutouts,profile,period,straps,strapped,footprint,layoutOf,neighbors,leftOf,mergeable,move,rotate,discard,change,temper,tune,align,blessing,
-    ranks,multiplier,choices,won,repeated,formation,settle,next,bless,score};
+    ranks,multiplier,duelRank,duelStep,choices,duelChoices,won,repeated,formation,settle,next,bless,score};
 })();
 if(typeof module==='object'&&module.exports)module.exports=StarAtlas;
 
@@ -5791,12 +5864,14 @@ const StarDuel=(()=>{
   ];
   // 强化版的七夜生命系数固定。首夜与器形版相同，后面给叠层留出发挥空间。
   const climb=[1,1.24,1.43,1.63,1.79,1.95,2.08];
+  // 双强化版从第三夜起用同一条固定曲线。开局即确定，不根据是否参战或胜负改变。
+  const league=[1,1.24,1.46,1.68,1.85,2.02,2.16];
   function enemy(s){
     const key=A.hunt.id(s),beast=A.hunt.beasts[key];
     const [name,move,hp,atk,ms,desc,tip]=key<7?foes[key]:
       [beast.name,beast.move,beast.hp,beast.atk,beast.ms,beast.desc,beast.tip];
     if(A.hunt.crafted(s)){
-      const [hp0,power]=challenge[key],n=s.day-1,life=hp0*(A.hunt.rising(s)?climb[n]:1);
+      const [hp0,power]=challenge[key],n=s.day-1,life=hp0*(s.league?league[n]:A.hunt.rising(s)?climb[n]:1);
       const pierce=[.44,.41,.30,.26,.26,.26,.26][n]+(s.hard?.02:0);
       return {id:key,name,move,ms,desc,tip,pierce,
         hp:Math.round(life*(s.hard?1.075:1)),atk:Math.round(power*(s.hard?1.045:1))};
@@ -6105,6 +6180,74 @@ const StarDuel=(()=>{
   return {enemy,build,scaled,run,ringTrait};
 })();
 if(typeof module==='object'&&module.exports)module.exports=StarDuel;
+
+'use strict';
+// 离线试跑留下的通关阵容，和玩家使用同一套发牌、战斗与战帖规则。
+// 一夜两档，每档每个职业两份。它们不会写入真人留阵表，也没有设备号。
+const StarPractice=(()=>{
+  const pools={
+    4:[
+      'R0k_ql8Yf0f8f2l1tz8IXz8H3z8Jjsv6f4f0f8l2tz8H1z8I6z8JUa0s8mlA',
+      'R0kIo9iff0f8f2l1tz8IXz8H0z8J4sv6f4f0f2l0tz8H7z8Ijz8JSs690F',
+      'R1ka7k0sf0f8f2l1tz8IXz8H2z8J3sv1f4f0f8l3tz8H5z8Isz8J9aAs84yH',
+      'R1jkxPRMf0f8f2l1tz8IXz8H2z8Jtsv1f0f8f2l5tz8HTz8I6z8J9aFs9NxF',
+      'R2iATJFcf0f8f2l1tz8Ifz8H0z8J5sv2f4f0f8l0tz8HAz8Isa9s30LN',
+      'R2jnFMvNf0f8f2l1tz8Ifz8H1z8JRsv2f4f0f2l1tz8HCz8Ilz8J5a2s8yfo'
+    ],
+    8:[
+      'R0kIo9iff0f8f2l1tz8IXz8H0z8J4sv6f4f0f2l0tz8H7z8Ijz8JSsv6g6f4f0f8l4tz8Hxz8I3aGsv6f4f0f2l3tz8H4z8Ijs_ySf',
+      'R0keBRctf0f8f2l1tz8IXz8H0z8J2sv6f0f8f2l0tz8HUz8I6z8Jjsv6g5f4f0f8l3tz8Hnz8Iyz8J8a6aGsv6f4f0f8l1tz8Jjs3k5J',
+      'R1j8Lol1f0f8f2l1tz8IXz8H2z8J5sv5f4f0f2l6tz8H6z8Isz8J5aBsv5g3f4f0f8l4tz8H9zBIxa2sv5f4f0f2l6tz8IsaDs_Q8-',
+      'R1lCcpkBf0f8f2l1tz8IXz8H2z8Jnsv6f0f8f2l6tz8HDz8I5z8JXa0sv1g3f4f0f8l6tz8HAz8Isz9Jua3sv5f4f0f8l2tz8HDaCs5iKh',
+      'R2iH9k7Xf0f8f2l1tz8Ifz8HRz8J0sv2f4f0f2l6tz8H5z8I7z8JsaFsv2g6f4f0f8l5tz8Hfz8IBa1sv2f4f0f8l2tz8IOsyJL2',
+      'R2isiDjcf0f8f2l1tz8Ifz8H1z8J5sv2f4f0f8l2tz8HGz8I5z8Jla2sv5g3f4f0f8l0tz8HGzOI4z8JfaBsv6f4f0f8l0tz8J1aCs54V2'
+    ],
+    14:[
+      'R0iL3Alpf0f8f2l1tz8IXz8H0z8J4sv6f0f8f2l0tz8H3z8Ikz8JSa9sv2g5f4f0f8l7tz8HXz8Ivz8JkaAsv6f4f0f8l0tz9H8z8IqaGsv8g0f4f0f8l0tz8HSsv2f4f0f8l6tz8H3zOIDaDsv2g6f4f0f8l6tz8J0sM2pc',
+      'R0keBRctf0f8f2l1tz8IXz8H0z8J2sv6f0f8f2l0tz8HUz8I6z8Jjsv6g5f4f0f8l3tz8Hnz8Iyz8J8a6aGsv6f4f0f8l1tz8Jjsv6g6f4f0f8l7tz8IXa9sv6f4f0f8l1tz8J2sv6g4f4f0f8l1tz8H8zQI1a7a8sJiJv',
+      'R1kqnJ6yf0f8f2l1tz8IXz8Hnz8J2Knsv5f4f0f2l5tz8Huz9I2z8J4a0sv5g6f4f8f2l6tzOI2z8JGsv5f4f8f2l5tzAH2aCsv5g5f4f8f2l6tz8HIa3sv5f4f0f8l3tz8JVsv5g0f4f8f2l0tz9H2z8IXaAsETSZ',
+      'R1iGdwvef0f8f2l1tz8IXz8HGz8J2K2sv5f4f0f8l1tz8Huz8IozOJ4JoyJ4sv1g3f4f0f8l4tzOH6z8IIz8J_a7JIsv4f4f0f8l6tzBIjz8JGa9sv4g5f4f0f2l7tz8HKsv4f0f8f2l5tz8J2a6sv4g0f0f8f2l5tsLt3W',
+      'R2iSiUHUf0f8f2l1tz8Ifz8H0z8J5sv2f4f8f2l6tz8H0z8IAz8Jfsv2g6f4f0f8l1tz8H5z8Isa0sv2f4f8f2l7tzOH4a9sv2g0f4f0f2l3tz8HCzOI4z8J2a0sv2f4f0f8l6taDsv2g4f4f0f8l0tz8HGz8IUaEsHTKm',
+      'R2k1MnWgf0f8f2l1tz8Ifz8H1z8J5sv2f4f0f2l7tz8H5z8Isz8J7a0sv4g5f4f0f8l5tzPH6z8Jma6sv4f4f0f8l5ta8sv4g6f4f8f2l5tz8IWz8J7aBsv4f4f0f8l7tz8I1zOJ6aEsv4g0f0f8f2l6taGsAfjf'
+    ],
+    5:[
+      'R3kdyOS_f0f8f2l1tz8IXz8H4z8Jjsv6f4f0f8l0tz8Hxz9I7aBs5Dhz',
+      'R3kVgG2Gf0f8f2l1tz8IXz8Hnz9JEsv4f4f0f8l0tz8H3z9Inz8J9a2s8N4X',
+      'R4kQGFYTf0f8f2l1tz8IXz8H2z8Jnsv1f4f0f8l2tz9Huz8J6a0s3bjA',
+      'R4j_AajEf0f8f2l1tz8IXz8H2z8Jnsv1f4f0f8l3tz8Htz8JEa1s4O92',
+      'R5isiDjcf0f8f2l1tz8Ifz8H1z8J5sv2f4f0f8l2tz8HGz8I5z8Jla2s9K-J',
+      'R5i0wYzff0f8f2l1tz8Ifz8H1z8JRsv2f4f8f2l0tz8H5z8IDz8JsaDs9w-E'
+    ],
+    9:[
+      'R3jrtqJHf0f8f2l1tz8IXz8H0z8J4sv6f0f8f2l6tz8HGz8Ijz8Jna0sv2g6f4f0f2l2tz9Hyz8IXa3sv6f4f0f8l1tz8Inz8JqaBs7XIT',
+      'R3jueQZ2f0f8f2l1tz8IXz8H0z8J5sv6f4f0f8l6tz8Hkz8IEz8JSa3sv6g7f4f0f8l0tz9Hqz8JPa5sv6f0f8f2l7tzOH2z8JIa9s52ob',
+      'R4i4KhTSf0f8f2l1tz8IXz9H9z8JnKnLVsv7f4f0f8l5tz9H3z8JKa1MVsv1g5f4f8f2l6tz8HnaEJKJ9sv7f4f0f8l0tz8IXz8J3a1s6WMk',
+      'R4jkxPRMf0f8f2l1tz8IXz8H2z8Jtsv1f0f8f2l5tz8HTz8I6z8J9aFsv6g6f4f0f8l0tz8Htz8Iosv3f0f8f2l6tz8Hoz8JRa3s4O2b',
+      'R5k1MnWgf0f8f2l1tz8Ifz8H1z8J5sv2f4f0f2l7tz8H5z8Isz8J7a0sv4g5f4f0f8l5tzPH6z8Jma6sv4f4f0f8l5ta8sw44D',
+      'R5jxmSDRf0f8f2l1tz8Ifz8H5z8J1sv2f4f0f8l5tz8HRz8Ilz8J5a5sv2g3f4f0f8l1tz8HUz8I6z8J1sv2f4f0f8l6tzOH2z8IUa7s6r3b'
+    ],
+    15:[
+      'R3iysrVef0f8f2l1tz8IXz8HCz8JjKjsv4f4f0f8l1tz8H0z8I9z8JyJ0J0sv4g6f4f0f2l0tz8H_z8I0z8J4aFJ_J4sv4f4f8f2l6tz8J_a0sv4g0f4f0f8l6tz8HUsv4f4f0f8l5tz9JXsv4g3f4f0f8l6tz8Jja5sMa9o',
+      'R3kXV8kqf0f8f2l1tz8IXz8Hjz8J4LUK4sv8f4f0f8l1tz8H6z8I9z8JsJssv8g3f0f8f2l0tz9HSz8Iwz8JsaGLssv8f4f0f8l3tz8I6z8JVLVsv8g6f4f8f2l6tz8I0z8JSaALVsv8f4f0f8l1tsv8g5f0f8f2l0tz8Isz8JuJuscFSU',
+      'R4kqnJ6yf0f8f2l1tz8IXz8Hnz8J2Knsv5f4f0f2l5tz8Huz9I2z8J4a0sv5g6f4f8f2l6tzOI2z8JGsv5f4f8f2l5tzAH2aCsv5g5f4f8f2l6tz8HIa3sv5f4f0f8l3tz8JVsv5g0f4f8f2l0tz9H2z8IXaAsEWZw',
+      'R4lhzdkSf0f8f2l1tz8IXz8Hvz8J2K2sv7f4f8f2l1tz8HAz8I9z8JXaCsv7g6f4f0f2l2tz8H6sv1f0f8f2l6tz8HOzBIIz8JTa3sv1g3f4f0f8l5tz8I2aHsv7f4f0f8l6tz8Hjsv1g0f4f0f2l0tKIs9LjT',
+      'R5jbTRbYf0f8f2l1tz8Ifz8H1z8JUsv4f4f0f2l2tz8H5z8ICz8JEa0sv2g3f4f0f2l6tz8Hlz8ItzOJ3a1sv2f4f0f8l6ta6sv6g6f4f0f2l0taBsv6f4f0f8l5tzOH6z8IRz8JlaCsv2g5f4f0f8l6tzOJ6sEpsf',
+      'R5iGdwvef0f8f2l1tz8Ifz8HNz8JtKtLNsv2f4f0f8l1tz8H0z8IIz8J7aAJIJIsv3g3f4f0f8l4tz8HDzOI6z9JsaHJDLDsv3f4f0f8l6tz8Hfz8IRa8JDsv3g5f4f0f2l7tz8HlaDJlJlsv3f0f8f2l5tz8JtaEsv3g0f0f8f2l5tsdvOb'
+    ]
+  };
+  function pick(s,code){
+    if(!s||s.seed<11*0x100000000||typeof code!=='string')return null;
+    const list=pools[s.day*2+Number(s.hard)];
+    if(!list)return null;
+    // 同一战帖重复查询和断网重打开均遇到同一阵，不会靠刷新重抽。
+    let hash=0;
+    for(let i=0;i<code.length;i++)hash=(Math.imul(hash,31)+code.charCodeAt(i))>>>0;
+    const k=hash%list.length;
+    return list[k]===code?list[(k+1)%list.length]:list[k];
+  }
+  return {pick,count:Object.values(pools).flat().length};
+})();
+if(typeof module!=='undefined')module.exports=StarPractice;
 
 // 九宫星匣 · 44 像素角色。图层按原像素合成，人物和武器都以脚下的点为基准。
 const StarHeroes = (() => {
@@ -12249,7 +12392,7 @@ const StarRingProof=(()=>{
     return write(x*4096+y,checkSize);
   }
   function header(s){
-    return version+alphabet[s.hero+(s.hard?3:0)]+write(s.seed,6);
+    return version+alphabet[s.hero+(s.hard?3:0)]+write(s.seed,6)+(s.league?'q':'');
   }
   function eligible(s){
     return s?.phase==='result'&&[2,4,7].includes(s.day)&&Array.isArray(s.past)&&
@@ -12257,7 +12400,20 @@ const StarRingProof=(()=>{
   }
   // 9×9 匣加三个候选位共 84 个地址。低地址沿用旧指令，跨越 63 时才写扩展前缀。
   const token=(tag,n)=>index(n,64)?tag+alphabet[n]:index(n,84)?'y'+tag+alphabet[n-64]:null;
-  const size=tag=>tag==='z'?4:tag==='y'||moves.includes(tag)?3:'tns'.includes(tag)?1:2;
+  // p 重新选出固定练习阵；w 附上玩家战帖供服务端复算。不能把内层操作当成外层撤销点。
+  function size(path,i){
+    const tag=path[i];
+    if(tag==='w')return 5+read(path.slice(i+3,i+5));
+    return tag==='z'?4:tag==='p'||tag==='y'||moves.includes(tag)?3:'tns'.includes(tag)?1:2;
+  }
+  const practice=(s,code)=>(typeof StarPractice==='undefined'?require('./practice.js'):StarPractice).pick(s,code);
+  function beats(s,peer,game,duel){
+    if(!eligible(s)||!game.hunt.rising(s)||typeof peer!=='string'||pack(s)===peer)return false;
+    const right=decode(peer,game,duel,s.day);
+    if(!right||s.day!==right.day||s.hard!==right.hard||game.hunt.series(s)!==game.hunt.series(right))return false;
+    const ring=typeof StarRingDuel==='undefined'?require('../005/ring-duel.js'):StarRingDuel;
+    return ring.bind(game,duel).run(s,right,false).winner===0;
+  }
   // 每个位置一格。移动的首字同时表示相对旋转次数和是否强制交换。
   const encode={
     flip:(a,i)=>token('f',i),
@@ -12274,7 +12430,13 @@ const StarRingProof=(()=>{
       return (flags?'z'+alphabet[flags+kind]:moves[kind])+alphabet[i%64]+alphabet[j%64];
     },
     settle:()=>'s',
-    next:(a,n)=>n===undefined?'n':index(n-1,9)?token('v',n):null,
+    next:(a,n,bonus)=>{
+      if(n===undefined)return 'n';
+      if(!index(n-1,9))return null;
+      if(!bonus)return token('v',n);
+      const {peer,digit,drill}=bonus;
+      return (drill?'p':'w')+alphabet[n]+alphabet[digit]+(drill?'':write(peer.length,2)+peer);
+    },
     bless:(a,k)=>token('g',Object.keys(a.gifts).indexOf(k))
   };
   function record(s,out,op){
@@ -12299,10 +12461,14 @@ const StarRingProof=(()=>{
       const code=pack(s),q=replay(code);
       return q&&Object.keys(q).every(k=>same(q[k],s[k]))?code:null;
     }
-    active={eligible,prove,replay};
+    function victory(s,code){
+      try{return !!prove(s)&&beats(s,code,rules,b)}catch(_){return false}
+    }
+    active={eligible,prove,replay,victory};
     return active;
   }
   function install(a,v,b){
+    const validator=bind(a,b);
     if(!installed.has(a)){
       const rules={...a};
       installed.set(a,rules);
@@ -12313,13 +12479,21 @@ const StarRingProof=(()=>{
       for(const [name,step] of Object.entries(encode)){
         if(typeof rules[name]!=='function')continue;
         a[name]=(s,...args)=>{
+          let bonus;
+          if(name==='next'&&args[1]!==undefined){
+            const {digit,peer}=args[1]||{};
+            if(!a.digits.includes(digit)||!validator.victory(s,peer))return null;
+            args=[args[0],digit];
+            // 第七夜战帖截在挑战前。两份传承由下一局种子记录。
+            if(s.day<7)bonus={digit,peer,drill:practice(s,pack(s))===peer};
+          }
           const out=rules[name](s,...args);
-          if(name==='next'&&out&&a.hunt.rising(s)&&s.past.at(-1)?.win)args=[out.past.at(-1).boost];
+          if(name==='next'&&out&&a.hunt.rising(s)&&s.past.at(-1)?.win)args=[out.past.at(-1).boost,bonus];
           return out&&typeof s?.trail==='string'?record(s,out,step(rules,...args)):out;
         };
       }
     }
-    return bind(a,b);
+    return validator;
   }
   // 败阵与胜阵复用共同前缀。共同前缀必须按完整操作划分，不能把两步旋转或换位拼错。
   function pack(s){
@@ -12330,15 +12504,15 @@ const StarRingProof=(()=>{
       if(typeof path!=='string'||path.length<headerSize||path.length>limit-checkSize||/[^0-9A-Za-z_-]/.test(path))return null;
       let common=0;
       if(prev){
-        common=headerSize;
+        common=headerSize+Number(!!s.league);
         if(prev.slice(0,common)!==path.slice(0,common))return null;
         while(common<Math.min(prev.length,path.length)){
-          const end=common+size(prev[common]);
+          const end=common+size(prev,common);
           if(prev.slice(common,end)!==path.slice(common,end))break;
           common=end;
         }
         let undo=0;
-        for(let i=common;i<prev.length;i+=size(prev[i]))undo++;
+        for(let i=common;i<prev.length;i+=size(prev,i))undo++;
         if(undo>undoLimit)return null;
         out+='sn'+(undo?token('u',undo):'');
       }
@@ -12348,7 +12522,7 @@ const StarRingProof=(()=>{
     }
     return out+check(out);
   }
-  function advance(s,op,a,duel){
+  function advance(s,op,a,duel,through){
     let tag=op[0],n=alphabet.indexOf(op[1]);
     if(s.phase==='scout'){
       if(tag==='f'&&n<9)return a.flip(s,n);
@@ -12357,6 +12531,15 @@ const StarRingProof=(()=>{
     }
     if(s.phase==='reveal')return op==='t'&&a.take(s);
     if(s.phase==='result'){
+      if(tag==='w'||tag==='p'){
+        // 终夜最多引用第四夜，第四夜最多引用第二夜。不允许同夜或跨难度循环举证。
+        if(s.day>=through||!eligible(s)||!a.hunt.rising(s)||n<1||n>9)return null;
+        const digit=alphabet.indexOf(op[2]),myCode=pack(s);
+        if(!myCode||digit<1||digit>9)return null;
+        const fixed=practice(s,myCode),peer=tag==='p'?fixed:op.slice(5);
+        if(tag==='w'&&peer===fixed||!beats(s,peer,a,duel))return null;
+        return a.next(s,n,digit);
+      }
       if(a.hunt.rising(s)&&s.past.at(-1)?.win)return tag==='v'&&n>0&&n<=9&&a.next(s,n);
       return op==='n'&&a.next(s);
     }
@@ -12387,18 +12570,19 @@ const StarRingProof=(()=>{
     if(kind>=0)return a.move(s,n,alphabet.indexOf(op[2]),kind>=4,kind%4);
     return null;
   }
-  function decode(code,game,duel){
+  function decode(code,game,duel,through=7){
     if(typeof code!=='string'||code.length>limit||code.length<=headerSize+checkSize||
       code[0]!==version||/[^0-9A-Za-z_-]/.test(code))return null;
     const data=code.slice(0,-checkSize);
     if(!data.endsWith('s')||check(data)!==code.slice(-checkSize))return null;
     const mode=read(data[1]),seed=read(data.slice(2,headerSize));
     if(mode>5||seed>game.seedLimit)return null;
-    let s=game.create(seed,mode%3,mode>=3),canUndo=false;
+    let s=game.create(seed,mode%3,mode>=3,data[headerSize]==='q'),canUndo=false;
+    if(!s)return null;
     s={...s,trail:header(s)};
     const history=[];
-    for(let i=headerSize;i<data.length;){
-      const len=size(data[i]),op=data.slice(i,i+len);
+    for(let i=s.trail.length;i<data.length;){
+      const len=size(data,i),op=data.slice(i,i+len);
       if(op.length!==len)return null;
       i+=len;
       if(op[0]==='u'){
@@ -12408,8 +12592,8 @@ const StarRingProof=(()=>{
         s={...s,...history[j]};history.length=j;canUndo=false;
         continue;
       }
-      const next=advance(s,op,game,duel);
-      if(!next||next.phase==='end')return null;
+      const next=advance(s,op,game,duel,through);
+      if(!next||next.phase==='end'||next.day>through)return null;
       if(s.phase==='pack'&&next.phase==='pack'){
         const {slots,goals,charges,adjust,trail}=s;
         history.push({slots,goals,charges,adjust,trail});
@@ -13277,7 +13461,8 @@ const StarVault=(()=>{
   const tag=code=>code.slice(0,8)+code.slice(-4);
   const final=s=>s?.day===7&&s.phase==='result'&&s.past?.at(-1)?.win===true;
   function create(A,B,proof,store,send){
-    const memo=new Map(),jobs=new Map();
+    const memo=new Map(),jobs=new Map(),victories=new WeakMap();
+    const training=typeof StarPractice!=='undefined'?StarPractice:require('./practice.js');
     function read(code){
       if(!codeOK(code))return null;
       if(memo.has(code))return memo.get(code);
@@ -13299,11 +13484,12 @@ const StarVault=(()=>{
         if(!Array.isArray(s.past)||s.past.length>9||!Array.isArray(s.gifts)||s.gifts.some(g=>!Object.hasOwn(A.gifts,g)))return false;
         if(!Array.isArray(s.open)||s.open.length>4||!s.open.every(n=>Number.isInteger(n)&&n>=0&&n<=8))return false;
         if(A.hunt.rising(s)){
-          // 结果页仍在选择中，领取后的每场前夜胜局必须恰有一个合法强化。
+          // 结果页仍在选择中。每次击破一份强化，指定夜的星擂胜利最多再多一份。
           const wins=s.past.filter(r=>r?.win);
           const rewarded=s.day-1+Number(s.phase==='gift'||s.phase==='end'&&s.past.at(-1)?.win);
           const pending=Number(s.phase==='result'&&s.past.at(-1)?.win===true);
-          if(wins.length!==rewarded+pending||s.past.some(r=>!r||!r.win&&r.boost!==undefined)||
+          if(wins.length!==rewarded+pending||s.past.some(r=>!r||!r.win&&r.boost!==undefined||
+            r.duelBoost!==undefined&&(!r.boost||!A.arenaNights.includes(r.day)||!A.digits.includes(r.duelBoost)))||
             wins.some((r,j)=>r.day!==j+1||(j<rewarded?!A.digits.includes(r.boost):r.boost!==undefined)))return false;
         }
         const gear=p=>p&&(A.hunt.crafted(s)?p.form===1:p.form===undefined)&&Object.hasOwn(A.defs,p.id)&&[1,2,3].includes(p.lv)&&
@@ -13366,6 +13552,35 @@ const StarVault=(()=>{
       const a=read(row?.code),b=read(code);
       return same(a,b)&&A.hunt.series(a)===A.hunt.series(b)&&row.code!==code?b:null;
     }
+    // 训练、玩家与好友分开保存。练习过不影响后续收到真正的异步对手。
+    function practice(row){
+      const mine=read(row?.code);
+      if(!mine)return null;
+      const code=training.pick(mine,row.code);
+      return code&&opponent(row,code)?code:null;
+    }
+    function prize(row){
+      if(!row?.winPeer)return null;
+      const cached=victories.get(row);
+      if(cached?.code===row.code&&cached.peer===row.winPeer)return cached.peer;
+      if(!proof.victory(read(row.code),row.winPeer))return null;
+      victories.set(row,{code:row.code,peer:row.winPeer});
+      return row.winPeer;
+    }
+    function grant(row,peer,source){
+      if(!row||prize(row)||!opponent(row,peer))return false;
+      const known=source==='pool'?peer===row.opponent:source==='practice'?peer===practice(row):
+        source==='friend'&&row.day===7&&row.friends?.includes(peer);
+      if(!known||!proof.victory(read(row.code),peer))return false;
+      row.winPeer=peer;victories.set(row,{code:row.code,peer});return true;
+    }
+    function reward(s,row,n){
+      if(!n||!row||s?.phase!=='result'||s.trail!==read(row.code)?.trail)return undefined;
+      const peer=prize(row);if(!peer)return undefined;
+      const options=A.duelChoices(s,n);
+      if(!options.length)return undefined;
+      return {peer,digit:options.includes(row.prefer)?row.prefer:options[0]};
+    }
     function receive(invite){
       if(!final(read(invite?.code)))return {own:null,entry:null};
       const sameOwner=data.duels.find(r=>r.code===invite.code);
@@ -13375,11 +13590,12 @@ const StarVault=(()=>{
       const entry=(invite.to?list.find(r=>tag(r.code)===invite.to):list[0])||null;
       return {own:null,entry};
     }
-    function accept(entry,code){
+    function accept(entry,code,write=true){
       if(!final(opponent(entry,code)))return false;
       entry.friends=[code,...arr(entry.friends).filter(c=>c!==code)].slice(0,5);
       if(data.pending?.code===code)data.pending=null;
-      save();return true;
+      if(write)save();
+      return true;
     }
     function record(s){
       if(s.phase!=='end')return;
@@ -13390,7 +13606,8 @@ const StarVault=(()=>{
       const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),7600);
       try{
         const response=await send(api,{method:'POST',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',
-          headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({v:1,action,code,device:identity()}),signal:ctrl.signal});
+          headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({v:1,action,code,device:identity(),
+            ...(action==='match'?{practice:true}:{})}),signal:ctrl.signal});
         if(response.status===409)return {state:'busy'};
         if(response.status===422)return {state:'invalid'};
         if(!response.ok)throw Error();
@@ -13410,7 +13627,10 @@ const StarVault=(()=>{
         if(epoch!==n)return 'local';
         if(['offline','busy','invalid'].includes(d.state))return d.state;
         if(!same(row,d)||!['waiting','retired','paired'].includes(d.state)||!Number.isFinite(d.expires))return 'invalid';
-        if(d.state==='paired'&&!opponent(row,d.opponent))return 'invalid';
+        if(d.state==='paired'?!opponent(row,d.opponent):d.opponent!=null)return 'invalid';
+        const drill=d.state==='waiting'?practice(row):null;
+        if(d.practice&&d.practice!==drill)return 'invalid';
+        if(drill)row.practice=drill;
         row.state=d.state;row.expires=d.expires;row.opponent=d.opponent||null;save();
         return d.state;
       }).finally(()=>jobs.delete(row.code));
@@ -13423,7 +13643,7 @@ const StarVault=(()=>{
       for(const r of data.duels)if(!r.opponent){r.state='local';delete r.expires}
       save();return true;
     }
-    return {data,save,read,draw,forget,decode,opponent,receive,remember,accept,record,limited:()=>lost,
+    return {data,save,read,draw,forget,decode,opponent,practice,grant,prize,reward,receive,remember,accept,record,limited:()=>lost,
       pending:row=>row?.day===7&&!!data.pending&&same(row,data.pending)&&!!opponent(row,data.pending.code)&&
         (!data.pending.to||tag(row.code)===data.pending.to)};
   }
@@ -19318,8 +19538,8 @@ const StarRise=(()=>{
       return `<span aria-label="${label} ${from[key]} 到 ${to[key]}${mult}">${G.icon(k)}${from[key]}<i>→</i><b>${to[key]}</b>${mult?'<small>'+mult+'</small>':''}</span>`;
     }).join('');
   }
-  function impact(u){
-    const next=B.scaled(u.base,u.rank+1);
+  function impact(u,step){
+    const next=B.scaled(u.base,u.rank+step);
     return `<div class="riseItem" data-rise-uid="${u.uid}">${token(u.p)}<span><b>${U.name(u.p)}</b><span class="riseValues">${effects(u,u,next)}</span></span></div>`;
   }
   const confirmed=s=>H.rising(s)&&s.past.at(-1)?.boost;
@@ -19327,9 +19547,9 @@ const StarRise=(()=>{
     const h=A.profile(s);
     return `<div class="riseGains"><span>${G.icon('heal')}生命上限 <b>+${h.growth}</b></span><span>${G.icon('hit')}星脉 <b>+${h.pulse}</b></span></div>`;
   }
-  function headline(last,n,rank){
-    return last?`<div class="riseCarry"><b>下局</b>${chip(n,1)}<small>带入一层，整局有效</small></div>`:
-      `<div class="riseBoost">${digit(n)}<span>点装备</span><strong>${times(rank)}<i>→</i><b>${times(rank+1)}</b></strong></div>`;
+  function headline(last,n,rank,step=1){
+    return last?`<div class="riseCarry"><b>下局</b>${chip(n,step)}<small>带入一层，整局有效</small></div>`:
+      `<div class="riseBoost">${digit(n)}<span>点装备</span><strong>${times(rank)}<i>→</i><b>${times(rank+step)}</b></strong></div>`;
   }
   function select(s,n){
     const box=U.$('sheet').querySelector('.riseBox'),preview=box.querySelector('.risePreview');
@@ -19341,21 +19561,29 @@ const StarRise=(()=>{
     preview.firstElementChild.outerHTML=headline(s.day===7,n,A.ranks(s)[n]);
     U.$('sheet').querySelector('[data-choice]').textContent=n;
   }
-  function result(s,team,n){
+  function result(s,team,primary,bonus,editExtra=false){
     const last=s.day===7,all=A.choices(s).sort((a,b)=>a-b);
+    const extra=bonus?.digit,together=extra===primary;
+    const secondary=!!extra&&editExtra&&!together;
+    const n=secondary?extra:primary,other=secondary?primary:extra;
+    const step=together?1+A.duelRank:secondary?A.duelRank:1;
+    const tab=(i,name,k,amount)=>`<button data-act="boostTab.${i}" aria-pressed="${secondary===!!i}" aria-label="${name}强化 ${k} 点，倍率加 ${amount}">${name}${digit(k)}<b>+${amount}</b></button>`;
+    const header=extra?`<div class="riseTabs">${tab(0,'首领',primary,.5)}${tab(1,'星擂',extra,A.duelStep)}</div>`:
+      `<div class="riseLabel"><b>${last?'选一个数字传给下局':'选一个数字强化'}</b><span>${last?'终夜传承':'同点共享 · 凑数不变'}</span></div>`;
     const units=k=>team.nodes.filter(q=>q.n===k);
     const rank=units(n)[0].rank;
     const cols=all.length>5?Math.ceil(all.length/2):all.length;
     const picks=all.map(k=>{
       const items=units(k),first=items[0],r=first.rank;
-      return `<button data-act="raise.${k}" aria-pressed="${n===k}" aria-label="${k} 点，${items.length} 件，${last?'下局 '+times(1):times(r)+' 升到 '+times(r+1)}">${token(first.p)}${digit(k)}${!last&&items.length>1?'<em>'+items.length+'件</em>':''}</button>`;
+      return `<button data-act="raise.${k}" aria-pressed="${n===k}"${other===k?' class="partner"':''} aria-label="${k} 点，${items.length} 件，${last?'下局 '+times(step):times(r)+' 升到 '+times(r+step)}">${token(first.p)}${digit(k)}${!last&&items.length>1?'<em>'+items.length+'件</em>':''}</button>`;
     }).join('');
     // 所有选项的明细占用同一个格子。来回看收益时，点数按钮不会跟着列表长度上下跳。
-    const details=headline(last,n,rank)+(last?'':'<div class="riseLayers">'+all.map(k=>
-      `<div class="riseItems" data-group="${k}" aria-hidden="${k!==n}">${units(k).map(impact).join('')}</div>`).join('')+'</div>');
-    return `<section class="riseBox${last?' finalRise':''}">
+    const details=last&&extra?`<div class="riseCarry"><b>下局</b>${chip(primary,together?step:1)}${together?'':chip(extra,A.duelRank)}</div>`:
+      headline(last,n,rank,step)+(last?'':'<div class="riseLayers">'+all.map(k=>
+      `<div class="riseItems" data-group="${k}" aria-hidden="${k!==n}">${units(k).map(u=>impact(u,step)).join('')}</div>`).join('')+'</div>');
+    return `<section class="riseBox${last?' finalRise':''}${secondary?' extraFocus':''}">
       ${last?'':gains(s)}
-      <div class="riseLabel"><b>${last?'选一个数字传给下局':'选一个数字强化'}</b><span>${last?'终夜传承':'同点共享 · 凑数不变'}</span></div>
+      ${header}
       <div class="risePicks" style="--choices:${cols}">${picks}</div>
       <div class="risePreview" aria-live="polite" data-rise="${n}">${details}</div>
     </section>`;
@@ -19372,14 +19600,18 @@ const StarRise=(()=>{
   function summary(s){
     if(!H.rising(s))return '';
     const ranks=A.ranks(s),ids=A.digits.filter(n=>ranks[n]);
-    return `<section class="riseLedger"><div class="riseLabel"><b>本局点数强化</b><span>击破一次 · 倍率加 0.5</span></div>
+    return `<section class="riseLedger"><div class="riseLabel"><b>本局点数强化</b><span>首领 +0.5 · 星擂 +${A.duelStep}</span></div>
       <div class="riseList">${ids.length?ids.map(n=>chip(n,ranks[n])).join(''):'击败第一只星兽后选一个数字'}</div>
       <small>同点装备共享，换上新装备也生效。只增强伤害、护盾、回复和施毒，凑线仍用原来的数字。</small></section>`;
   }
   function receipt(s){
     const n=confirmed(s);
     if(!n)return '';
-    const final=s.day===7;
+    const final=s.day===7,k=s.past.at(-1).duelBoost;
+    if(k){
+      const r=A.ranks(s),a=final?1+(n===k?A.duelRank:0):r[n],b=final?A.duelRank:r[k];
+      return `<div class="riseReceipt">${chip(n,a)}${n===k?'':chip(k,b)}<span>${final?'下局双传承':'首领与星擂强化已生效'}</span></div>`;
+    }
     return `<div class="riseReceipt">${chip(n,final?1:A.ranks(s)[n])}<span>${final?'下局继承一层强化':'同点装备已强化'}</span></div>`;
   }
   function detail(p,r,node){
@@ -20237,7 +20469,7 @@ const StarLobby=(()=>{
     const local=normal.length?'<div class="runRate">'+bit('本机常夜 · '+clear.length+' / '+normal.length+' 局通关',
       '通关率 '+Math.round(clear.length*100/normal.length)+'%　重摆后通关 '+clear.filter(r=>r.retries>0).length+' 局<br>统计最近 40 局结算中的'+(current?'点数强化版':'器形版')+'常夜','crown')+'</div>':'';
     const recent=duels.slice(0,42).map((r,i)=>{
-      const q=r.opponent?'对手已到':r.day===7&&r.friends?.length?'好友对战':r.expires<Date.now()?'已到期':r.state==='waiting'?'待匹配':'已保存';
+      const q=r.opponent&&!r.watched?'对手已到':r.deferred?'待传承':r.opponent?'玩家战报':r.day===7&&r.friends?.length?'好友对战':r.practiced?'练习战报':r.expires<Date.now()?'已到期':r.state==='waiting'?'待匹配':'已保存';
       return call('report.'+i,where(r)+' · '+role(r),q);
     }).join('');
     const best=[...rows].sort((a,b)=>b.score-a.score).slice(0,6).map(r=>`<div class="bookline"><span>${mode(r)} · ${role(r)}　${r.wins} 胜</span><b class="gold">${r.score} 分</b></div>`).join('');
@@ -20293,7 +20525,7 @@ const StarLobby=(()=>{
           bit('四　把强力装备放在交点','亮一线增强 25%，再亮一线多 5%。一件装备同时点亮横竖，就会追加一次 20% 威力的追击。','crossbow')+
           ((!s||A.hunt.active(s))?bit('第三夜起 · 星脉','每条亮线还会让每轮星脉多打 '+(form?7:8)+' 伤、多加 1 盾。','orb'):'')+
           bit('五　奇数打伤害，偶数加盾','同一行或列有至少三件装备，和为奇数时各件出招附伤，偶数时每轮星脉加盾。','shield')+
-          bit('六　七夜里有三场星擂','第 2、4、7 夜击败星兽后，用刚才的阵容满血对战。独立计胜负，不扣重摆。没人时可以先走。','bell')+
+          bit('六　七夜里有三场星擂','第 2、4、7 夜击败星兽后满血对战。首领强化一个数字，星擂首胜再强化另一个。终夜把数字传给下局。','bell')+
           call('awards','取宝点数奖励')+call('settings','星擂设置');
         break;
       case 'awards':
@@ -20306,18 +20538,18 @@ const StarLobby=(()=>{
         title='选择对手';badge='shield';foot='';
         const choice=(key,glyph,label,info)=>`<button class="bookline matchChoice" data-act="${key}">
           ${icon(glyph,26)}<span><b>${label}</b><small>${info}</small></span>${icon('arrow-right',18)}</button>`;
-        body='<p>第 2、4、7 夜击败首领后对战，胜负不影响闯关。</p>'+
-          choice('localStart','backpack','仅本机','保存阵容，不自动上传。')+
-          choice('autoStart','trophy','自动匹配','上传本局操作和匿名设备标识，阵容公开 7 天，其他玩家可回看。')+
-          '<p class="dim">只核验操作，不核实身份。可在「更多」里更改。</p>';
+        body='<p>第 2、4、7 夜打赢星擂，多强化一个数字。</p>'+
+          choice('autoStart','trophy','自动匹配','优先匹配玩家，无人时打练习阵容。上传本局操作和匿名设备标识，公开留阵 7 天。')+
+          choice('localStart','backpack','仅本机','可以打练习战，不自动上传。')+
+          '<p class="dim">输了不扣重摆。可在「更多」更改。</p>';
         break;
       }
       case 'settings':
         title='星擂设置';badge='shield';
-        body=bit('第 2、4、7 夜 · 击败首领后','双方使用同版、同夜、同难度通关阵容，恢复满血自动对战。输赢只记星擂，不影响过关。','crossbow')+
-          bit('自动匹配 · 匿名留阵','开启后上传本局操作和匿名设备标识。留阵有效 7 天，其他玩家可复看阵容。没对手时可以先走。','bell')+
-          bit('仅本机','阵容保存在这台设备上，不自动上传。','purse')+
-          '<p class="dim">匹配会验证通关操作，无法核实玩家身份。用同一浏览器随时可以切换。</p>'+
+        body=bit('第 2、4、7 夜 · 满血对决','首领倍率 +0.5。每夜星擂首胜，另一个数字 +0.2。练习和玩家战共享一次，输掉不扣重摆。','crossbow')+
+          bit('自动匹配 · 匿名留阵','上传本局操作与匿名设备标识，公开留阵 7 天。优先匹配同夜、同难度玩家，暂无对手时用练习阵容。','bell')+
+          bit('仅本机','手动打练习战，不自动上传。练习阵容由模拟闯关生成。','purse')+
+          '<p class="dim">战报保留双方匿名操作，供复算成长。跨夜才拿到的首次胜利，在下次空出的传承位生效。</p>'+
           call('forgetAsk','撤回本机的在线留阵');
         foot=btn('localOnly',(prefs.briefed&&!prefs.auto?'✓ ':'')+'仅本机')+
           btn('autoOn',(prefs.briefed&&prefs.auto?'✓ ':'')+'自动匹配','primary');
@@ -20330,7 +20562,7 @@ const StarLobby=(()=>{
         foot=btn('close','取消')+btn('restartConfirm','开始新一局','primary');break;
       case 'versions':
         title='版本架';badge='book-open';
-        body=bit('星匣对决 · 点数强化版','击破星兽可强化上阵数字，同点装备都受益。横竖凑数和斜线取宝不变。旧进度沿用原规则，新局生效。','crossbow')+
+        body=bit('星匣对决 · 双强化版','击破星兽选一个数字，星擂首胜再选一个。同点装备一起变强，第七夜把强化传给下一局。','crossbow')+
           '<a class="bookline" href="../005/"><span>九宫星匣 · 胡桃木版</span><span>进入 ›</span></a>'+
           '<a class="bookline" href="../005-first/"><span>九宫星匣 · 首版</span><span>进入 ›</span></a>'+
           '<a class="bookline" href="../versions/"><span>所有主要版本与各版特色</span><span>打开 ›</span></a>'+
@@ -20459,27 +20691,35 @@ const StarLobby=(()=>{
         const r=s.past.at(-1),win=r.win,run=ctx.boss||B.run(s),rowData=activeRow;
         title=e.name+(win?' · 击破':' · 未击破');locked=true;badge=win?'victory':'shield';
         body=row(`<span>用时 <b>${U.seconds(r.ms)}</b></span><span>${win?'余血':'敌余'} <b>${win?r.hp:r.left}</b></span><span>追击 <b>${r.cross}</b></span>`);
-        const n=win?StarRise.choice(s,d):0;
-        if(n)body=StarRise.result(s,run.team,n);
+        const n=win?StarRise.choice(s,d):0,bonus=db.reward(s,rowData,n);
+        if(n)body=StarRise.result(s,run.team,n,bonus,ctx.editExtra);
         if(win&&H.active(s))body+=prizeRow(s);
         if(win&&A.arenaNights.includes(s.day)){
-          const pending=rowData&&db.pending(rowData);
-          const message=pending?'好友战帖已经就绪':!rowData?'战帖未完成核验，仍可继续冒险':notice(status||rowData.state);
-          body+=n?'<div class="riseRing">星擂 · '+message+'</div>':
+          const pending=rowData&&db.pending(rowData),state=status||rowData?.state;
+          const ready=rowData&&db.opponent(rowData,rowData.opponent);
+          const drill=!ready&&rowData&&state!=='checking'&&db.practice(rowData);
+          const message=bonus?'已获双强化 · 点上方切换数字':pending?'收到好友终局战帖':!rowData?'战帖未完成核验，仍可继续冒险':
+            ready?rowData.watched?'已对战 · 本夜可继续':n?'玩家阵容已到 · 赢了多选一个数字':'玩家阵容已到':
+            !drill?notice(state):rowData.practiced?'练习结束 · 保留闯关进度':
+            state==='waiting'?'暂无玩家 · 先打练习战':state==='offline'?'暂时离线 · 可打练习战':
+            state==='local'?'练习胜利 · 另一个数字 +0.2':notice(state);
+          body+=n?'<div class="riseRing'+(bonus?' earned':'')+'">星擂 · '+message+'</div>':
             bit('星擂 · '+message,'使用刚才的背包满血出战，胜负不影响本局进度。','crossbow');
           if(rowData){
-            const ready=db.opponent(rowData,rowData.opponent);
             const idx=d.duels.indexOf(rowData);
-            body+=row((pending?btn('takeFriend.'+idx,'应战好友','aqua'):ready?btn('versus.'+idx,'查看对决','aqua'):
-              btn('lookup.'+idx,status==='checking'?'匹配中…':status==='waiting'?'查找对手':'试试匹配','aqua',status==='checking'?'disabled':''))+
-              (V.final(s)?btn('challenge.'+idx,'终局邀战'):''));
+            const action=pending?btn('takeFriend.'+idx,'应战好友','aqua'):ready?btn('versus.'+idx,rowData.watched?'重看对决':'迎战玩家','aqua'):
+              drill&&!rowData.practiced?btn('practice.'+idx,'迎战练习阵','aqua'):drill&&rowData.practiced?btn('report.'+idx,'星擂战报'):
+              btn('lookup.'+idx,state==='checking'?'匹配中…':'匹配玩家','aqua',state==='checking'?'disabled':'');
+            body+=row(action+(V.final(s)?btn('challenge.'+idx,'终局邀战'):
+              drill&&prefs.auto&&['offline','busy'].includes(state)?btn('lookup.'+idx,'重试匹配'):''));
           }
         }else if(win&&!n)body+=bit(r.star?'追星成功 · 加 200 分':'背包留到下一夜',s.day===6?'选完祝福，挑战最后一只星兽。':'新的一夜可以多调 1 点目标。',r.star?'star':'purse');
         else if(!win)body+=bit('败因 · '+run.reason,e.tip,'shield')+'<p>剩余 '+s.retry+' 次重摆。'+(s.retry?'重摆会保留当前装备，换个布阵试试。':'重摆次数已经用完。')+'</p>';
         if(!n)body+=row(btn('bossLog','出招统计')+btn('bossReplay','重看战斗'));
         const next=win?(s.day===7?'七夜结算':[2,4,6].includes(s.day)?'选择祝福':H.active(s)?'去翻牌':'下一夜'):s.retry?'重摆再战':'结算';
         const number='<span data-choice>'+n+'</span>';
-        const label=n?(s.day===7?'传承 '+number+' 点 · 结算':'强化 '+number+' 点 · '+next):next;
+        const label=bonus?(s.day===7?'传承 ':'强化 ')+n+(n===bonus.digit?' 点 +0.7':' 和 '+bonus.digit)+' · '+(s.day===7?'结算':'继续'):
+          n?(s.day===7?'传承 '+number+' 点 · 结算':'强化 '+number+' 点 · '+next):next;
         foot=home()+btn('advance',(n?'<span>'+label+'</span>':label)+icon('arrow-right',17),'primary');break;
       }
       case 'bossLog':{
@@ -20491,7 +20731,7 @@ const StarLobby=(()=>{
         const wins=A.won(s),score=A.score(s),stars=A.stars(s);
         title=wins===7?'七夜全胜':'守过 '+wins+' 夜';badge=wins===7?'victory':'trophy';locked=true;
         body=`<div class="finishScore">${score} <small>分</small></div>`+stamps(m)+base(s)+
-          '<p>'+h.bag+' · '+mode(s)+' · 摘星 '+stars+' 次</p>'+call('records','我的战帖与战绩')+call('share','发给朋友');
+          '<p>'+h.bag+' · '+mode(s)+' · 摘星 '+stars+' 次</p>'+call('records','我的战帖与战绩')+call('share','分享游戏链接');
         if(H.carry(s)>=0)body=StarRise.receipt(s)+prizeRow(s)+body;
         if(wins===7){
           const k=d.duels.findIndex(r=>r.day===7&&db.read(r.code)?.seed===s.seed&&r.hero===s.hero&&r.hard===s.hard);
@@ -20506,12 +20746,15 @@ const StarLobby=(()=>{
         const r=d.duels[i],mine=db.read(r.code),vs=db.opponent(r,r.opponent),friends=V.final(mine)?(r.friends||[]).filter(v=>db.opponent(r,v)):[];
         title=where(r)+' · '+role(r);badge='trophy';
         if(!mine){body='<p>战帖不完整，无法复演。你的冒险进度不受影响。</p>';break}
+        const drill=(!vs||r.practiced)&&db.practice(r);
         body=base(mine)+stamps(A.inspect(mine))+
           '<p class="gold">'+notice(status||(vs?'paired':r.expires<Date.now()?'retired':r.state))+'</p>'+
-          (vs?call('versus.'+i,'对手 · '+role(vs),verdict(mine,vs)):'')+
+          (db.prize(r)?'<p class="mint">'+(r.deferred?'星擂首胜 · 待传承':'本夜首胜强化已获得')+'</p>':'')+
+          (vs?call('versus.'+i,'对手 · '+role(vs),r.watched?verdict(mine,vs):'迎战玩家'):'')+
+          (drill?call('practice.'+i,'练习阵容 · '+role(db.read(drill)),r.practiced?verdict(mine,db.read(drill)):'练习战'):'')+
           (db.pending(r)?call('takeFriend.'+i,'收到好友战帖','应战'):'')+
           friends.map((c,j)=>call('again.'+i+'-'+j,'好友 · '+role(db.read(c)),verdict(mine,db.read(c)))).join('');
-        foot=(V.final(mine)?btn('challenge.'+i,'终局邀战'):'')+(vs?btn('versus.'+i,'看对决','primary'):
+        foot=(V.final(mine)?btn('challenge.'+i,'终局邀战'):'')+(vs?btn('versus.'+i,r.watched?'重看对决':'迎战玩家','primary'):!prefs.auto?btn('settings','匹配设置'):
           btn('lookup.'+i,status==='checking'?'正在匹配':'匹配玩家','primary',status==='checking'||r.expires<Date.now()||r.state==='retired'?'disabled':''));
         break;
       }
@@ -20543,14 +20786,18 @@ const StarLobby=(()=>{
       case 'versusResult':{
         const {run,left,right,source}=last;
         title=run.winner===0?'星擂胜利':run.winner===1?'惜败一场':'平分秋色';badge=run.winner===0?'victory':'shield';locked=true;
-        body='<p class="sectionTitle">'+where(left)+' · '+(source==='friend'?'好友对决':'玩家留阵')+' · '+U.seconds(run.ms)+'</p>'+
+        const kind=source==='friend'?'好友对决':source==='practice'?'练习阵容':'玩家留阵';
+        const bonus=last.earned==='now'?(left.day===7?'再传承一个数字':'多强化一个数字'):
+          last.earned==='later'?last.credit+' 点 · 待下局传承':last.earned==='settled'?last.credit+' 点 · '+(left.day===7?'已加入传承':'已强化'):'';
+        body='<p class="sectionTitle">'+where(left)+' · '+kind+' · '+U.seconds(run.ms)+'</p>'+
+          (bonus?'<div class="duelWon"><b>'+icon('trophy',18)+' 星擂首胜 · '+bonus+'</b><small>同点装备倍率 +0.2</small></div>':'')+
           '<div class="versusPair">'+[left,right].map((side,n)=>{
             const log=run.stats[n],best=log.items.slice().sort((a,b)=>b.damage-a.damage)[0];
             return `<button data-act="rival.${n}" class="pairCard"><b class="${n?'hot':'mint'}">${n?'对手':'我方'} · ${role(side)}</b>
               ${ownBadge(side,minis,'smallBag')}<span>剩余 ${run.hp[n]} 血</span><small>直伤最高</small>
               <b>${pic(best.id,'',best.lv)}${name(best)} · ${best.damage}</b><small>查看所有出招 ›</small></button>`;
-          }).join('')+'</div><p class="dim">星擂独立结算，双方冒险进度不受影响。20 秒后星蚀会持续扣血。</p>';
-        foot=btn('versusReplay','重播')+(V.final(left)?btn('reply',source==='friend'?'回战帖':'终局邀战','aqua'):'')+btn('afterDuel','继续','primary');break;
+          }).join('')+'</div><p class="dim">'+(bonus?'每夜限一次，重播不重复领取。':db.prize(last.row)?'本夜已获星擂强化。':run.winner===0?'战报回放 · 不重复领取。':'不扣重摆，首领奖励保留。')+'</p>';
+        foot=btn('versusReplay','重播')+(V.final(left)?btn('reply',source==='friend'?'回战帖':'终局邀战','aqua'):'')+btn('afterDuel',last.earned==='now'?'选数字':'继续','primary');break;
       }
       case 'share':share();break;
       case 'challenge':share(d.duels[i]);break;
@@ -20594,7 +20841,7 @@ const StarLobby=(()=>{
   async function send(q,native,toast){
     const url=q?.url;if(!url)return;
     if(native&&navigator.share){
-      try{await navigator.share({title:'星匣对决',text:url.includes('#duel=')?'带上你的背包，来接战帖！':'今夜拼一把星匣对决',url});return}
+      try{await navigator.share({title:'星匣对决',text:url.includes('#duel=')?'带上第七夜的通关阵容，来接我的终局战帖！':'今夜拼一把星匣对决',url});return}
       catch(e){if(e.name==='AbortError')return}
     }
     try{await navigator.clipboard.writeText(url);toast('已复制完整链接');return}catch{}
@@ -20630,7 +20877,7 @@ const StarMotion=(()=>{
     $('caption').innerHTML='';$('message').innerHTML='';$('shelf').innerHTML='';
     $('slots').className='twins';
     $('slots').innerHTML=list.map((s,i)=>{
-      const q=f.maps[i],trait=B.ringTrait(s,q),label=i?(f.source==='friend'?'好友':'对手'):'我方';
+      const q=f.maps[i],trait=B.ringTrait(s,q),label=i?(f.source==='friend'?'好友':f.source==='practice'?'练习':'玩家'):'我方';
       return `<div class="ringSide">
         <button data-act="rival.${i}" class="sideTitle ${i?'hot':'mint'}">${label} · ${trait.name}</button>
         <div class="duelBag"><canvas class="mini" id="mBag${i}"></canvas><canvas class="flashes" id="pFx${i}"></canvas>
@@ -20751,7 +20998,7 @@ const StarOffline=(()=>{
   let s=d.s,w=initial(),m,geo,modeName='home',hero=prefs.hero,fresh=false,popup=null,focusFrom=null;
   let echo=null,drag=null,glory=null,fight=null,last=null,boss=null,activeRow=null,duelReturn=null;
   let toastId,dirty=true,clock=0,lastTick=0,lastPaint=-1,flap=0,visibilityPause=false,skipAuto=false;
-  let resizeId,gestures,targetCode='';
+  let resizeId,gestures,targetCode='',editExtra=false;
   const invited=()=>targetCode&&targetCode===d.pending?.code?db.read(targetCode):null;
   function toast(text,delay=1950){
     clearTimeout(toastId);$('toast').textContent=text;$('toast').hidden=false;
@@ -20764,7 +21011,7 @@ const StarOffline=(()=>{
   function redraw(){dirty=true}
   function popContext(kind,arg){
     const entry=kind==='report'?d.duels[+arg]:activeRow;
-    return {s,w,db,fight,last,modeName,fresh,invited:invited(),boss,activeRow:entry,status:responses.get(entry?.code)};
+    return {s,w,db,fight,last,modeName,fresh,invited:invited(),boss,editExtra,activeRow:entry,status:responses.get(entry?.code)};
   }
   const openFrom=(kind,arg)=>({kind,arg});
   function mount(state,restore=0){
@@ -20859,11 +21106,18 @@ const StarOffline=(()=>{
   function start(){
     const seed=crypto.getRandomValues(new Uint32Array(1))[0];
     const carried=A.hunt.carry(s)>=0&&StarEcho.capture(s);
-    const prev=A.hunt.rising(s)&&s.phase==='result'&&A.hunt.carry(s)>=0?A.next(s,StarRise.choice(s,d)):s;
+    const finishNow=A.hunt.rising(s)&&s.phase==='result'&&A.hunt.carry(s)>=0;
+    const n=finishNow?StarRise.choice(s,d):0;
+    const prev=finishNow?A.next(s,n,db.reward(s,db.remember(s),n)):s;
     // 只有点过对应战帖的“准备挑战”才进入旧规则。平常开局永远使用点数强化版。
     const rival=invited(),version=rival?A.hunt.series(rival):3;
-    const launch=[x=>x,A.hunt.seed,A.hunt.forge,A.hunt.rise][version];
-    s=A.create(launch(seed,prev),prefs.hero,rival?.hard??prefs.hard);
+    const league=version===3&&(!rival||rival.league===true);
+    const launch=[x=>x,A.hunt.seed,A.hunt.forge,league?A.hunt.journey:A.hunt.rise][version];
+    const late=league&&d.duels.find(r=>r.deferred&&db.prize(r));
+    const credit=late?A.choices(db.read(late.code))[0]:0;
+    s=A.create(launch(seed,prev,credit),prefs.hero,rival?.hard??prefs.hard,league);
+    if(late&&A.hunt.duelHeir(s)===credit&&(A.hunt.carry(prev)<0||!prev.past.at(-1).duelBoost))delete late.deferred;
+    editExtra=false;
     targetCode='';d.history=[];d.raise=0;modeName='game';fresh=false;last=null;boss=null;
     d.victory=carried?{...carried,next:s.seed}:null;
     progress(s);
@@ -21051,15 +21305,37 @@ const StarOffline=(()=>{
     if(fight)return;
     const opponent=db.opponent(row,code),left=db.read(row?.code);
     if(source==='friend'&&(!V.final(left)||!V.final(opponent)))return toast('好友战只用第七夜通关阵容');
+    if(source==='friend'&&!(db.pending(row)&&d.pending.code===code)&&!row.friends?.includes(code))return;
+    if(source==='practice'&&(code!==db.practice(row)||row.opponent&&!row.practiced))return;
     if(!opponent||!left)return toast('战帖需要同一版规则、同夜、同难度');
     const f=M.make(left,opponent,source);
     if(!again){
       const view=popup?.kind==='report'?[...deck,popup].map(({kind,arg,scroll})=>({kind,arg,scroll})):null;
       duelReturn={modeName,fresh,index:d.duels.indexOf(row),view,result:modeName==='game'&&s?.phase==='result'&&activeRow===row};
     }
-    if(source==='friend')db.accept(row,code);else{row.watched=true;persist()}
+    f.replay=again||(source==='friend'?row.friends?.includes(code):source==='pool'?row.watched:row.practiced);
+    if(source==='practice')row.practice=code;
     skipAuto=true;gestures.interrupt();hide();drag=null;glory=null;lastTick=0;fight=f;
     f.row=row;f.peer=code;S.play(2,1.1,.32);render();
+  }
+  function settleDuel(f){
+    const {row,left,source,peer}=f;
+    // 结算时才收下战帖。战斗中关页仍可重新应战并领取首胜。
+    if(source==='friend'&&!db.accept(row,peer,false))return;
+    if(source==='practice')row.practiced=true;
+    if(source==='pool')row.watched=true;
+    if(f.run.winner===0&&!f.replay&&db.grant(row,peer,source)){
+      const now=s?.phase==='result'&&proof.prove(s)===row.code,last=s?.past.at(-1);
+      if(now){f.earned='now';editExtra=true}
+      else if(['gift','end'].includes(s?.phase)&&s.trail===left.trail+'v'+last?.boost&&!last.duelBoost){
+        // 刚结算收到好友回帖，仍能把加成计入本次祝福或终夜传承。
+        const digit=A.duelChoices(left,last.boost)[0],out=A.next(left,last.boost,{digit,peer});
+        if(out){s=out;f.earned='settled';f.credit=digit}
+      }
+      // 对手来得晚时，不重写已经打过的首领。留给下一局的空余星擂传承位。
+      if(!f.earned){row.deferred=true;f.earned='later';f.credit=A.choices(left)[0]}
+    }
+    persist();
   }
   function finish(){
     if(!fight)return;
@@ -21067,6 +21343,7 @@ const StarOffline=(()=>{
     if(f.finished)return;
     f.finished=true;fight=null;hide();
     if(f.ring){
+      settleDuel(f);
       last=f;f.t=f.until;M.tick(f,clock,geo,quiet.matches);
       S.play(f.run.winner===0?4:3,f.run.winner===0?1:.78,.34);
       show('versusResult');return;
@@ -21077,8 +21354,11 @@ const StarOffline=(()=>{
     afterBoss(!f.replay);
   }
   function afterDuel(){
-    const dest=duelReturn;
+    const dest=duelReturn,won=last?.row;
     hide();last=null;
+    if(won&&s?.phase==='result'&&db.prize(won)&&proof.prove(s)===won.code){
+      activeRow=won;boss=B.run(s);modeName='game';fresh=false;render();return show('result');
+    }
     if(dest?.view?.length){
       if(dest.modeName==='home')home(dest.fresh);else{modeName='game';render()}
       deck.push(...dest.view.slice(0,-1));mount(dest.view.at(-1));return;
@@ -21098,6 +21378,7 @@ const StarOffline=(()=>{
       if(stillResult(row)&&!skipAuto){
         if(src==='friend'&&db.pending(row))versus(row,d.pending.code,'friend');
         else if(src==='pool'&&prefs.auto&&row.opponent&&!row.watched)versus(row,row.opponent);
+        else if(src==='practice'&&prefs.auto&&!row.opponent&&!row.practiced&&row.practice)versus(row,row.practice,'practice');
       }
     },1250);
   }
@@ -21113,7 +21394,9 @@ const StarOffline=(()=>{
       render();toast(U.days(row.day)+' 的对手已到，去星擂看战报');
     }
     if(auto&&status==='paired'&&!row.watched)autoPlay(row,'pool');
+    if(auto&&status==='waiting'&&row.practice&&!row.practiced)autoPlay(row,'practice');
     if(manual&&status==='paired'&&open())versus(row,row.opponent);
+    else if(manual&&open()&&status==='waiting'&&row.practice&&!row.practiced)versus(row,row.practice,'practice');
     else if(manual&&open()&&status==='waiting')toast('已留阵，可先冒险，稍后回星擂查看');
     else if(manual&&open()&&status==='offline')toast('连不上服务，战帖已保存在本机');
   }
@@ -21125,6 +21408,7 @@ const StarOffline=(()=>{
   }
   function afterBoss(first){
     skipAuto=!first;activeRow=db.remember(s);
+    editExtra=!!db.prize(activeRow);
     show('result');
     const r=activeRow;if(!r)return;
     if(first&&db.pending(r)){autoPlay(r,'friend');return}
@@ -21228,20 +21512,43 @@ const StarOffline=(()=>{
       prefs.speed=prefs.speed%3+1;P.controls(fight.paused,prefs.speed);persist();return;
     }
     if(a==='finish')return finish();
-    if(a==='raise'){
-      if(popup?.kind!=='result'||!A.choices(s).includes(i))return;
-      skipAuto=true;d.raise=i;persist();StarRise.select(s,i);
+    if(a==='raise'||a==='boostTab'){
+      if(popup?.kind!=='result')return;
+      const main=StarRise.choice(s,d),bonus=db.reward(s,activeRow,main);
+      skipAuto=true;
+      if(a==='boostTab'){
+        if(!bonus)return;
+        editExtra=!!i;
+      }else{
+        if(!A.choices(s).includes(i))return;
+        if(!bonus){d.raise=i;persist();StarRise.select(s,i);return}
+        // 选到另一个奖励的数字时互换，避免把两份奖励领到同一点。
+        if(editExtra){
+          if(i===main)d.raise=bonus.digit;
+          activeRow.prefer=i;
+        }else{
+          activeRow.prefer=i===bonus.digit?main:bonus.digit;d.raise=i;
+        }
+        persist();
+      }
+      refreshModal();
+      $('sheet').querySelector('[data-act="'+key+'"]')?.focus({preventScroll:true});
       return;
     }
     if(a==='advance'){
       if(popup?.kind!=='result')return;
-      const n=StarRise.choice(s,d),next=A.next(s,n);
+      const n=StarRise.choice(s,d),next=A.next(s,n,db.reward(s,activeRow,n));
       if(!next)return;
       if(n)S.play(4,1.07,.24);
       d.raise=0;return progress(next,next.phase==='pack');
     }
     if(a==='bless'){S.play(4,1.15,.27);return progress(A.bless(s,arg))}
     if(a==='lookup')return lookup(d.duels[i],false,true);
+    if(a==='practice'){
+      const row=d.duels[i],code=db.practice(row);
+      if(code)return versus(row,code,'practice');
+      return toast('此战帖没有同版本练习阵容');
+    }
     if(a==='challenge'&&!V.final(db.read(d.duels[i]?.code))||a==='reply'&&!V.final(last?.left))return;
     if(a==='versus')return versus(d.duels[i],d.duels[i].opponent);
     if(a==='takeFriend')return versus(d.duels[i],d.pending?.code,'friend');
