@@ -2,16 +2,17 @@
 // 只在玩家主动保存后安装。构建时写入网页和本期七项静态资源的清单。
 const scope=self.registration.scope;
 const prefix='stars-arena-v1-'+new URL(scope).pathname+':';
-const version=prefix+'TnYU4zScwJAbCysbwiFsijJkDsxxZsO7M8IKLLdUsss=';
+const version=prefix+'1dzDfAqngit6TQDTsP+FGe73cVeVFDnXdhSmX4u3U7E=';
 const digests={
-  "index.html": "nThK1JrheI5wMi4i4Z44sHh3BRaNsSt0iylzVMdnAGo=",
+  "index.html": "9+8657WhIceZlYcBfj2aafv7Q/FTTPwImpLGTWHHYts=",
   "arcade.webmanifest": "1fxA0Fe7B8R1xz8h+UeT7tZMl4JOuhMrQAQvSZpTQfc=",
   "../005/star-192.png": "SgqILlQfVsuo3Evg7XMAzePY+oQ38bMqiK8ogzbmIBs=",
   "../005/star-512.png": "h3MbkM2BlUcMEkWE24XUSEVAgDMizlOi5bU50EzjI7s=",
   "../005/star-touch.png": "Bvgc2R0lOP1mzOl6OBHdg4eKZMB0eYGsVqfYbztOV5I=",
   "../005/credits.txt": "sY++pAQZXVqfqMmYbRH1S+1lJ6gBr3KYD5DM/tn6nOA=",
   "../005/fusion-12.woff2": "DklSnMpFX7Giw9cJWj5PBHip1DpSWR19Q8kWWK465f0=",
-  "../005/night.mp3": "IQy1FmB6cKO6bP8DneICwQy1/SM57Mt15KshNEFGOHc="
+  "../005/night.mp3": "IQy1FmB6cKO6bP8DneICwQy1/SM57Mt15KshNEFGOHc=",
+  "cues.mp3": "rr+88fZ5XC7wA53DD2NDQ+lmMQpHRIszlFOtnwkCQ0I="
 };
 const files=Object.keys(digests);
 const local=file=>new URL(file,scope).href;
@@ -111,7 +112,7 @@ self.addEventListener('fetch',event=>{
     let copy;
     try{copy=await (await caches.open(version)).match(local(name))}catch(_){}
     if(!copy)return failed||fetch(req);
-    if(name==='../005/night.mp3'&&req.headers.has('range'))return sound(copy,req.headers.get('range'));
+    if(name.endsWith('.mp3')&&req.headers.has('range'))return sound(copy,req.headers.get('range'));
     return copy;
   })());
 });
